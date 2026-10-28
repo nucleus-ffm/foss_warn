@@ -230,28 +230,30 @@ class _MapWidgetState extends ConsumerState<MapWidget> {
                   ),
                 ),
               )
-            : SimpleAttributionLayer(
-                builder: (context) => Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'OpenStreetMap contributors',
-                        style: TextStyle(
-                          decoration: TextDecoration.underline,
-                          decorationColor: DefaultTextStyle.of(
-                            context,
-                          ).style.color,
-                        ),
-                        recognizer: TapGestureRecognizer()
-                          ..onTap = () => launchUrl(
-                            Uri.parse('https://openstreetmap.org/copyright'),
+            : SafeArea(
+                child: SimpleAttributionLayer(
+                  builder: (context) => Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: 'OpenStreetMap contributors',
+                          style: TextStyle(
+                            decoration: TextDecoration.underline,
+                            decorationColor: DefaultTextStyle.of(
+                              context,
+                            ).style.color,
                           ),
-                      ),
-                    ],
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () => launchUrl(
+                              Uri.parse('https://openstreetmap.org/copyright'),
+                            ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-        !widget.smallAttribution
+        widget.displayCurrentLocation
             ? Positioned(
                 bottom: 35,
                 right: 10,
