@@ -71,275 +71,264 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
     return Scaffold(
       appBar: AppBar(title: Text(localizations.dev_settings_headline)),
       body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.only(top: 0, bottom: 20),
-          child: Column(
-            children: [
-              ListTile(
-                contentPadding: _settingsTileListPadding,
-                title: Text(
-                  "${localizations.dev_settings_delete_list_of_read_warnings} & \n${localizations.dev_settings_delete_notification_list}",
-                ),
-                subtitle: Text(
-                  "${localizations.dev_settings_delete_list_of_read_warnings_text} & \n${localizations.dev_settings_delete_notification_list_text}",
-                ),
-                onTap: () {
-                  warningService.resetReadAndNotificationStatusForAllWarnings();
-
-                  final snackBar = SnackBar(
-                    content: Text(
-                      localizations.dev_settings_success,
-                      style: const TextStyle(color: Colors.black),
-                    ),
-                    backgroundColor: Colors.green[100],
-                  );
-
-                  scaffoldMessenger.showSnackBar(snackBar);
-                },
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        child: Column(
+          children: [
+            ListTile(
+              contentPadding: _settingsTileListPadding,
+              title: Text(
+                "${localizations.dev_settings_delete_list_of_read_warnings} & \n${localizations.dev_settings_delete_notification_list}",
               ),
-              ListTile(
-                contentPadding: _settingsTileListPadding,
-                title: Text(localizations.dev_settings_remove_cached_alerts),
-                onTap: () {
-                  warningService.deleteAllAlerts();
+              subtitle: Text(
+                "${localizations.dev_settings_delete_list_of_read_warnings_text} & \n${localizations.dev_settings_delete_notification_list_text}",
+              ),
+              onTap: () {
+                warningService.resetReadAndNotificationStatusForAllWarnings();
 
-                  final snackBar = SnackBar(
-                    content: Text(
-                      localizations.dev_settings_success,
-                      style: const TextStyle(color: Colors.black),
-                    ),
-                    backgroundColor: Colors.green[100],
-                  );
-
-                  scaffoldMessenger.showSnackBar(snackBar);
-                },
-              ),
-              ListTile(
-                contentPadding: _settingsTileListPadding,
-                title: Text(
-                  localizations.dev_settings_collect_system_information_title,
-                ),
-                subtitle: Text(
-                  localizations
-                      .dev_settings_collect_system_information_subtitle,
-                ),
-                onTap: () {
-                  debugPrint("collect system information");
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) =>
-                        const SystemInformationDialog(),
-                  );
-                  final snackBar = SnackBar(
-                    content: Text(
-                      localizations
-                          .dev_settings_collect_system_information_snackbar,
-                      style: const TextStyle(color: Colors.black),
-                    ),
-                    backgroundColor: Colors.green[100],
-                  );
-
-                  scaffoldMessenger.showSnackBar(snackBar);
-                },
-              ),
-              ListTile(
-                contentPadding: _settingsTileListPadding,
-                title: Text(
-                  localizations.dev_settings_show_error_messages_title,
-                ),
-                subtitle: Text(
-                  localizations.dev_settings_show_error_messages_subtitle,
-                ),
-                onTap: () {
-                  debugPrint("loading error messages");
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) => const ErrorDialog(),
-                  );
-                },
-              ),
-              ListTile(
-                contentPadding: _settingsTileListPadding,
-                title: Text(
-                  localizations.dev_settings_open_log_file_viewer_title,
-                ),
-                subtitle: Text(
-                  localizations.dev_settings_open_log_file_viewer_subtitle,
-                ),
-                onTap: widget.onShowLogFilePressed,
-              ),
-              ListTile(
-                contentPadding: _settingsTileListPadding,
-                title: Text(
-                  localizations.dev_settings_max_size_bounding_box_title,
-                ),
-                subtitle: Text(
-                  localizations.dev_settings_max_size_bounding_box_subtitle,
-                ),
-                trailing: SizedBox(
-                  width: 100,
-                  child: TextField(
-                    keyboardType: TextInputType.number,
-                    inputFormatters: <TextInputFormatter>[
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
-                    controller: maxSizeOfSubscriptionBoundingBox,
-                    onChanged: (value) {
-                      if (value != "") {
-                        if (double.parse(value) > 1) {
-                          setState(() {
-                            userPreferencesService
-                                .setMaxSizeOfSubscriptionBoundingBox(
-                                  int.parse(value),
-                                );
-                          });
-                        }
-                      }
-                    },
-                    onTapOutside: (e) {
-                      // Check whether the text field is in focus,
-                      // because this method is executed every time
-                      // you tap somewhere in the settings, even
-                      // if the text field is not in focus at all
-                      if (focusScope.isFirstFocus) {
-                        focusScope.unfocus();
-                      }
-                    },
-                    onEditingComplete: () {
-                      focusScope.unfocus();
-                    },
-                    decoration: const InputDecoration(),
-                    style: theme.textTheme.bodyMedium,
+                final snackBar = SnackBar(
+                  content: Text(
+                    localizations.dev_settings_success,
+                    style: const TextStyle(color: Colors.black),
                   ),
-                ),
-              ),
-              ListTile(
-                contentPadding: _settingsTileListPadding,
-                title: Text(
-                  localizations.dev_settings_subscribe_for_test_alert,
-                ),
-                trailing: Switch(
-                  value: userPreferences.subscribeForTestAlerts,
-                  onChanged: (value) async {
-                    String testAlertPlaceName = "Test Alerts - Point Nemo";
-                    var api = ref.read(alertApiProvider);
+                  backgroundColor: Colors.green[100],
+                );
 
-                    if (value) {
-                      try {
-                        await subscribeForArea(
-                          // FPAS publishes its test alerts for Point Nemo as
-                          // this point has the maximal distance to the next
-                          // coast in the world.
-                          boundingBox: BoundingBox(
-                            minLatLng: const LatLng(-48.8767, -124.3933),
-                            maxLatLng: const LatLng(-47.8767, -122.3933),
-                          ),
-                          selectedPlaceName: testAlertPlaceName,
-                          context: context,
-                          ref: ref,
-                        );
-                        userPreferencesService.setSubscribeForTestAlerts(value);
-                      } on RegisterAreaError {
-                        // do not set the switch to true
-                      } on SocketException {
-                        // do not set the switch to true
-                      } on UnifiedPushRegistrationTimeoutError {
-                        // do not se the switch to true
-                      } on UnifiedPushRegistrationError {
-                        // do not se the switch to true
+                scaffoldMessenger.showSnackBar(snackBar);
+              },
+            ),
+            ListTile(
+              contentPadding: _settingsTileListPadding,
+              title: Text(localizations.dev_settings_remove_cached_alerts),
+              onTap: () {
+                warningService.deleteAllAlerts();
+
+                final snackBar = SnackBar(
+                  content: Text(
+                    localizations.dev_settings_success,
+                    style: const TextStyle(color: Colors.black),
+                  ),
+                  backgroundColor: Colors.green[100],
+                );
+
+                scaffoldMessenger.showSnackBar(snackBar);
+              },
+            ),
+            ListTile(
+              contentPadding: _settingsTileListPadding,
+              title: Text(
+                localizations.dev_settings_collect_system_information_title,
+              ),
+              subtitle: Text(
+                localizations.dev_settings_collect_system_information_subtitle,
+              ),
+              onTap: () {
+                debugPrint("collect system information");
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) =>
+                      const SystemInformationDialog(),
+                );
+                final snackBar = SnackBar(
+                  content: Text(
+                    localizations
+                        .dev_settings_collect_system_information_snackbar,
+                    style: const TextStyle(color: Colors.black),
+                  ),
+                  backgroundColor: Colors.green[100],
+                );
+
+                scaffoldMessenger.showSnackBar(snackBar);
+              },
+            ),
+            ListTile(
+              contentPadding: _settingsTileListPadding,
+              title: Text(localizations.dev_settings_show_error_messages_title),
+              subtitle: Text(
+                localizations.dev_settings_show_error_messages_subtitle,
+              ),
+              onTap: () {
+                debugPrint("loading error messages");
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) => const ErrorDialog(),
+                );
+              },
+            ),
+            ListTile(
+              contentPadding: _settingsTileListPadding,
+              title: Text(
+                localizations.dev_settings_open_log_file_viewer_title,
+              ),
+              subtitle: Text(
+                localizations.dev_settings_open_log_file_viewer_subtitle,
+              ),
+              onTap: widget.onShowLogFilePressed,
+            ),
+            ListTile(
+              contentPadding: _settingsTileListPadding,
+              title: Text(
+                localizations.dev_settings_max_size_bounding_box_title,
+              ),
+              subtitle: Text(
+                localizations.dev_settings_max_size_bounding_box_subtitle,
+              ),
+              trailing: SizedBox(
+                width: 100,
+                child: TextField(
+                  keyboardType: TextInputType.number,
+                  inputFormatters: <TextInputFormatter>[
+                    FilteringTextInputFormatter.digitsOnly,
+                  ],
+                  controller: maxSizeOfSubscriptionBoundingBox,
+                  onChanged: (value) {
+                    if (value != "") {
+                      if (double.parse(value) > 1) {
+                        setState(() {
+                          userPreferencesService
+                              .setMaxSizeOfSubscriptionBoundingBox(
+                                int.parse(value),
+                              );
+                        });
                       }
-                    } else {
-                      // remove subscription for Point Nemo
-                      var places = ref.read(myPlacesProvider.notifier);
-                      ref
-                          .read(appStateProvider.notifier)
-                          .setReSubscriptionInProgress(true);
-                      Place? place = places.places.firstWhereOrNull(
-                        (p) => p.name == testAlertPlaceName,
-                      );
-                      if (place != null) {
-                        try {
-                          await api.unregisterArea(
-                            subscriptionId: place.subscriptionId!,
-                          );
-                          await places.remove(place);
-                          userPreferencesService.setSubscribeForTestAlerts(
-                            value,
-                          );
-                        } on UnregisterAreaError {
-                          // we currently can not unsubscribe - show a snack bar to inform the
-                          // user to check their internet connection
-                          final snackBar = SnackBar(
-                            content: Text(
-                              localizations.delete_place_error,
-                              style: TextStyle(
-                                color: theme.colorScheme.onErrorContainer,
-                              ),
-                            ),
-                            backgroundColor: theme.colorScheme.errorContainer,
-                          );
-                          scaffoldMessenger.showSnackBar(snackBar);
-                        }
-                      } else {
-                        // place was manually removed by the user
-                        userPreferencesService.setSubscribeForTestAlerts(value);
-                      }
-                      ref
-                          .read(appStateProvider.notifier)
-                          .setReSubscriptionInProgress(false);
                     }
                   },
-                ),
-              ),
-              ListTile(
-                contentPadding: _settingsTileListPadding,
-                title: Text(localizations.dev_settings_show_debug_notification),
-                trailing: Switch(
-                  value: userPreferences.showDebugNotification,
-                  onChanged: (value) async {
-                    userPreferencesService.setShowDebugNotification(
-                      !userPreferences.showDebugNotification,
-                    );
+                  onTapOutside: (e) {
+                    // Check whether the text field is in focus,
+                    // because this method is executed every time
+                    // you tap somewhere in the settings, even
+                    // if the text field is not in focus at all
+                    if (focusScope.isFirstFocus) {
+                      focusScope.unfocus();
+                    }
                   },
+                  onEditingComplete: () {
+                    focusScope.unfocus();
+                  },
+                  decoration: const InputDecoration(),
+                  style: theme.textTheme.bodyMedium,
                 ),
               ),
-              ListTile(
-                contentPadding: _settingsTileListPadding,
-                title: Text(
-                  localizations.dev_settings_troubleshoot_notifications,
-                ),
-                onTap: () {
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) =>
-                        const NotificationTroubleshootDialog(),
+            ),
+            ListTile(
+              contentPadding: _settingsTileListPadding,
+              title: Text(localizations.dev_settings_subscribe_for_test_alert),
+              trailing: Switch(
+                value: userPreferences.subscribeForTestAlerts,
+                onChanged: (value) async {
+                  String testAlertPlaceName = "Test Alerts - Point Nemo";
+                  var api = ref.read(alertApiProvider);
+
+                  if (value) {
+                    try {
+                      await subscribeForArea(
+                        // FPAS publishes its test alerts for Point Nemo as
+                        // this point has the maximal distance to the next
+                        // coast in the world.
+                        boundingBox: BoundingBox(
+                          minLatLng: const LatLng(-48.8767, -124.3933),
+                          maxLatLng: const LatLng(-47.8767, -122.3933),
+                        ),
+                        selectedPlaceName: testAlertPlaceName,
+                        context: context,
+                        ref: ref,
+                      );
+                      userPreferencesService.setSubscribeForTestAlerts(value);
+                    } on RegisterAreaError {
+                      // do not set the switch to true
+                    } on SocketException {
+                      // do not set the switch to true
+                    } on UnifiedPushRegistrationTimeoutError {
+                      // do not se the switch to true
+                    } on UnifiedPushRegistrationError {
+                      // do not se the switch to true
+                    }
+                  } else {
+                    // remove subscription for Point Nemo
+                    var places = ref.read(myPlacesProvider.notifier);
+                    ref
+                        .read(appStateProvider.notifier)
+                        .setReSubscriptionInProgress(true);
+                    Place? place = places.places.firstWhereOrNull(
+                      (p) => p.name == testAlertPlaceName,
+                    );
+                    if (place != null) {
+                      try {
+                        await api.unregisterArea(
+                          subscriptionId: place.subscriptionId!,
+                        );
+                        await places.remove(place);
+                        userPreferencesService.setSubscribeForTestAlerts(value);
+                      } on UnregisterAreaError {
+                        // we currently can not unsubscribe - show a snack bar to inform the
+                        // user to check their internet connection
+                        final snackBar = SnackBar(
+                          content: Text(
+                            localizations.delete_place_error,
+                            style: TextStyle(
+                              color: theme.colorScheme.onErrorContainer,
+                            ),
+                          ),
+                          backgroundColor: theme.colorScheme.errorContainer,
+                        );
+                        scaffoldMessenger.showSnackBar(snackBar);
+                      }
+                    } else {
+                      // place was manually removed by the user
+                      userPreferencesService.setSubscribeForTestAlerts(value);
+                    }
+                    ref
+                        .read(appStateProvider.notifier)
+                        .setReSubscriptionInProgress(false);
+                  }
+                },
+              ),
+            ),
+            ListTile(
+              contentPadding: _settingsTileListPadding,
+              title: Text(localizations.dev_settings_show_debug_notification),
+              trailing: Switch(
+                value: userPreferences.showDebugNotification,
+                onChanged: (value) async {
+                  userPreferencesService.setShowDebugNotification(
+                    !userPreferences.showDebugNotification,
                   );
                 },
               ),
-              ListTile(
-                contentPadding: _settingsTileListPadding,
-                title: Text(
-                  localizations.dev_settings_restrict_search_to_cities,
-                ),
-                trailing: Switch(
-                  value: userPreferences.restrictSearchToCities,
-                  onChanged: (value) async {
-                    userPreferencesService.setRestrictSearchToCities(
-                      !userPreferences.restrictSearchToCities,
-                    );
-                  },
-                ),
+            ),
+            ListTile(
+              contentPadding: _settingsTileListPadding,
+              title: Text(
+                localizations.dev_settings_troubleshoot_notifications,
               ),
-              ListTile(
-                contentPadding: _settingsTileListPadding,
-                title: const Text("Cancel background tasks"),
-                onTap: () {
-                  AlarmManager.cancelBackgroundPollingTask();
-                  AlarmManager.cancelBackgroundLocationTask();
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) =>
+                      const NotificationTroubleshootDialog(),
+                );
+              },
+            ),
+            ListTile(
+              contentPadding: _settingsTileListPadding,
+              title: Text(localizations.dev_settings_restrict_search_to_cities),
+              trailing: Switch(
+                value: userPreferences.restrictSearchToCities,
+                onChanged: (value) async {
+                  userPreferencesService.setRestrictSearchToCities(
+                    !userPreferences.restrictSearchToCities,
+                  );
                 },
               ),
-            ],
-          ),
+            ),
+            ListTile(
+              contentPadding: _settingsTileListPadding,
+              title: const Text("Cancel background tasks"),
+              onTap: () {
+                AlarmManager.cancelBackgroundPollingTask();
+                AlarmManager.cancelBackgroundLocationTask();
+              },
+            ),
+          ],
         ),
       ),
     );

@@ -117,6 +117,7 @@ class _MapViewState extends ConsumerState<MapView> {
         ),
         mapController: mapController,
         widgets: [buildFilterButtons()],
+        displayCurrentLocation: true,
         geoJsonLayers: [
           ...filterChips["map_view_filter_chip_my_alerts"]!
               ? MapWidget.createPolygonLayer(alerts, ref)

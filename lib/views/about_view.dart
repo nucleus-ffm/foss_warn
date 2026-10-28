@@ -43,7 +43,10 @@ class _AboutViewState extends State<AboutView> {
     return Scaffold(
       appBar: AppBar(title: Text(localizations.about_headline)),
       body: ListView(
-        padding: const EdgeInsets.only(top: 10, bottom: 20),
+        padding: EdgeInsets.only(
+          top: 10,
+          bottom: MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           Container(
             decoration: const BoxDecoration(shape: BoxShape.circle),
