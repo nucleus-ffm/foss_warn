@@ -1,0 +1,25 @@
+{
+  "name": "FOSS Warn — Emergency alerts, worldwide",
+  "short_name": "FOSS Warn",
+  "description": "Free, open-source emergency alerts for Android and Linux via the FOSS Public Alert Server.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbfbfd",
+  "theme_color": "#2f56c9",
+  "icons": [
+    {
+      "src": "assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
