@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://fosswarn.org/</loc>
+    <lastmod>2026-11-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://fosswarn.org/assets/screenshots/shot_1.webp</image:loc>
+      <image:title>FOSS Warn alert detail in light mode</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fosswarn.org/assets/screenshots/shot_2.webp</image:loc>
+      <image:title>FOSS Warn subscribed places list</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fosswarn.org/assets/screenshots/shot_3.webp</image:loc>
+      <image:title>FOSS Warn map with warning areas</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fosswarn.org/assets/screenshots/shot_4.webp</image:loc>
+      <image:title>FOSS Warn adding a new place</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fosswarn.org/assets/screenshots/shot_5.webp</image:loc>
+      <image:title>FOSS Warn list of subscribed places in dark mode</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fosswarn.org/assets/screenshots/shot_6.webp</image:loc>
+      <image:title>FOSS Warn map in dark mode</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fosswarn.org/assets/screenshots/shot_7.webp</image:loc>
+      <image:title>FOSS Warn alert detail in dark mode</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fosswarn.org/assets/screenshots/shot_8.webp</image:loc>
+      <image:title>FOSS Warn adding a place in dark mode</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://fosswarn.org/assets/icon.png</image:loc>
+      <image:title>FOSS Warn app icon</image:title>
+    </image:image>
+  </url>
+</urlset>
