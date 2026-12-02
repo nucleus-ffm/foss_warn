@@ -45,7 +45,6 @@ Here is an incomplete list of push ntfy servers you could choose:
 | Server | Country | Status / notes |
 | --- | --- | --- |
 | [ntfy.tedomum.fr](https://ntfy.tedomum.fr) | 🇫🇷 France | Might get rate-limited very fast (use only if you know what you are doing) |
-| [ntfy.fossman.de](https://ntfy.fossman.de/) | 🇩🇪 Germany | Might get rate-limited very fast (use only if you know what you are doing) |
 | [unifiedpush.kde.org](https://unifiedpush.kde.org/) | — | Quite unreliable in the past; not recommended |
 
 ##### Community and privacy

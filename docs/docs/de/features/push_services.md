@@ -30,24 +30,23 @@ Wenn du bereits einen Distributor installiert hast, wähle diesen im Auswahlmen�
 
 Hier ist eine unvollständige Liste von ntfy-Push-Servern, die du wählen könntest: 
 
-- [ntfy.adminforge.de](https://ntfy.adminforge.de/)  🇩🇪 Deutschland
+##### Empfohlene öffentliche Server
 
-- [ntfy.envs.net](https://ntfy.envs.net/) 	     🇩🇪 Deutschland
+| Server | Land             |
+| --- |------------------|
+| [ntfy.adminforge.de](https://ntfy.adminforge.de/) | 🇩🇪 Deutschland |
+| [ntfy.envs.net](https://ntfy.envs.net/) | 🇩🇪 Deutschland |
+| [ntfy.mzte.de](https://ntfy.mzte.de/) | 🇩🇪 Deutschland |
+| [ntfy.hostux.net](https://ntfy.hostux.net/) | 🇫🇷 Frankreich  |
+| [push.tchncs.de](https://push.tchncs.de/) | 🇩🇪 Deutschland |
 
-- [ntfy.mzte.de](https://ntfy.mzte.de/) 	     🇩🇪 Deutschland
 
-- [ntfy.hostux.net](https://ntfy.hostux.net/) 	     🇫🇷 Frankreich
+##### Alternativen und unzuverlässige Server
+| Server | Land            | Status                                                                                   |
+| --- |-----------------|------------------------------------------------------------------------------------------|
+| [ntfy.tedomum.fr](https://ntfy.tedomum.fr) | 🇫🇷 Frankreich | Könnte sehr schnell in ein Rate-Limit laufen. Nutze ihn nur, wenn du weißt, was du tust. |
+| [unifiedpush.kde.org](https://unifiedpush.kde.org/) | —               | Ziemlich unzuverlässig in der Vergangenheit; nicht empfohlen.                            |
 
-- [push.tchncs.de/](https://push.tchncs.de/) 	     🇩🇪 Deutschland
-
-Die folgenden Server könnten funktionieren, aber wir könnten sehr schnell in ein Rate-Limit laufen. Nutze sie nur, wenn du weißt, was du tust.
-
-- [ntfy.tedomum.fr](https://ntfy.tedomum.fr)         🇫🇷 Frankreich
-
-- [ntfy.fossman.de](https://ntfy.fossman.de/) 	     🇩🇪 Deutschland
-
-!!! Notice
-    Der Server unter `unifiedpush.kde.org` war in der Vergangenheit recht unzuverlässig. Wir können die Nutzung nicht empfehlen. Dies könnte sich in Zukunft ändern.
 
 !!! help
     Wenn du zuverlässigere Push-Server kennst, gib uns bitte einen Hinweis, und wir werden diese Liste erweitern. Oder erstelle einen Merge-Request und hilf mit, diese Seite zu verbessern.
