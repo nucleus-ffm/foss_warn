@@ -14,6 +14,12 @@ import 'package:foss_warn/constants.dart' as constants;
 import '../enums/severity.dart';
 import 'class_notification_preferences.dart';
 
+/// How long archived alerts are kept by default, in months.
+///
+/// A value of `0` means "keep everything" (unbounded). This matches the
+/// retention the app ships with until the user changes it in the settings.
+const int defaultAlertArchiveRetentionMonths = 6;
+
 final List<ThemeData> availableLightThemes = [
   greenLightTheme,
   orangeLightTheme,
@@ -175,6 +181,9 @@ final userPreferencesProvider =
       locationTracking: preferences.getBool("locationTracking") ?? false,
       alertService: AlertService.values[alertService],
       alertArchive: preferences.getBool("alertArchive") ?? false,
+      alertArchiveRetentionMonths:
+          preferences.getInt("alertArchiveRetentionMonths") ??
+              defaultAlertArchiveRetentionMonths,
       restrictSearchToCities:
           preferences.getBool("restrictSearchToCities") ?? true,
     ),
@@ -382,6 +391,11 @@ class UserPreferencesService extends StateNotifier<UserPreferences> {
     await _sharedPreferences.setBool("alertArchive", value);
   }
 
+  Future<void> setAlertArchiveRetentionMonths(int months) async {
+    state = state.copyWith(alertArchiveRetentionMonths: months);
+    await _sharedPreferences.setInt("alertArchiveRetentionMonths", months);
+  }
+
   Future<void> setRestrictSearchToCities(bool value) async {
     state = state.copyWith(restrictSearchToCities: value);
     await _sharedPreferences.setBool("restrictSearchToCities", value);
@@ -423,6 +437,7 @@ class UserPreferences {
     required this.locationTracking,
     required this.alertService,
     required this.alertArchive,
+    required this.alertArchiveRetentionMonths,
     required this.restrictSearchToCities,
   });
 
@@ -459,6 +474,7 @@ class UserPreferences {
   final bool locationTracking;
   final AlertService alertService;
   final bool alertArchive;
+  final int alertArchiveRetentionMonths;
   final bool restrictSearchToCities;
 
   // used to compare against currently installed version
@@ -500,6 +516,7 @@ class UserPreferences {
     AlertService? alertService,
     bool? alertArchive,
     bool? restrictSearchToCities,
+    int? alertArchiveRetentionMonths,
   }) =>
       UserPreferences(
         shouldNotifyGeneral: shouldNotifyGeneral ?? this.shouldNotifyGeneral,
@@ -550,6 +567,8 @@ class UserPreferences {
         alertArchive: alertArchive ?? this.alertArchive,
         restrictSearchToCities:
             restrictSearchToCities ?? this.restrictSearchToCities,
+        alertArchiveRetentionMonths:
+            alertArchiveRetentionMonths ?? this.alertArchiveRetentionMonths,
       );
 
   /// the path and filename where the error log is saved
