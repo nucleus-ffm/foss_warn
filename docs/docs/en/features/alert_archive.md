@@ -1,10 +1,17 @@
-!!! Version note
-    This feature is not yet ready and will be added later.
-
-
 FOSSWarn can store old alerts in a local archive. To enable this feature, go to `settings` -> `enable alert archive`. 
 
-As soon as this is enabled, every new alert will be stored permanently on your device. To view the archive, click `settings` -> `open archive`. 
+As soon as this is enabled, every new alert will be stored on your device. To view the archive, click `settings` -> `open archive`.
+
+To keep the archive from growing without limit, FOSSWarn deletes alerts that are older than the chosen retention period automatically. You can change this in `settings` -> `archive retention`:
+
+| Setting | Meaning |
+|---|---|
+| `Keep everything` | Alerts stay in the archive forever |
+| `3 months` | Alerts older than 3 months are removed |
+| `6 months` (default) | Alerts older than 6 months are removed |
+| `12 months` | Alerts older than 12 months are removed |
+
+The oldest alerts are removed the next time the archive is written to or read from, so a change of the setting is applied without restarting the app.
 
 !!! Warning
-    FOSSWarn will not delete alerts from the archive automatically. So in the long run, you might want to clear the archive from time to time. To delete all alerts from the archive, press the `Delete` button. 
+    Alerts older than the retention period are deleted automatically, so make sure you keep important alerts elsewhere or choose `Keep everything`. To delete all alerts from the archive manually, press the `Delete` button in the archive view.
