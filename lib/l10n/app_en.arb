@@ -461,6 +461,18 @@
     "settings_alert_archive_title": "Enable alert archive",
     "settings_alert_archive_subtitle": "Store every alert in a local permanent archive.",
     "settings_alert_archive_open": "Open alert archive",
+    "settings_alert_archive_retention_title": "Archive retention",
+    "alert_archive_retention_title": "How long should alerts stay in the archive?",
+    "alert_archive_retention_months": "{months, plural, =1{1 month} other{{months} months}}",
+    "@alert_archive_retention_months": {
+        "placeholders": {
+            "months": {
+                "type": "int"
+            }
+        }
+    },
+    "alert_archive_retention_unlimited": "Keep everything",
+    "alert_archive_view_error": "Error while loading the alert archive.",
     "welcome_view_foss_public_alert_server_server_operator": "This server is operated by:",
     "welcome_view_foss_public_alert_server_use_custom_server": "Use custom server",
     "welcome_view_foss_public_alert_server_confirm_button": "Confirm",

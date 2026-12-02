@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:foss_warn/class/class_alert_archive.dart';
 import 'package:foss_warn/class/class_area.dart';
 import 'package:foss_warn/class/class_notification_service.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
@@ -50,6 +51,27 @@ List<String> _generateAreaDescriptionList({
   return result;
 }
 
+/// Finds the warning with [fpasId], preferring the copy for [subscriptionId]
+/// but accepting any copy of the same alert.
+///
+/// The live store can hold the same CAP alert once per subscribed place, while
+/// the archive stores a single copy (deduplicated by FPAS id). When the user
+/// comes from the archive, the place id in the route belongs to the archived
+/// copy and may not match the place id of any live copy - and the detail
+/// content only depends on the FPAS id - so matching on the id alone is a safe
+/// fallback and prevents the "alert gone" redirect for a live alert that just
+/// arrived under a slightly different place.
+WarnMessage? _findWarningForRoute(
+  List<WarnMessage> alerts,
+  String fpasId,
+  String subscriptionId,
+) {
+  return alerts.firstWhereOrNull(
+        (alert) => alert.fpasId == fpasId && alert.placeId == subscriptionId,
+      ) ??
+      alerts.firstWhereOrNull((alert) => alert.fpasId == fpasId);
+}
+
 // @TODO(Nucleus) think about moving code to better place and think about replacing this with something better
 String _replaceHTMLTags(String text) {
   String replacedText = text;
@@ -80,16 +102,26 @@ class DetailScreen extends ConsumerStatefulWidget {
 class _DetailScreenState extends ConsumerState<DetailScreen> {
   final MapController mapController = MapController();
 
+  /// Set when the alert is not part of the live list but was found in the
+  /// local archive (the archive does not write into the live store, so the
+  /// detail screen has to look it up there).
+  WarnMessage? _archivedWarning;
+
+  /// Whether the archive was already consulted for this alert. This gates the
+  /// "alert gone" redirect: without it, every archive alert would bounce back
+  /// to the home screen before the async lookup has finished.
+  bool _lookedUpArchive = false;
+
   @override
   void initState() {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      var warning = ref.read(processedAlertsProvider).firstWhereOrNull(
-            (alert) =>
-                alert.fpasId == widget.warningFPASIdentifer &&
-                alert.placeId == widget.subscriptionId,
-          );
+      var warning = _findWarningForRoute(
+        ref.read(processedAlertsProvider),
+        widget.warningFPASIdentifer,
+        widget.subscriptionId,
+      );
 
       if (warning != null) {
         // update the read state of the alert
@@ -100,7 +132,22 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
         await NotificationService.cancelOneNotification(
           warning.fpasId.hashCode,
         );
+        return;
       }
+
+      // not a live alert - maybe the user came from the local archive
+      final store = await ref.read(alertArchiveStoreProvider.future);
+      final archived = await store.read();
+      final archivedWarning = _findWarningForRoute(
+        archived,
+        widget.warningFPASIdentifer,
+        widget.subscriptionId,
+      );
+      if (!mounted) return;
+      setState(() {
+        _archivedWarning = archivedWarning;
+        _lookedUpArchive = true;
+      });
     });
   }
 
@@ -117,18 +164,27 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
 
     var userPreferences = ref.watch(userPreferencesProvider);
 
-    WarnMessage? warning = ref.watch(
+    WarnMessage? liveWarning = ref.watch(
       processedAlertsProvider.select(
-        (value) => value.firstWhereOrNull(
-          (alert) =>
-              alert.fpasId == widget.warningFPASIdentifer &&
-              alert.placeId == widget.subscriptionId,
+        (value) => _findWarningForRoute(
+          value,
+          widget.warningFPASIdentifer,
+          widget.subscriptionId,
         ),
       ),
     );
+    final warning = liveWarning ?? _archivedWarning;
 
     // check if the waring still exists, and return user to home screen if not
     if (warning == null) {
+      if (!_lookedUpArchive) {
+        // the archive lookup is still running; do not redirect yet
+        return const Scaffold(
+          body: Center(
+            child: CircularProgressIndicator(),
+          ),
+        );
+      }
       debugPrint("Alert gone, returning to home screen");
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         var routes = ref.read(routesProvider);

@@ -35,6 +35,7 @@ UserPreferences createUserPreferences({
   String webPushAuthKey = "",
   String webPushPublicKey = "",
   bool alertArchive = false,
+  int alertArchiveRetentionMonths = defaultAlertArchiveRetentionMonths,
   bool restrictSearchToCities = false,
   SortingCategories sortWarningsBy = SortingCategories.severity,
   List<WarnMessage> cachedAlerts = const [],
@@ -72,6 +73,7 @@ UserPreferences createUserPreferences({
     locationTracking: false,
     alertService: alertService,
     alertArchive: alertArchive,
+    alertArchiveRetentionMonths: alertArchiveRetentionMonths,
     restrictSearchToCities: restrictSearchToCities,
   );
 }

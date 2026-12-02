@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_alert_archive.dart';
+import 'package:foss_warn/class/class_warn_message.dart';
 import 'package:foss_warn/extensions/context.dart';
 import 'package:foss_warn/widgets/warning_widget.dart';
 
 import '../services/url_launcher.dart';
 
-final alertArchiveProvider = FutureProvider<AlertArchive>((ref) async {
-  return await AlertArchive.create(ref);
+/// Loads the current archive contents. The list is re-read whenever the store
+/// changes, so new alerts show up while the archive is open.
+final alertArchiveProvider = FutureProvider<List<WarnMessage>>((ref) async {
+  final store = await ref.watch(alertArchiveStoreProvider.future);
+  return store.read();
 });
 
 class AlertArchiveView extends ConsumerWidget {
@@ -25,7 +29,6 @@ class AlertArchiveView extends ConsumerWidget {
     var localization = context.localizations;
 
     final archiveAsync = ref.watch(alertArchiveProvider);
-    ref.watch(alertArchiveCleanupProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -33,13 +36,14 @@ class AlertArchiveView extends ConsumerWidget {
         actions: [
           if (archiveAsync.hasValue)
             IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.delete,
-                semanticLabel: "Delete alert archive",
+                semanticLabel: localization.error_log_button_delete,
               ),
               tooltip: localization.error_log_button_delete,
               onPressed: () async {
-                await archiveAsync.value!.deleteArchive();
+                final store = await ref.read(alertArchiveStoreProvider.future);
+                await store.delete();
                 ref.invalidate(alertArchiveProvider);
               },
             ),
@@ -64,10 +68,10 @@ class AlertArchiveView extends ConsumerWidget {
               archiveAsync.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (err, stack) => Text(
-                  "Error while loading alert archive, sorry.",
+                  localization.alert_archive_view_error,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
-                data: (alertArchive) {
+                data: (archiveAlerts) {
                   return Padding(
                     padding: const EdgeInsets.only(top: 15.0),
                     child: Column(
@@ -78,10 +82,10 @@ class AlertArchiveView extends ConsumerWidget {
                           padding: EdgeInsets.all(8.0),
                           child: Divider(),
                         ),
-                        alertArchive.alertArchive.isEmpty
+                        archiveAlerts.isEmpty
                             ? Text(localization.alert_archive_no_alert)
                             : const SizedBox(),
-                        ...alertArchive.alertArchive.map(
+                        ...archiveAlerts.map(
                           (alert) => WarningWidget(
                             warnMessage: alert,
                             isMyPlaceWarning: false,

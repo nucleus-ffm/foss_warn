@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/cupertino.dart';
@@ -22,6 +23,18 @@ import 'package:foss_warn/constants.dart' as constants;
 import '../class/class_error_logger.dart';
 
 class AlertRetrievalError implements Exception {}
+
+/// Stores [alert] in the local archive. This is run without awaiting by the
+/// polling pipeline and must never throw, so every failure is swallowed after
+/// it has been logged by the [AlertArchiveStore] itself.
+Future<void> _archiveAlert(Ref ref, WarnMessage alert) async {
+  try {
+    final store = await ref.read(alertArchiveStoreProvider.future);
+    await store.add(alert);
+  } catch (_) {
+    // archiving is best-effort, a failing write must not break polling
+  }
+}
 
 /// The alerts we know about.
 ///
@@ -153,7 +166,11 @@ final alertsFutureProvider = FutureProvider<void>((ref) async {
   for (WarnMessage alert in newAlertsDetails) {
     ref.read(processedAlertsProvider.notifier).updateAlert(alert);
     if (ref.read(userPreferencesProvider).alertArchive) {
-      AlertArchive.writeAlertToArchive(alert);
+      // archiving is best-effort: the store serializes all writes internally
+      // (dedup + atomic replace), so several alerts arriving at once are safe.
+      // Errors are swallowed on purpose - a failing archive must never break
+      // the live alert pipeline.
+      unawaited(_archiveAlert(ref, alert));
     }
   }
 

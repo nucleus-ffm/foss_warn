@@ -8,10 +8,12 @@ import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/enums/alert_service.dart';
 import 'package:foss_warn/services/alert_api/fpas.dart';
 import 'package:foss_warn/extensions/context.dart';
+import 'package:foss_warn/l10n/app_localizations.dart';
 
 import '../class/class_unified_push_handler.dart';
 import '../services/url_launcher.dart';
 import '../widgets/dialogs/choose_theme_dialog.dart';
+import '../widgets/dialogs/alert_archive_retention_dialog.dart';
 
 import '../widgets/dialogs/font_size_dialog.dart';
 import '../widgets/dialogs/change_unified_push_distributor_dialog.dart';
@@ -102,6 +104,16 @@ class _SettingsState extends ConsumerState<Settings> {
         ],
       ),
     );
+  }
+
+  String _archiveRetentionLabel(
+    AppLocalizations localizations,
+    int months,
+  ) {
+    if (months <= 0) {
+      return localizations.alert_archive_retention_unlimited;
+    }
+    return localizations.alert_archive_retention_months(months);
   }
 
   @override
@@ -478,8 +490,7 @@ class _SettingsState extends ConsumerState<Settings> {
               title: Text((localizations.settings_show_welcome_dialog)),
               onTap: widget.onIntroductionPressed,
             ),
-            // disabled for now due to race condition issues while writing the archive file
-            /*ListTile(
+            ListTile(
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -496,13 +507,32 @@ class _SettingsState extends ConsumerState<Settings> {
                   userPreferencesService.setAlertArchive(value);
                 },
               ),
-            ),*/
-            userPreferences.alertArchive
-                ? ListTile(
-                    title: Text(localizations.settings_alert_archive_open),
-                    onTap: widget.onAlertArchivePressed,
-                  )
-                : const SizedBox(),
+            ),
+            if (userPreferences.alertArchive) ...[
+              ListTile(
+                title: Text(
+                  localizations.settings_alert_archive_retention_title,
+                ),
+                subtitle: Text(
+                  _archiveRetentionLabel(
+                    localizations,
+                    userPreferences.alertArchiveRetentionMonths,
+                  ),
+                ),
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return const AlertArchiveRetentionDialog();
+                    },
+                  );
+                },
+              ),
+              ListTile(
+                title: Text(localizations.settings_alert_archive_open),
+                onTap: widget.onAlertArchivePressed,
+              ),
+            ],
             ListTile(
               title: Text(localizations.settings_dev_settings),
               onTap: widget.onDevSettingsPressed,
