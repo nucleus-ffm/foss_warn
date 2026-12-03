@@ -203,7 +203,7 @@ final alertPollingProvider = StreamProvider.autoDispose(
 /// This is what the views render. Modifying an alert still goes through
 /// [processedAlertsProvider], and the derived flags are recomputed from there.
 final alertsProvider = Provider<List<WarnMessage>>((ref) {
-  ref.listen(alertPollingProvider, (_, __) {
+  ref.listen(alertPollingProvider, (_, _) {
     ref.invalidate(alertsFutureProvider);
   });
   // @TODO pause polling if app is in background

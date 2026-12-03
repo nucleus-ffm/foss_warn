@@ -13,11 +13,15 @@ class References {
   /// construct a References either from String or from json
   /// we are using this method as the references data in CAP alerts from the API are
   /// Strings, but after we stored these alerts on disk, they are Maps
-  factory References.fromStringOrJson(var references) {
+  factory References.fromStringOrJson(Object references) {
     if (references is Map<String, dynamic>) {
       return References.fromJson(references);
+    } else if (references is String) {
+      return References.fromString(references);
     }
-    return References.fromString(references);
+    throw const FormatException(
+      "Wrong reference format. Not a Map<String, dynamic> or String",
+    );
   }
 
   /// create References object by extracting the data

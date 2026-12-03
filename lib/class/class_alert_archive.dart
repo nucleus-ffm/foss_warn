@@ -23,12 +23,10 @@ import 'package:path_provider/path_provider.dart';
 ///    single alert.
 class AlertArchiveStore {
   AlertArchiveStore({
-    required File file,
-    required int Function() retentionMonths,
+    required this._file,
+    required this._retentionMonths,
     DateTime Function()? clock,
-  }) : _file = file,
-       _retentionMonths = retentionMonths,
-       _clock = clock ?? DateTime.now;
+  }) : _clock = clock ?? DateTime.now;
 
   final File _file;
 

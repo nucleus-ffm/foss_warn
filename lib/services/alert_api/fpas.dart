@@ -23,8 +23,7 @@ final alertApiProvider = Provider(
 class FPASApi implements AlertAPI {
   final UserPreferences _userPreferences;
 
-  const FPASApi({required UserPreferences userPreferences})
-    : _userPreferences = userPreferences;
+  const FPASApi({required this._userPreferences});
 
   @override
   Future<ServerSettings> fetchServerSettings({String? overrideUrl}) async {

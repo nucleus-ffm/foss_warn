@@ -16,6 +16,7 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    - lib/l10n/app_localizations.dart
 include: package:flutter_lints/flutter.yaml
 
 linter:

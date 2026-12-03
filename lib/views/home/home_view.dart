@@ -130,7 +130,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
       userPreferencesProvider.select(
         (userPreferences) => userPreferences.showWelcomeScreen,
       ),
-      (_, __) => unawaited(setup()),
+      (_, _) => unawaited(setup()),
     );
 
     var places = ref.watch(myPlacesProvider);
