@@ -179,8 +179,7 @@ void main() {
 
       expect(restored.info.single.web, isNull);
       expect(restored.info.single.contact, isNull);
-      // An absent responseType parses to an empty list
-      expect(restored.info.single.responseType, []);
+      expect(restored.info.single.responseType, isNull);
     });
   });
 
