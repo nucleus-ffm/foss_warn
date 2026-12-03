@@ -12,19 +12,18 @@ WarnMessage buildArchivedAlert(
   String id, {
   String sent = "2026-08-19T10:00:00+02:00",
   String placeId = "place-1",
-}) =>
-    WarnMessage(
-      fpasId: id,
-      identifier: id,
-      placeId: placeId,
-      publisher: "",
-      sender: "sender@example.org",
-      sent: sent,
-      status: Status.actual,
-      messageType: MessageType.alert,
-      scope: Scope.public,
-      info: const [],
-    );
+}) => WarnMessage(
+  fpasId: id,
+  identifier: id,
+  placeId: placeId,
+  publisher: "",
+  sender: "sender@example.org",
+  sent: sent,
+  status: Status.actual,
+  messageType: MessageType.alert,
+  scope: Scope.public,
+  info: const [],
+);
 
 void main() {
   late Directory tempDir;
@@ -45,10 +44,10 @@ void main() {
   final now = DateTime(2026, 8, 19);
 
   AlertArchiveStore store({int retentionMonths = 0}) => AlertArchiveStore(
-        file: file,
-        retentionMonths: () => retentionMonths,
-        clock: () => now,
-      );
+    file: file,
+    retentionMonths: () => retentionMonths,
+    clock: () => now,
+  );
 
   group('write and read', () {
     test('round trip returns the archived alert', () async {
@@ -131,10 +130,7 @@ void main() {
       // corrupt the file so the parser skips the wrong entry but keeps "a"
       final raw = await file.readAsString();
       await file.writeAsString(
-        raw.replaceFirst(
-          '"identifier":"a"',
-          '"identifier": 42',
-        ),
+        raw.replaceFirst('"identifier":"a"', '"identifier": 42'),
       );
 
       final alerts = await s.read();
@@ -210,8 +206,9 @@ void main() {
     test('alerts right at the cutoff are kept', () async {
       final s = store(retentionMonths: 6);
       // 6 * 30 days before "now" lands on 2026-02-20, so 2026-02-21 is fresh
-      await s
-          .add(buildArchivedAlert("edge", sent: "2026-02-21T10:00:00+02:00"));
+      await s.add(
+        buildArchivedAlert("edge", sent: "2026-02-21T10:00:00+02:00"),
+      );
 
       expect((await s.read()).map((a) => a.fpasId), ["edge"]);
     });

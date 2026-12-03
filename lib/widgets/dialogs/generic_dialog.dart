@@ -36,8 +36,9 @@ class _GenericDialogState extends State<GenericDialog> {
                 },
                 child: Text(
                   localisation.main_dialog_abort,
-                  style:
-                      TextStyle(color: Theme.of(context).colorScheme.secondary),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.secondary,
+                  ),
                 ),
               )
             : const SizedBox(),

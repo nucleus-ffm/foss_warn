@@ -1,5 +1,1 @@
-enum SortingCategories {
-  severity,
-  data,
-  source,
-}
+enum SortingCategories { severity, data, source }

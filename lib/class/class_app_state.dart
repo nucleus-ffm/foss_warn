@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final appStateProvider =
-    StateNotifierProvider<AppStateService, AppState>((ref) {
+final appStateProvider = StateNotifierProvider<AppStateService, AppState>((
+  ref,
+) {
   return AppStateService(
     AppState(
       error: false,
@@ -15,9 +16,7 @@ final appStateProvider =
 });
 
 class AppStateService extends StateNotifier<AppState> {
-  AppStateService(
-    super.state,
-  );
+  AppStateService(super.state);
 
   // StateNotifier notifies whenever a new state object is assigned, even when
   // it carries the same values. The flags below are written on every polling
@@ -94,16 +93,14 @@ class AppState {
     bool? pushNotificationSetupError,
     bool? reSubscriptionInProgress,
     bool? unifiedPushRegistered,
-  }) =>
-      AppState(
-        error: error ?? this.error,
-        areWarningsFromCache: areWarningsFromCache ?? this.areWarningsFromCache,
-        isFirstFetch: isFirstFetch ?? this.isFirstFetch,
-        pushNotificationSetupError:
-            pushNotificationSetupError ?? this.pushNotificationSetupError,
-        reSubscriptionInProgress:
-            reSubscriptionInProgress ?? this.reSubscriptionInProgress,
-        unifiedPushRegistered:
-            unifiedPushRegistered ?? this.unifiedPushRegistered,
-      );
+  }) => AppState(
+    error: error ?? this.error,
+    areWarningsFromCache: areWarningsFromCache ?? this.areWarningsFromCache,
+    isFirstFetch: isFirstFetch ?? this.isFirstFetch,
+    pushNotificationSetupError:
+        pushNotificationSetupError ?? this.pushNotificationSetupError,
+    reSubscriptionInProgress:
+        reSubscriptionInProgress ?? this.reSubscriptionInProgress,
+    unifiedPushRegistered: unifiedPushRegistered ?? this.unifiedPushRegistered,
+  );
 }

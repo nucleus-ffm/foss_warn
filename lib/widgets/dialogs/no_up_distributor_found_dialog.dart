@@ -24,9 +24,7 @@ class _NoUPDistributorFoundDialogState
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(localizations.no_up_distributor_found_dialog_explanation),
-            const SizedBox(
-              height: 10,
-            ),
+            const SizedBox(height: 10),
             Row(
               children: [
                 const Icon(Icons.open_in_browser),

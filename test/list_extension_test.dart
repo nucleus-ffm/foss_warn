@@ -6,14 +6,14 @@ import 'package:foss_warn/services/list_handler.dart';
 import 'package:latlong2/latlong.dart';
 
 Place buildPlace(String id, {bool isExpired = false}) => Place(
-      id: id,
-      name: "Place $id",
-      isExpired: isExpired,
-      boundingBox: BoundingBox(
-        minLatLng: const LatLng(1, 2),
-        maxLatLng: const LatLng(3, 4),
-      ),
-    );
+  id: id,
+  name: "Place $id",
+  isExpired: isExpired,
+  boundingBox: BoundingBox(
+    minLatLng: const LatLng(1, 2),
+    maxLatLng: const LatLng(3, 4),
+  ),
+);
 
 void main() {
   group('updateEntry', () {
@@ -61,10 +61,7 @@ void main() {
     });
 
     test('returns null instead of throwing when nothing matches', () {
-      expect(
-        [buildPlace("a")].firstWhereOrNull((p) => p.id == "zzz"),
-        isNull,
-      );
+      expect([buildPlace("a")].firstWhereOrNull((p) => p.id == "zzz"), isNull);
     });
   });
 

@@ -17,8 +17,12 @@ class NotificationSettingsView extends ConsumerStatefulWidget {
 
 class _NotificationSettingsViewState
     extends ConsumerState<NotificationSettingsView> {
-  final EdgeInsets settingsTileListPadding =
-      const EdgeInsets.fromLTRB(25, 2, 25, 2);
+  final EdgeInsets settingsTileListPadding = const EdgeInsets.fromLTRB(
+    25,
+    2,
+    25,
+    2,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -81,9 +85,7 @@ class _NotificationSettingsViewState
               NotificationPreferencesListTileWidget(
                 name: localizations.notification_settings_global_warning_level,
               ),
-              const SizedBox(
-                height: 20,
-              ),
+              const SizedBox(height: 20),
               ExpansionTile(
                 title: Text(
                   localizations

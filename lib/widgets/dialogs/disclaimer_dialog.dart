@@ -19,9 +19,7 @@ class _DisclaimerDialogState extends State<DisclaimerDialog> {
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(localizations.disclaimer_text),
-          ],
+          children: [Text(localizations.disclaimer_text)],
         ),
       ),
       actions: <Widget>[

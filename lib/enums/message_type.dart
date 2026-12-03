@@ -53,9 +53,9 @@ enum MessageType {
   }
 
   Color get color => switch (this) {
-        update => Colors.blueAccent,
-        cancel => Colors.green,
-        alert => Colors.red,
-        _ => Colors.orangeAccent,
-      };
+    update => Colors.blueAccent,
+    cancel => Colors.green,
+    alert => Colors.red,
+    _ => Colors.orangeAccent,
+  };
 }

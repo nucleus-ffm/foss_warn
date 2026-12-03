@@ -36,12 +36,8 @@ class AlertTextRun {
   /// The URL this run links to, or `null` if it is not a link.
   final String? link;
 
-  AlertTextRun copyWithText(String text) => AlertTextRun(
-        text,
-        bold: bold,
-        italic: italic,
-        link: link,
-      );
+  AlertTextRun copyWithText(String text) =>
+      AlertTextRun(text, bold: bold, italic: italic, link: link);
 
   bool sameStyle(AlertTextRun other) =>
       bold == other.bold && italic == other.italic && link == other.link;
@@ -54,7 +50,8 @@ class AlertTextRun {
   int get hashCode => Object.hash(text, bold, italic, link);
 
   @override
-  String toString() => 'AlertTextRun("$text"'
+  String toString() =>
+      'AlertTextRun("$text"'
       '${bold ? ', bold' : ''}'
       '${italic ? ', italic' : ''}'
       '${link != null ? ', link: $link' : ''})';
@@ -113,8 +110,9 @@ class AlertList extends AlertTextBlock {
       other is AlertList &&
       other.ordered == ordered &&
       other.items.length == items.length &&
-      Iterable<int>.generate(items.length)
-          .every((i) => listEquals(other.items[i], items[i]));
+      Iterable<int>.generate(
+        items.length,
+      ).every((i) => listEquals(other.items[i], items[i]));
 
   @override
   int get hashCode =>
@@ -174,18 +172,18 @@ List<AlertTextBlock> parseAlertText(String? input) {
     }
   }
 
-  final List<AlertTextBlock> blocks =
-      _looksLikeHtml(text) ? _parseHtml(text) : _parsePlainText(text);
+  final List<AlertTextBlock> blocks = _looksLikeHtml(text)
+      ? _parseHtml(text)
+      : _parsePlainText(text);
 
   return blocks.map(_autoLinkBlock).toList();
 }
 
 /// Render an alert text without any formatting, e.g. to share it or to use it
 /// as the body of a notification.
-String alertTextToPlainText(String? input) => parseAlertText(input)
-    .map((block) => block.plainText)
-    .where((text) => text.isNotEmpty)
-    .join('\n\n');
+String alertTextToPlainText(String? input) => parseAlertText(
+  input,
+).map((block) => block.plainText).where((text) => text.isNotEmpty).join('\n\n');
 
 // ---------------------------------------------------------------------------
 // HTML
@@ -219,8 +217,9 @@ List<AlertTextBlock> _parseHtml(String html) {
     // in HTML only the line breaks the source explicitly asks for count, but
     // some publishers mix `\n` and `<br/>`, so we keep the newlines and only
     // collapse the horizontal whitespace
-    final String text =
-        _decodeEntities(raw).replaceAll(RegExp('[ \\t\u00A0]+'), ' ');
+    final String text = _decodeEntities(
+      raw,
+    ).replaceAll(RegExp('[ \\t\u00A0]+'), ' ');
     builder.addRun(
       AlertTextRun(
         text,
@@ -323,8 +322,9 @@ class _BlockBuilder {
 
     // merge consecutive runs with the same style, to keep the result small
     if (_runs.isNotEmpty && _runs.last.sameStyle(run)) {
-      _runs[_runs.length - 1] =
-          _runs.last.copyWithText(_runs.last.text + run.text);
+      _runs[_runs.length - 1] = _runs.last.copyWithText(
+        _runs.last.text + run.text,
+      );
     } else {
       _runs.add(run);
     }
@@ -391,9 +391,8 @@ List<AlertTextRun> _trimRuns(List<AlertTextRun> runs) {
   // at most one empty line inside a block
   return result
       .map(
-        (run) => run.copyWithText(
-          run.text.replaceAll(RegExp(r'\n{3,}'), '\n\n'),
-        ),
+        (run) =>
+            run.copyWithText(run.text.replaceAll(RegExp(r'\n{3,}'), '\n\n')),
       )
       .toList();
 }
@@ -470,7 +469,7 @@ String _joinWrappedLines(List<String> lines) {
   final int longest = lines.map((line) => line.length).reduce(max);
   final double averageLength =
       allButLast.fold<int>(0, (sum, line) => sum + line.length) /
-          allButLast.length;
+      allButLast.length;
 
   final bool hardWrapped = longest <= 90 && averageLength >= 45;
 
@@ -503,16 +502,16 @@ final RegExp _urlPattern = RegExp(
 final RegExp _urlTrailingPattern = RegExp(r'''[.,;:!?'"]+$''');
 
 AlertTextBlock _autoLinkBlock(AlertTextBlock block) => switch (block) {
-      AlertParagraph() => AlertParagraph(
-          _autoLinkRuns(block.runs),
-          headingLevel: block.headingLevel,
-        ),
-      AlertList() => AlertList(
-          block.items.map(_autoLinkRuns).toList(),
-          ordered: block.ordered,
-        ),
-      AlertImageReference() => block,
-    };
+  AlertParagraph() => AlertParagraph(
+    _autoLinkRuns(block.runs),
+    headingLevel: block.headingLevel,
+  ),
+  AlertList() => AlertList(
+    block.items.map(_autoLinkRuns).toList(),
+    ordered: block.ordered,
+  ),
+  AlertImageReference() => block,
+};
 
 /// Turn the URLs inside plain runs into links.
 List<AlertTextRun> _autoLinkRuns(List<AlertTextRun> runs) {

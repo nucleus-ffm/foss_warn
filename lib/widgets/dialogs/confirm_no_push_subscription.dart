@@ -19,8 +19,9 @@ class _ConfirmNoPushDialogState extends ConsumerState<ConfirmNoPushDialog> {
     var localizations = context.localizations;
     var navigator = Navigator.of(context);
 
-    AlertService selectedService =
-        ref.read(userPreferencesProvider).alertService;
+    AlertService selectedService = ref
+        .read(userPreferencesProvider)
+        .alertService;
 
     return AlertDialog(
       title: Text(localizations.confirm_no_push_subscription_headline),
@@ -29,14 +30,18 @@ class _ConfirmNoPushDialogState extends ConsumerState<ConfirmNoPushDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             switch (selectedService) {
-              AlertService.poll =>
-                Text(localizations.confirm_no_push_subscription_body_polling),
-              AlertService.push =>
-                Text(localizations.confirm_no_push_subscription_body_push),
-              AlertService.pushAndPoll =>
-                Text(localizations.confirm_no_push_subscription_body_polling),
-              AlertService.nothing =>
-                Text(localizations.confirm_no_push_subscription_body_nothing),
+              AlertService.poll => Text(
+                localizations.confirm_no_push_subscription_body_polling,
+              ),
+              AlertService.push => Text(
+                localizations.confirm_no_push_subscription_body_push,
+              ),
+              AlertService.pushAndPoll => Text(
+                localizations.confirm_no_push_subscription_body_polling,
+              ),
+              AlertService.nothing => Text(
+                localizations.confirm_no_push_subscription_body_nothing,
+              ),
             },
           ],
         ),

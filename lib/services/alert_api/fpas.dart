@@ -25,7 +25,7 @@ class FPASApi implements AlertAPI {
   final UserPreferences _userPreferences;
 
   const FPASApi({required UserPreferences userPreferences})
-      : _userPreferences = userPreferences;
+    : _userPreferences = userPreferences;
 
   @override
   Future<ServerSettings> fetchServerSettings({String? overrideUrl}) async {
@@ -106,11 +106,11 @@ class FPASApi implements AlertAPI {
   }) async {
     var url =
         Uri.https(_userPreferences.fossPublicAlertServerUrl, "/alert/area", {
-      "min_lat": boundingBox.minLatLng.latitude.toString(),
-      "max_lat": boundingBox.maxLatLng.latitude.toString(),
-      "min_lon": boundingBox.minLatLng.longitude.toString(),
-      "max_lon": boundingBox.maxLatLng.longitude.toString(),
-    });
+          "min_lat": boundingBox.minLatLng.latitude.toString(),
+          "max_lat": boundingBox.maxLatLng.latitude.toString(),
+          "min_lon": boundingBox.minLatLng.longitude.toString(),
+          "max_lon": boundingBox.maxLatLng.longitude.toString(),
+        });
     var response = await http.get(
       url,
       headers: {
@@ -157,8 +157,10 @@ class FPASApi implements AlertAPI {
     required String alertId,
     required String placeId,
   }) async {
-    var url =
-        Uri.https(_userPreferences.fossPublicAlertServerUrl, "/alert/$alertId");
+    var url = Uri.https(
+      _userPreferences.fossPublicAlertServerUrl,
+      "/alert/$alertId",
+    );
 
     var response = await http.get(
       url,
@@ -236,16 +238,13 @@ class FPASApi implements AlertAPI {
   }) async {
     debugPrint("Update subscription push notification config");
 
-    var url = Uri.https(
-      _userPreferences.fossPublicAlertServerUrl,
-      "/subscription/",
-      {
-        'subscription_id': subscriptionId,
-        'token': token,
-        "p256dh_key": webPushPublicKey,
-        "auth_key": webPushAuthKey,
-      },
-    );
+    var url =
+        Uri.https(_userPreferences.fossPublicAlertServerUrl, "/subscription/", {
+          'subscription_id': subscriptionId,
+          'token': token,
+          "p256dh_key": webPushPublicKey,
+          "auth_key": webPushAuthKey,
+        });
 
     try {
       var response = await http.put(
@@ -282,8 +281,10 @@ class FPASApi implements AlertAPI {
     required BoundingBox boundingBox,
     required String unifiedPushEndpoint,
   }) async {
-    var url =
-        Uri.https(_userPreferences.fossPublicAlertServerUrl, "/subscription/");
+    var url = Uri.https(
+      _userPreferences.fossPublicAlertServerUrl,
+      "/subscription/",
+    );
 
     ServerSettings serverSettings = await fetchServerSettings();
     // check if webpush / encrypted UP is supported
@@ -330,7 +331,7 @@ class FPASApi implements AlertAPI {
     Map<String, dynamic> data = jsonDecode(utf8.decode(response.bodyBytes));
     return (
       subscriptionId: data["subscription_id"].toString(),
-      confirmationId: data["confirmation_id"].toString()
+      confirmationId: data["confirmation_id"].toString(),
     );
   }
 

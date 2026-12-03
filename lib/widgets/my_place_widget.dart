@@ -35,8 +35,9 @@ class MyPlaceWidget extends ConsumerWidget {
         .toList();
 
     return Card(
-      color:
-          place.isExpired ? theme.colorScheme.outlineVariant : theme.cardColor,
+      color: place.isExpired
+          ? theme.colorScheme.outlineVariant
+          : theme.cardColor,
       child: InkWell(
         onLongPress: () {
           debugPrint("DeletePlaceDialog opened");
@@ -96,8 +97,9 @@ class MyPlaceWidget extends ConsumerWidget {
                         ),
                         Flexible(
                           child: Text(
-                            localizations
-                                .my_place_warnings_count(warnings.length),
+                            localizations.my_place_warnings_count(
+                              warnings.length,
+                            ),
                           ),
                         ),
                       ],
@@ -122,30 +124,27 @@ class MyPlaceWidget extends ConsumerWidget {
                         ),
                       )
                     : !warnings.any((warning) => !warning.read)
-                        ? TextButton(
-                            style: TextButton.styleFrom(
-                              backgroundColor: Colors.grey,
-                              shape: const CircleBorder(),
-                              padding: const EdgeInsets.all(15),
-                            ),
-                            onPressed: () => onPressed(place.id),
-                            child: const Icon(
-                              Icons.mark_chat_read,
-                              color: Colors.white,
-                            ),
-                          )
-                        : TextButton(
-                            style: TextButton.styleFrom(
-                              backgroundColor: Colors.red,
-                              shape: const CircleBorder(),
-                              padding: const EdgeInsets.all(15),
-                            ),
-                            onPressed: () => onPressed(place.id),
-                            child: const Icon(
-                              Icons.warning,
-                              color: Colors.white,
-                            ),
-                          ),
+                    ? TextButton(
+                        style: TextButton.styleFrom(
+                          backgroundColor: Colors.grey,
+                          shape: const CircleBorder(),
+                          padding: const EdgeInsets.all(15),
+                        ),
+                        onPressed: () => onPressed(place.id),
+                        child: const Icon(
+                          Icons.mark_chat_read,
+                          color: Colors.white,
+                        ),
+                      )
+                    : TextButton(
+                        style: TextButton.styleFrom(
+                          backgroundColor: Colors.red,
+                          shape: const CircleBorder(),
+                          padding: const EdgeInsets.all(15),
+                        ),
+                        onPressed: () => onPressed(place.id),
+                        child: const Icon(Icons.warning, color: Colors.white),
+                      ),
               ),
             ],
           ),

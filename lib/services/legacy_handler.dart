@@ -17,8 +17,9 @@ Future<void> legacyHandler() async {
     if (preferences.containsKey("previousInstalledVersionCode")) {
       // we have a version information. This is an update
 
-      int previousVersionCode =
-          preferences.getInt("previousInstalledVersionCode")!;
+      int previousVersionCode = preferences.getInt(
+        "previousInstalledVersionCode",
+      )!;
       if (previousVersionCode < currentVersionCode) {
         if (previousVersionCode <= 33) {
           //version 8.x.x or smaller
@@ -48,10 +49,7 @@ Future<void> legacyHandler() async {
       }
     }
     // migration complete or new installation. Set previousInstalledVersionCode to current version
-    preferences.setInt(
-      "previousInstalledVersionCode",
-      currentVersionCode,
-    );
+    preferences.setInt("previousInstalledVersionCode", currentVersionCode);
   } catch (e) {
     // catch everything from the legacy handler to prevent interrupting the user
     debugPrint("[legacyHandler] Error: ${e.toString()}");

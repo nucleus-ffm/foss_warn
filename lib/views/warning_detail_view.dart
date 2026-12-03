@@ -179,22 +179,14 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
     if (warning == null) {
       if (!_lookedUpArchive) {
         // the archive lookup is still running; do not redirect yet
-        return const Scaffold(
-          body: Center(
-            child: CircularProgressIndicator(),
-          ),
-        );
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
       debugPrint("Alert gone, returning to home screen");
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         var routes = ref.read(routesProvider);
         routes.go("/");
       });
-      return const Scaffold(
-        body: Center(
-          child: Text("No alert to display."),
-        ),
-      );
+      return const Scaffold(body: Center(child: Text("No alert to display.")));
     }
 
     List<String> areaDescriptionList = _generateAreaDescriptionList(
@@ -304,11 +296,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
               _Region(alert: warning),
               const SizedBox(height: 20),
               if (warning.info.first.area.first.geoJson != "{}") ...[
-                _Map(
-                  mapController: mapController,
-                  alert: warning,
-                  ref: ref,
-                ),
+                _Map(mapController: mapController, alert: warning, ref: ref),
                 const SizedBox(height: 20),
               ],
               _Description(alert: warning),
@@ -322,9 +310,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                 _Contact(alert: warning),
                 const SizedBox(height: 20),
               ],
-              if (warning.info[0].web != null) ...[
-                _Web(alert: warning),
-              ],
+              if (warning.info[0].web != null) ...[_Web(alert: warning)],
             ],
           ),
         ),
@@ -357,20 +343,22 @@ class _RegionState extends ConsumerState<_Region> {
     );
 
     var regionsString =
-        _generateAreaDescriptionList(alert: widget.alert, length: 10)
-            .toString()
-            .substring(
+        _generateAreaDescriptionList(
+          alert: widget.alert,
+          length: 10,
+        ).toString().substring(
+          1,
+          _generateAreaDescriptionList(
+                alert: widget.alert,
+                length: 10,
+              ).toString().length -
               1,
-              _generateAreaDescriptionList(alert: widget.alert, length: 10)
-                      .toString()
-                      .length -
-                  1,
-            );
+        );
     if (showMore) {
       regionsString = areaDescriptionList.toString().substring(
-            1,
-            areaDescriptionList.toString().length - 1,
-          );
+        1,
+        areaDescriptionList.toString().length - 1,
+      );
     }
 
     void onShowMorePressed() {
@@ -659,8 +647,10 @@ class _Map extends StatelessWidget {
     var localizations = context.localizations;
 
     CameraFit createInitCameraFit() {
-      List<LatLng> polygonPoints =
-          Area.getListWithAllPolygons(alert.info.first.area, ref);
+      List<LatLng> polygonPoints = Area.getListWithAllPolygons(
+        alert.info.first.area,
+        ref,
+      );
 
       if (polygonPoints.isNotEmpty) {
         return CameraFit.bounds(
@@ -685,8 +675,10 @@ class _Map extends StatelessWidget {
         polygonLayers: [
           //@todo can be null
           PolygonLayer(
-            polygons:
-                Area.createListOfPolygonsForAreas(alert.info.first.area, ref),
+            polygons: Area.createListOfPolygonsForAreas(
+              alert.info.first.area,
+              ref,
+            ),
           ),
         ],
         widgets: [
@@ -918,9 +910,7 @@ class _Contact extends ConsumerWidget {
                     _replaceHTMLTags(alert.info[0].contact!),
                     context: context,
                   ),
-                  style: TextStyle(
-                    fontSize: userPreferences.warningFontSize,
-                  ),
+                  style: TextStyle(fontSize: userPreferences.warningFontSize),
                 ),
               ),
             ),
@@ -985,9 +975,7 @@ class _Web extends ConsumerWidget {
                 onPressed: onPressed,
                 child: Text(
                   alert.info[0].web!,
-                  style: TextStyle(
-                    fontSize: userPreferences.warningFontSize,
-                  ),
+                  style: TextStyle(fontSize: userPreferences.warningFontSize),
                 ),
               ),
             ),

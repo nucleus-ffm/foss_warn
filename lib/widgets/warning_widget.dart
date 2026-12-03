@@ -18,9 +18,9 @@ class WarningWidget extends ConsumerWidget {
     required this.onAlertUpdateThreadPressed,
     List<WarnMessage>? updateThread,
     super.key,
-  })  : _warnMessage = warnMessage,
-        _updateThread = updateThread,
-        _isMyPlaceWarning = isMyPlaceWarning;
+  }) : _warnMessage = warnMessage,
+       _updateThread = updateThread,
+       _isMyPlaceWarning = isMyPlaceWarning;
 
   final void Function(String id, String subscriptionId) onAlertPressed;
   final void Function() onAlertUpdateThreadPressed;
@@ -55,28 +55,20 @@ class WarningWidget extends ConsumerWidget {
       if (!_isMyPlaceWarning) {
         return const IconButton(
           onPressed: null,
-          icon: Icon(
-            Icons.warning_amber_outlined,
-            color: Colors.grey,
-          ),
+          icon: Icon(Icons.warning_amber_outlined, color: Colors.grey),
         );
       }
 
       return IconButton(
         onPressed: () async {
           var alertsService = ref.read(processedAlertsProvider.notifier);
-          alertsService
-              .updateAlert(_warnMessage.copyWith(read: !_warnMessage.read));
+          alertsService.updateAlert(
+            _warnMessage.copyWith(read: !_warnMessage.read),
+          );
         },
         icon: _warnMessage.read
-            ? const Icon(
-                Icons.mark_chat_read,
-                color: Colors.green,
-              )
-            : const Icon(
-                Icons.warning_amber_outlined,
-                color: Colors.red,
-              ),
+            ? const Icon(Icons.mark_chat_read, color: Colors.green)
+            : const Icon(Icons.warning_amber_outlined, color: Colors.red),
       );
     }
 
@@ -84,10 +76,7 @@ class WarningWidget extends ConsumerWidget {
 
     return Card(
       child: InkWell(
-        onTap: () => onAlertPressed(
-          _warnMessage.fpasId,
-          _warnMessage.placeId,
-        ),
+        onTap: () => onAlertPressed(_warnMessage.fpasId, _warnMessage.placeId),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
@@ -116,7 +105,7 @@ class WarningWidget extends ConsumerWidget {
                             child: Text(
                               _warnMessage.info[0].category.isNotEmpty
                                   ? _warnMessage.info[0].category[0]
-                                      .getLocalizedName(context)
+                                        .getLocalizedName(context)
                                   : "", //@todo display more then one category if available
                               style: Theme.of(context).textTheme.displaySmall,
                             ),
@@ -136,8 +125,9 @@ class WarningWidget extends ConsumerWidget {
                               );
                             },
                             child: Text(
-                              _warnMessage.messageType
-                                  .getLocalizedName(context),
+                              _warnMessage.messageType.getLocalizedName(
+                                context,
+                              ),
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: Colors.white,
@@ -153,8 +143,8 @@ class WarningWidget extends ConsumerWidget {
                               areaList.length > 1
                                   ? "${areaList.first} ${localizations.warning_widget_and} ${areaList.length - 1} ${localizations.warning_widget_other}"
                                   : areaList.isNotEmpty
-                                      ? areaList.first
-                                      : localizations.warning_widget_unknown,
+                                  ? areaList.first
+                                  : localizations.warning_widget_unknown,
                               style: const TextStyle(fontSize: 12),
                             ),
                           ),

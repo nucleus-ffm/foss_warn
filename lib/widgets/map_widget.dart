@@ -51,8 +51,10 @@ class MapWidget extends ConsumerStatefulWidget {
     for (var warning in warnings) {
       result.add(
         PolygonLayer(
-          polygons:
-              Area.createListOfPolygonsForAreas(warning.info.first.area, ref),
+          polygons: Area.createListOfPolygonsForAreas(
+            warning.info.first.area,
+            ref,
+          ),
         ),
       );
     }
@@ -73,12 +75,7 @@ class MapWidget extends ConsumerStatefulWidget {
       polygons.add(p.boundingBox.getAsPolygon());
     }
 
-    return [
-      PolygonLayer(
-        polygonCulling: true,
-        polygons: polygons,
-      ),
-    ];
+    return [PolygonLayer(polygonCulling: true, polygons: polygons)];
   }
 
   @override
@@ -99,11 +96,7 @@ class _MapWidgetState extends ConsumerState<MapWidget> {
       debugPrint(
         "[map_widget.dart] Error while loading map style ${e.toString()}",
       );
-      ErrorLogger.writeLog(
-        "map_widget.dart",
-        "initMapStyle",
-        e.toString(),
-      );
+      ErrorLogger.writeLog("map_widget.dart", "initMapStyle", e.toString());
     }
     if (!mounted) return;
     setState(() {});
@@ -136,10 +129,7 @@ class _MapWidgetState extends ConsumerState<MapWidget> {
         markers: [
           Marker(
             point: currentLocation,
-            child: const Icon(
-              Icons.circle,
-              color: Colors.blueAccent,
-            ),
+            child: const Icon(Icons.circle, color: Colors.blueAccent),
           ),
         ],
       );
@@ -180,8 +170,7 @@ class _MapWidgetState extends ConsumerState<MapWidget> {
         TileLayer(
           urlTemplate: UserPreferences.osmTileServerURL,
           userAgentPackageName: constants.httpUserAgent,
-          tileBuilder:
-              (BuildContext context, Widget tileWidget, TileImage tile) {
+          tileBuilder: (BuildContext context, Widget tileWidget, TileImage tile) {
             // there is not build in dark mode with the tiles form osm.org therefore we
             // have to manipulate the incoming tiles with some color magic
             return userPreferences.selectedThemeMode == ThemeMode.dark ||
@@ -200,16 +189,16 @@ class _MapWidgetState extends ConsumerState<MapWidget> {
         ),
         widget.displayAllWarnings
             ? _style != null
-                ? VectorTileLayer(
-                    tileProviders: _style!.providers,
-                    theme: _style!.theme,
-                    sprites: _style!.sprites,
-                    maximumZoom: 22,
-                    tileOffset: TileOffset.mapbox,
-                    layerMode: VectorTileLayerMode.vector,
-                    fileCacheTtl: const Duration(minutes: 20),
-                  )
-                : const SizedBox()
+                  ? VectorTileLayer(
+                      tileProviders: _style!.providers,
+                      theme: _style!.theme,
+                      sprites: _style!.sprites,
+                      maximumZoom: 22,
+                      tileOffset: TileOffset.mapbox,
+                      layerMode: VectorTileLayerMode.vector,
+                      fileCacheTtl: const Duration(minutes: 20),
+                    )
+                  : const SizedBox()
             : const SizedBox(),
         ...widget.polygonLayers ?? [],
         ...widget.markerLayers ?? [],
@@ -217,13 +206,9 @@ class _MapWidgetState extends ConsumerState<MapWidget> {
         currentLocationMakerLayer ?? const SizedBox(),
         // allow to hide the attribution text for widgets
         widget.smallAttribution
-            ? const SimpleAttributionWidget(
-                source: Text('OSM'),
-              )
+            ? const SimpleAttributionWidget(source: Text('OSM'))
             : const SimpleAttributionWidget(
-                source: Text(
-                  'OpenStreetMap contributors',
-                ),
+                source: Text('OpenStreetMap contributors'),
               ),
         !widget.smallAttribution
             ? Positioned(

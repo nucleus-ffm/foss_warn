@@ -131,8 +131,9 @@ void main() {
     test('unhides an alert once its newer version is gone', () {
       // The flag is persisted with the alert, so a stale true has to be
       // cleared - otherwise the alert stays invisible forever.
-      final stale = buildAlert(identifier: "old")
-          .copyWith(hideWarningBecauseThereIsANewerVersion: true);
+      final stale = buildAlert(
+        identifier: "old",
+      ).copyWith(hideWarningBecauseThereIsANewerVersion: true);
 
       final result = applyUpdateRelations([stale]);
 
@@ -149,8 +150,9 @@ void main() {
         buildAlert(identifier: "new", references: ["old"]),
       ]);
 
-      final oldAlerts =
-          result.where((alert) => alert.identifier == "old").toList();
+      final oldAlerts = result
+          .where((alert) => alert.identifier == "old")
+          .toList();
       expect(oldAlerts, hasLength(2));
       expect(
         oldAlerts.every((a) => a.hideWarningBecauseThereIsANewerVersion),
@@ -271,46 +273,35 @@ void main() {
 
   group('sortAlerts', () {
     test('sorts by severity, most severe first', () {
-      final sorted = sortAlerts(
-        [
-          buildAlert(identifier: "minor", severity: Severity.minor),
-          buildAlert(identifier: "extreme", severity: Severity.extreme),
-          buildAlert(identifier: "moderate", severity: Severity.moderate),
-        ],
-        SortingCategories.severity,
-      );
+      final sorted = sortAlerts([
+        buildAlert(identifier: "minor", severity: Severity.minor),
+        buildAlert(identifier: "extreme", severity: Severity.extreme),
+        buildAlert(identifier: "moderate", severity: Severity.moderate),
+      ], SortingCategories.severity);
 
-      expect(
-        sorted.map((alert) => alert.identifier),
-        ["extreme", "moderate", "minor"],
-      );
+      expect(sorted.map((alert) => alert.identifier), [
+        "extreme",
+        "moderate",
+        "minor",
+      ]);
     });
 
     test('sorts by date, newest first', () {
-      final sorted = sortAlerts(
-        [
-          buildAlert(identifier: "old", sent: "2026-08-18T10:00:00+02:00"),
-          buildAlert(identifier: "new", sent: "2026-08-20T10:00:00+02:00"),
-          buildAlert(identifier: "middle", sent: "2026-08-19T10:00:00+02:00"),
-        ],
-        SortingCategories.data,
-      );
+      final sorted = sortAlerts([
+        buildAlert(identifier: "old", sent: "2026-08-18T10:00:00+02:00"),
+        buildAlert(identifier: "new", sent: "2026-08-20T10:00:00+02:00"),
+        buildAlert(identifier: "middle", sent: "2026-08-19T10:00:00+02:00"),
+      ], SortingCategories.data);
 
-      expect(
-        sorted.map((alert) => alert.identifier),
-        ["new", "middle", "old"],
-      );
+      expect(sorted.map((alert) => alert.identifier), ["new", "middle", "old"]);
     });
 
     test('sorts by source', () {
-      final sorted = sortAlerts(
-        [
-          buildAlert(identifier: "a", sender: "aaa@example.org"),
-          buildAlert(identifier: "c", sender: "ccc@example.org"),
-          buildAlert(identifier: "b", sender: "bbb@example.org"),
-        ],
-        SortingCategories.source,
-      );
+      final sorted = sortAlerts([
+        buildAlert(identifier: "a", sender: "aaa@example.org"),
+        buildAlert(identifier: "c", sender: "ccc@example.org"),
+        buildAlert(identifier: "b", sender: "bbb@example.org"),
+      ], SortingCategories.source);
 
       expect(sorted.map((alert) => alert.identifier), ["c", "b", "a"]);
     });
@@ -329,13 +320,10 @@ void main() {
     });
 
     test('sorts an alert without an info block last', () {
-      final sorted = sortAlerts(
-        [
-          buildAlert(identifier: "no info", withInfo: false),
-          buildAlert(identifier: "minor", severity: Severity.minor),
-        ],
-        SortingCategories.severity,
-      );
+      final sorted = sortAlerts([
+        buildAlert(identifier: "no info", withInfo: false),
+        buildAlert(identifier: "minor", severity: Severity.minor),
+      ], SortingCategories.severity);
 
       expect(sorted.map((alert) => alert.identifier), ["minor", "no info"]);
     });

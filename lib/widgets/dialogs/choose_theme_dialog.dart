@@ -134,7 +134,8 @@ class _ChooseThemeDialogState extends ConsumerState<ChooseThemeDialog> {
           shape: CircleBorder(
             side: BorderSide(
               // change border color if theme is currently selected
-              color: (userPreferences.selectedLightTheme == theme ||
+              color:
+                  (userPreferences.selectedLightTheme == theme ||
                       userPreferences.selectedDarkTheme == theme)
                   ? Colors.green
                   : Colors.transparent,

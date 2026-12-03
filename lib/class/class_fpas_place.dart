@@ -18,10 +18,10 @@ class Place {
     String? eTag,
     bool? isExpired,
     bool? isForCurrentLocation,
-  })  : _name = name,
-        eTag = eTag ?? "",
-        isExpired = isExpired ?? false,
-        isForCurrentLocation = isForCurrentLocation ?? false;
+  }) : _name = name,
+       eTag = eTag ?? "",
+       isExpired = isExpired ?? false,
+       isForCurrentLocation = isForCurrentLocation ?? false;
 
   Place copyWith({
     String? name,
@@ -30,16 +30,15 @@ class Place {
     String? subscriptionId,
     bool? isExpired,
     bool? isForCurrentLocation,
-  }) =>
-      Place(
-        id: id,
-        name: name ?? _name,
-        eTag: eTag ?? this.eTag,
-        boundingBox: boundingBox ?? this.boundingBox,
-        subscriptionId: subscriptionId ?? this.subscriptionId,
-        isExpired: isExpired ?? this.isExpired,
-        isForCurrentLocation: isForCurrentLocation ?? this.isForCurrentLocation,
-      );
+  }) => Place(
+    id: id,
+    name: name ?? _name,
+    eTag: eTag ?? this.eTag,
+    boundingBox: boundingBox ?? this.boundingBox,
+    subscriptionId: subscriptionId ?? this.subscriptionId,
+    isExpired: isExpired ?? this.isExpired,
+    isForCurrentLocation: isForCurrentLocation ?? this.isForCurrentLocation,
+  );
 
   String get name => _name;
 

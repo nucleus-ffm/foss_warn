@@ -57,9 +57,7 @@ class NovatimResponse {
         name: json["name"],
         displayName: json["display_name"],
         boundingBox: [
-          for (var bound in json["boundingbox"]) ...[
-            double.parse(bound),
-          ],
+          for (var bound in json["boundingbox"]) ...[double.parse(bound)],
         ],
       );
 
@@ -80,10 +78,7 @@ class NovatimResponse {
 }
 
 class AddMyPlaceWithMapView extends ConsumerStatefulWidget {
-  const AddMyPlaceWithMapView({
-    required this.onPlaceAdded,
-    super.key,
-  });
+  const AddMyPlaceWithMapView({required this.onPlaceAdded, super.key});
 
   final VoidCallback onPlaceAdded;
 
@@ -120,8 +115,8 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
     super.initState();
 
     var userPreferences = ref.read(userPreferencesProvider);
-    radiusSliderMaxValue =
-        userPreferences.maxSizeOfSubscriptionBoundingBox.toDouble();
+    radiusSliderMaxValue = userPreferences.maxSizeOfSubscriptionBoundingBox
+        .toDouble();
   }
 
   /// calculate a polygon with [numberOfEdges] with
@@ -149,7 +144,8 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
         sin(lat1Rad) * cos(radius / earthRadius) +
             cos(lat1Rad) * sin(radius / earthRadius) * cos(angle),
       );
-      double lon2Rad = lon1Rad +
+      double lon2Rad =
+          lon1Rad +
           atan2(
             sin(angle) * sin(radius / earthRadius) * cos(lat1Rad),
             cos(radius / earthRadius) - sin(lat1Rad) * sin(lat2Rad),
@@ -188,10 +184,7 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
     LatLng southWest = LatLng(south, west);
     LatLng southEast = LatLng(south, east);
 
-    boundingBox = BoundingBox(
-      minLatLng: southWest,
-      maxLatLng: northEast,
-    );
+    boundingBox = BoundingBox(minLatLng: southWest, maxLatLng: northEast);
 
     return [northWest, southWest, southEast, northEast];
   }
@@ -241,9 +234,7 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
     );
   }
 
-  Future<List<NovatimResponse>> requestNovatimData(
-    String requestString,
-  ) async {
+  Future<List<NovatimResponse>> requestNovatimData(String requestString) async {
     final query = <String, String>{
       "q": requestString,
       "format": "json",
@@ -252,8 +243,10 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
     };
     Uri requestUrl = Uri.https("nominatim.openstreetmap.org", "/search", query);
 
-    UserAgentHttpClient client =
-        UserAgentHttpClient(constants.httpUserAgent, http.Client());
+    UserAgentHttpClient client = UserAgentHttpClient(
+      constants.httpUserAgent,
+      http.Client(),
+    );
 
     Response response = await client.get(
       requestUrl,
@@ -291,9 +284,7 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
     return Scaffold(
       // set to false to prevent jumping of the radiusSlider Widget
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        title: Text(localizations.add_new_place),
-      ),
+      appBar: AppBar(title: Text(localizations.add_new_place)),
       body: Stack(
         children: [
           Positioned.fill(
@@ -313,9 +304,7 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
               ),
               polygonLayers: [
                 selectedPlacePolygon != null
-                    ? PolygonLayer(
-                        polygons: [selectedPlacePolygon!],
-                      )
+                    ? PolygonLayer(polygons: [selectedPlacePolygon!])
                     : const PolygonLayer(polygons: []),
               ],
               smallAttribution: true,
@@ -456,8 +445,9 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
 
                                   _selectedPlaceName = place.name;
                                   setState(() {
-                                    FocusScope.of(context)
-                                        .unfocus(); // hide keyboard
+                                    FocusScope.of(
+                                      context,
+                                    ).unfocus(); // hide keyboard
                                     _showRadiusSlider = true;
                                     _showSearchResultList = false;
                                     createPolygon();
@@ -530,7 +520,8 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
                                   .unifiedPushRegistered) {
                                 // ask if the user really wants to subscribe without push notifications
 
-                                bool result = await showDialog<bool>(
+                                bool result =
+                                    await showDialog<bool>(
                                       context: context,
                                       builder: (BuildContext context) {
                                         return const ConfirmNoPushDialog();
@@ -575,9 +566,9 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
                             }
                           },
                           style: TextButton.styleFrom(
-                            foregroundColor: Theme.of(context)
-                                .colorScheme
-                                .onSecondaryContainer,
+                            foregroundColor: Theme.of(
+                              context,
+                            ).colorScheme.onSecondaryContainer,
                           ),
                           child: Text(
                             localizations

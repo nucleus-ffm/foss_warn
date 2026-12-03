@@ -40,9 +40,7 @@ class _LogFileViewerState extends State<LogFileViewer> {
   Widget build(BuildContext context) {
     var localization = context.localizations;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(localization.error_log_viewer_title),
-      ),
+      appBar: AppBar(title: Text(localization.error_log_viewer_title)),
       body: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.max,
@@ -85,14 +83,16 @@ class _LogFileViewerState extends State<LogFileViewer> {
                                   );
                                 },
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor:
-                                      Theme.of(context).colorScheme.primary,
+                                  backgroundColor: Theme.of(
+                                    context,
+                                  ).colorScheme.primary,
                                 ),
                                 child: Text(
                                   localization.error_log_button_share,
                                   style: TextStyle(
-                                    color:
-                                        Theme.of(context).colorScheme.onPrimary,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onPrimary,
                                   ),
                                 ),
                               ),
@@ -102,14 +102,16 @@ class _LogFileViewerState extends State<LogFileViewer> {
                                   setState(() {});
                                 },
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor:
-                                      Theme.of(context).colorScheme.error,
+                                  backgroundColor: Theme.of(
+                                    context,
+                                  ).colorScheme.error,
                                 ),
                                 child: Text(
                                   localization.error_log_button_delete,
                                   style: TextStyle(
-                                    color:
-                                        Theme.of(context).colorScheme.onError,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onError,
                                   ),
                                 ),
                               ),

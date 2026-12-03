@@ -14,18 +14,18 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 WarnMessage buildAlert(String id, {bool read = false}) => WarnMessage(
-      fpasId: id,
-      identifier: id,
-      placeId: "place-1",
-      publisher: "",
-      sender: "sender@example.org",
-      sent: "2026-08-19T10:00:00+02:00",
-      status: Status.actual,
-      messageType: MessageType.alert,
-      scope: Scope.public,
-      read: read,
-      info: const [],
-    );
+  fpasId: id,
+  identifier: id,
+  placeId: "place-1",
+  publisher: "",
+  sender: "sender@example.org",
+  sent: "2026-08-19T10:00:00+02:00",
+  status: Status.actual,
+  messageType: MessageType.alert,
+  scope: Scope.public,
+  read: read,
+  info: const [],
+);
 
 /// The alerts as they are stored on disk.
 List<String> persistedAlertIds() {
@@ -82,26 +82,26 @@ void main() {
       service.updateAlert(buildAlert("b"));
       service.updateAlert(buildAlert("c"));
 
-      expect(
-        container.read(processedAlertsProvider).map((a) => a.fpasId),
-        ["a", "b", "c"],
-      );
+      expect(container.read(processedAlertsProvider).map((a) => a.fpasId), [
+        "a",
+        "b",
+        "c",
+      ]);
     });
 
     test('an unrelated preference change keeps the alerts', () async {
       final container = buildContainer();
-      container.read(processedAlertsProvider.notifier).updateAlert(
-            buildAlert("a"),
-          );
+      container
+          .read(processedAlertsProvider.notifier)
+          .updateAlert(buildAlert("a"));
 
       await container
           .read(userPreferencesProvider.notifier)
           .setShowUpdateDialog(true);
 
-      expect(
-        container.read(processedAlertsProvider).map((a) => a.fpasId),
-        ["a"],
-      );
+      expect(container.read(processedAlertsProvider).map((a) => a.fpasId), [
+        "a",
+      ]);
       expect(
         identical(
           container.read(processedAlertsProvider.notifier),
@@ -126,9 +126,9 @@ void main() {
 
     test('reads the cache back on a fresh start', () async {
       final first = buildContainer();
-      first.read(processedAlertsProvider.notifier).updateAlert(
-            buildAlert("a", read: true),
-          );
+      first
+          .read(processedAlertsProvider.notifier)
+          .updateAlert(buildAlert("a", read: true));
       await Future<void>.delayed(Duration.zero);
 
       // a new container is what a restarted app sees
@@ -148,10 +148,9 @@ void main() {
       service.deleteAlert(buildAlert("a"));
       await Future<void>.delayed(Duration.zero);
 
-      expect(
-        container.read(processedAlertsProvider).map((a) => a.fpasId),
-        ["b"],
-      );
+      expect(container.read(processedAlertsProvider).map((a) => a.fpasId), [
+        "b",
+      ]);
       expect(persistedAlertIds(), ["b"]);
     });
 
@@ -258,10 +257,10 @@ void main() {
           .read(userPreferencesProvider.notifier)
           .setSortWarningsBy(SortingCategories.data);
 
-      expect(
-        container.read(alertsProvider).map((a) => a.fpasId),
-        ["new", "old"],
-      );
+      expect(container.read(alertsProvider).map((a) => a.fpasId), [
+        "new",
+        "old",
+      ]);
     });
   });
 }

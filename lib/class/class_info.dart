@@ -99,8 +99,9 @@ class Info {
   factory Info.fromJsonWithCAPData(Map<String, dynamic> json) {
     var categories = <Category>[];
     if (json['category'] is List) {
-      categories =
-          Category.categoryListFromJson(List<String>.from(json['category']));
+      categories = Category.categoryListFromJson(
+        List<String>.from(json['category']),
+      );
     } else if (json["category"] == null) {
       categories = [Category.other];
     } else {
@@ -134,7 +135,8 @@ class Info {
       onset: json['onset'],
       expires: json['expires'],
       headline: json['headline'] ?? "",
-      description: json['description'] ??
+      description:
+          json['description'] ??
           "", //@TODO can also be null, change to `String?`
       instruction: json['instruction'],
       area: areas,
@@ -144,25 +146,25 @@ class Info {
   }
 
   Map<String, dynamic> toJson() => {
-        'language': language,
-        'event': event,
-        'category': category,
-        'responseType': responseType,
-        'urgency': urgency,
-        'severity': severity,
-        'certainty': certainty,
-        'audience': audience,
-        //'eventCode': jsonEncode(eventCode), //@TODO verify that this is required
-        'effective': effective,
-        'onset': onset,
-        'expires': expires,
-        'headline': headline,
-        'description': description,
-        'instruction': instruction,
-        'area': area,
-        'contact': contact,
-        'web': web,
-      };
+    'language': language,
+    'event': event,
+    'category': category,
+    'responseType': responseType,
+    'urgency': urgency,
+    'severity': severity,
+    'certainty': certainty,
+    'audience': audience,
+    //'eventCode': jsonEncode(eventCode), //@TODO verify that this is required
+    'effective': effective,
+    'onset': onset,
+    'expires': expires,
+    'headline': headline,
+    'description': description,
+    'instruction': instruction,
+    'area': area,
+    'contact': contact,
+    'web': web,
+  };
 
   /// create a list of Info elements from the json [data]
   static List<Info> infoListFromJson(List<Map<String, dynamic>>? data) {

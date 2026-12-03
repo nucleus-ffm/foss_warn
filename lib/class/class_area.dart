@@ -12,25 +12,22 @@ class Area {
   String description; // general description of the area
   String geoJson; // polygons of the area stored as pure json file
 
-  Area({
-    required String areaDesc,
-    required this.geoJson,
-  }) : description = areaDesc;
+  Area({required String areaDesc, required this.geoJson})
+    : description = areaDesc;
 
-  Area.withRegion({
-    required String areaDesc,
-    required this.geoJson,
-  }) : description = areaDesc;
+  Area.withRegion({required String areaDesc, required this.geoJson})
+    : description = areaDesc;
 
   Area.fromJson(Map<String, dynamic> json)
-      : description = json['areaDesc'] ?? "",
-        geoJson = json['geoJson'] ??
-            ""; //@TODO(Nucleus) geoJson should never be "" as this produces an error if we try to use the geoJson for the map
+    : description = json['areaDesc'] ?? "",
+      geoJson =
+          json['geoJson'] ??
+          ""; //@TODO(Nucleus) geoJson should never be "" as this produces an error if we try to use the geoJson for the map
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'areaDesc': description,
-        'geoJson': geoJson,
-      };
+    'areaDesc': description,
+    'geoJson': geoJson,
+  };
 
   /// create a list of area from the stored json data
   static List<Area> areaListFromJson(List<Map<String, dynamic>>? data) {
@@ -64,9 +61,7 @@ class Area {
 
   /// create an area from the CAP data
   /// convert he CAP geo info into geo json data
-  static Area areaFromJsonWithCAPData(
-    Map<String, dynamic> data,
-  ) {
+  static Area areaFromJsonWithCAPData(Map<String, dynamic> data) {
     Map<String, dynamic> capToGeoJson = _convertCAPGeoInfoToGeoJson(data);
     data.putIfAbsent("geoJson", () => jsonEncode(capToGeoJson));
     return Area.fromJson(data);

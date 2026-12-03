@@ -61,135 +61,144 @@ class SharedPreferencesState {
 
 final userPreferencesProvider =
     StateNotifierProvider<UserPreferencesService, UserPreferences>((ref) {
-  final preferences = SharedPreferencesState.instance;
+      final preferences = SharedPreferencesState.instance;
 
-  // Migrate from previous full enum name stored to only the name of the property
-  // "ThemeMode.system" vs "system"
-  var selectedThemeMode =
-      preferences.getString("selectedThemeMode") ?? "system";
-  if (!ThemeMode.values.any((element) => element.name == selectedThemeMode)) {
-    selectedThemeMode = "system";
-  }
-
-  var selectedLightTheme = preferences.getInt("selectedLightTheme") ?? 0;
-  if (selectedLightTheme > availableLightThemes.length - 1 ||
-      selectedLightTheme < 0) {
-    selectedLightTheme = 0;
-  }
-
-  var selectedDarkTheme = preferences.getInt("selectedDarkTheme") ?? 0;
-  if (selectedDarkTheme > availableDarkThemes.length - 1 ||
-      selectedDarkTheme < 0) {
-    selectedDarkTheme = 0;
-  }
-
-  var selectedSorting = preferences.getInt("sortWarningsBy");
-  if (selectedSorting == null ||
-      selectedSorting >= SortingCategories.values.length ||
-      selectedSorting < 0) {
-    selectedSorting = 0;
-  }
-
-  var alertService = preferences.getInt("alertService");
-  if (alertService == null ||
-      alertService >= AlertService.values.length ||
-      alertService < 0) {
-    alertService = 0;
-  }
-
-  String? fossPublicAlertServerUrl =
-      preferences.getString("fossPublicAlertServerUrl");
-  if (foundation.kReleaseMode) {
-    fossPublicAlertServerUrl ??= constants.defaultFPASServerUrl;
-  } else {
-    // in DEBUG mode set to local server but also
-    // allow to change the default server
-    fossPublicAlertServerUrl ??=
-        "10.0.2.2:8000"; //@TODO handle debug https vs http
-  }
-
-  var notificationSourceSettingString =
-      preferences.getString("notificationSourceSetting");
-  var notificationPreferences = NotificationPreferences(
-    globalNotificationLevel: Severity.moderate,
-    categoryNotificationLevel: {},
-  );
-  if (notificationSourceSettingString != null) {
-    var notificationSourceSettingMap =
-        jsonDecode(notificationSourceSettingString) as Map<String, dynamic>;
-    notificationPreferences =
-        NotificationPreferences.fromJson(notificationSourceSettingMap);
-  }
-
-  /// load the alerts from disk and deserialize it
-  List<WarnMessage> loadAlertsFromDisk() {
-    String? alerts = preferences.getString("cachedAlerts");
-    List<WarnMessage> result = [];
-    if (alerts != null) {
-      List<dynamic> alertsAsJson = jsonDecode(alerts);
-      for (Map<String, dynamic> alert in alertsAsJson) {
-        result.add(WarnMessage.fromJsonFromStorage(alert));
+      // Migrate from previous full enum name stored to only the name of the property
+      // "ThemeMode.system" vs "system"
+      var selectedThemeMode =
+          preferences.getString("selectedThemeMode") ?? "system";
+      if (!ThemeMode.values.any(
+        (element) => element.name == selectedThemeMode,
+      )) {
+        selectedThemeMode = "system";
       }
-    }
-    return result;
-  }
 
-  return UserPreferencesService(
-    UserPreferences(
-      shouldNotifyGeneral: preferences.getBool("shouldNotifyGeneral") ?? true,
-      showStatusNotification:
-          preferences.getBool("showStatusNotification") ?? true,
-      showExtendedMetadata:
-          preferences.getBool("showExtendedMetaData") ?? false,
-      notificationSourceSetting: notificationPreferences,
-      selectedThemeMode: ThemeMode.values.byName(selectedThemeMode),
-      selectedLightTheme: availableLightThemes[selectedLightTheme],
-      selectedDarkTheme: availableDarkThemes[selectedDarkTheme],
-      startScreen: preferences.getInt("startScreen") ?? 0,
-      warningFontSize: preferences.getDouble("warningFontSize") ?? 14.0,
-      showWelcomeScreen: preferences.getBool("showWelcomeScreen") ?? true,
-      sortWarningsBy: SortingCategories.values[selectedSorting],
-      isFirstStart: preferences.getBool("isFirstStart") ?? true,
-      maxSizeOfSubscriptionBoundingBox:
-          preferences.getInt("maxSizeOfSubscriptionBoundingBox") ?? 20,
-      fossPublicAlertServerUrl: fossPublicAlertServerUrl,
-      fossPublicAlertServerOperator:
-          preferences.getString("fossPublicAlertServerOperator") ?? "KDE",
-      fossPublicAlertServerPrivacyNotice: preferences
-              .getString("fossPublicAlertServerPrivacyNotice") ??
-          "https://invent.kde.org/webapps/foss-public-alert-server/-/wikis/Privacy",
-      fossPublicAlertServerTermsOfService: preferences
-              .getString("fossPublicAlertServerTermsOfService") ??
-          "https://invent.kde.org/webapps/foss-public-alert-server/-/wikis/Terms-of-Service",
-      unifiedPushEndpoint: preferences.getString("unifiedPushEndpoint") ?? "",
-      unifiedPushRegistered:
-          preferences.getBool("unifiedPushRegistered") ?? false,
-      fossPublicAlertSubscriptionIdsToSubscribe: preferences
-              .getStringList("fossPublicAlertSubscriptionIdsToSubscribe") ??
-          [],
-      webPushVapidKey: preferences.getString("webPushVapidKey") ?? "",
-      webPushAuthKey: preferences.getString("webPushAuthKey") ?? "",
-      webPushPublicKey: preferences.getString("webPushPublicKey") ?? "",
-      previousInstalledVersionCode:
-          preferences.getInt("previousInstalledVersionCode") ?? -1,
-      subscribeForTestAlerts:
-          preferences.getBool("subscribeForTestAlerts") ?? false,
-      cachedAlerts: loadAlertsFromDisk(),
-      showDebugNotification:
-          preferences.getBool("showDebugNotification") ?? false,
-      showUpdateDialog: preferences.getBool("showUpdateDialog") ?? false,
-      locationTracking: preferences.getBool("locationTracking") ?? false,
-      alertService: AlertService.values[alertService],
-      alertArchive: preferences.getBool("alertArchive") ?? false,
-      alertArchiveRetentionMonths:
-          preferences.getInt("alertArchiveRetentionMonths") ??
+      var selectedLightTheme = preferences.getInt("selectedLightTheme") ?? 0;
+      if (selectedLightTheme > availableLightThemes.length - 1 ||
+          selectedLightTheme < 0) {
+        selectedLightTheme = 0;
+      }
+
+      var selectedDarkTheme = preferences.getInt("selectedDarkTheme") ?? 0;
+      if (selectedDarkTheme > availableDarkThemes.length - 1 ||
+          selectedDarkTheme < 0) {
+        selectedDarkTheme = 0;
+      }
+
+      var selectedSorting = preferences.getInt("sortWarningsBy");
+      if (selectedSorting == null ||
+          selectedSorting >= SortingCategories.values.length ||
+          selectedSorting < 0) {
+        selectedSorting = 0;
+      }
+
+      var alertService = preferences.getInt("alertService");
+      if (alertService == null ||
+          alertService >= AlertService.values.length ||
+          alertService < 0) {
+        alertService = 0;
+      }
+
+      String? fossPublicAlertServerUrl = preferences.getString(
+        "fossPublicAlertServerUrl",
+      );
+      if (foundation.kReleaseMode) {
+        fossPublicAlertServerUrl ??= constants.defaultFPASServerUrl;
+      } else {
+        // in DEBUG mode set to local server but also
+        // allow to change the default server
+        fossPublicAlertServerUrl ??=
+            "10.0.2.2:8000"; //@TODO handle debug https vs http
+      }
+
+      var notificationSourceSettingString = preferences.getString(
+        "notificationSourceSetting",
+      );
+      var notificationPreferences = NotificationPreferences(
+        globalNotificationLevel: Severity.moderate,
+        categoryNotificationLevel: {},
+      );
+      if (notificationSourceSettingString != null) {
+        var notificationSourceSettingMap =
+            jsonDecode(notificationSourceSettingString) as Map<String, dynamic>;
+        notificationPreferences = NotificationPreferences.fromJson(
+          notificationSourceSettingMap,
+        );
+      }
+
+      /// load the alerts from disk and deserialize it
+      List<WarnMessage> loadAlertsFromDisk() {
+        String? alerts = preferences.getString("cachedAlerts");
+        List<WarnMessage> result = [];
+        if (alerts != null) {
+          List<dynamic> alertsAsJson = jsonDecode(alerts);
+          for (Map<String, dynamic> alert in alertsAsJson) {
+            result.add(WarnMessage.fromJsonFromStorage(alert));
+          }
+        }
+        return result;
+      }
+
+      return UserPreferencesService(
+        UserPreferences(
+          shouldNotifyGeneral:
+              preferences.getBool("shouldNotifyGeneral") ?? true,
+          showStatusNotification:
+              preferences.getBool("showStatusNotification") ?? true,
+          showExtendedMetadata:
+              preferences.getBool("showExtendedMetaData") ?? false,
+          notificationSourceSetting: notificationPreferences,
+          selectedThemeMode: ThemeMode.values.byName(selectedThemeMode),
+          selectedLightTheme: availableLightThemes[selectedLightTheme],
+          selectedDarkTheme: availableDarkThemes[selectedDarkTheme],
+          startScreen: preferences.getInt("startScreen") ?? 0,
+          warningFontSize: preferences.getDouble("warningFontSize") ?? 14.0,
+          showWelcomeScreen: preferences.getBool("showWelcomeScreen") ?? true,
+          sortWarningsBy: SortingCategories.values[selectedSorting],
+          isFirstStart: preferences.getBool("isFirstStart") ?? true,
+          maxSizeOfSubscriptionBoundingBox:
+              preferences.getInt("maxSizeOfSubscriptionBoundingBox") ?? 20,
+          fossPublicAlertServerUrl: fossPublicAlertServerUrl,
+          fossPublicAlertServerOperator:
+              preferences.getString("fossPublicAlertServerOperator") ?? "KDE",
+          fossPublicAlertServerPrivacyNotice:
+              preferences.getString("fossPublicAlertServerPrivacyNotice") ??
+              "https://invent.kde.org/webapps/foss-public-alert-server/-/wikis/Privacy",
+          fossPublicAlertServerTermsOfService:
+              preferences.getString("fossPublicAlertServerTermsOfService") ??
+              "https://invent.kde.org/webapps/foss-public-alert-server/-/wikis/Terms-of-Service",
+          unifiedPushEndpoint:
+              preferences.getString("unifiedPushEndpoint") ?? "",
+          unifiedPushRegistered:
+              preferences.getBool("unifiedPushRegistered") ?? false,
+          fossPublicAlertSubscriptionIdsToSubscribe:
+              preferences.getStringList(
+                "fossPublicAlertSubscriptionIdsToSubscribe",
+              ) ??
+              [],
+          webPushVapidKey: preferences.getString("webPushVapidKey") ?? "",
+          webPushAuthKey: preferences.getString("webPushAuthKey") ?? "",
+          webPushPublicKey: preferences.getString("webPushPublicKey") ?? "",
+          previousInstalledVersionCode:
+              preferences.getInt("previousInstalledVersionCode") ?? -1,
+          subscribeForTestAlerts:
+              preferences.getBool("subscribeForTestAlerts") ?? false,
+          cachedAlerts: loadAlertsFromDisk(),
+          showDebugNotification:
+              preferences.getBool("showDebugNotification") ?? false,
+          showUpdateDialog: preferences.getBool("showUpdateDialog") ?? false,
+          locationTracking: preferences.getBool("locationTracking") ?? false,
+          alertService: AlertService.values[alertService],
+          alertArchive: preferences.getBool("alertArchive") ?? false,
+          alertArchiveRetentionMonths:
+              preferences.getInt("alertArchiveRetentionMonths") ??
               defaultAlertArchiveRetentionMonths,
-      restrictSearchToCities:
-          preferences.getBool("restrictSearchToCities") ?? true,
-    ),
-    sharedPreferences: preferences,
-  );
-});
+          restrictSearchToCities:
+              preferences.getBool("restrictSearchToCities") ?? true,
+        ),
+        sharedPreferences: preferences,
+      );
+    });
 
 class UserPreferencesService extends StateNotifier<UserPreferences> {
   final SharedPreferencesWithCache _sharedPreferences;
@@ -517,59 +526,57 @@ class UserPreferences {
     bool? alertArchive,
     bool? restrictSearchToCities,
     int? alertArchiveRetentionMonths,
-  }) =>
-      UserPreferences(
-        shouldNotifyGeneral: shouldNotifyGeneral ?? this.shouldNotifyGeneral,
-        showStatusNotification:
-            showStatusNotification ?? this.showStatusNotification,
-        showExtendedMetadata: showExtendedMetadata ?? this.showExtendedMetadata,
-        notificationSourceSetting:
-            notificationSourceSetting ?? this.notificationSourceSetting,
-        selectedThemeMode: selectedThemeMode ?? this.selectedThemeMode,
-        selectedLightTheme: selectedLightTheme ?? this.selectedLightTheme,
-        selectedDarkTheme: selectedDarkTheme ?? this.selectedDarkTheme,
-        startScreen: startScreen ?? this.startScreen,
-        warningFontSize: warningFontSize ?? this.warningFontSize,
-        showWelcomeScreen: showWelcomeScreen ?? this.showWelcomeScreen,
-        sortWarningsBy: sortWarningsBy ?? this.sortWarningsBy,
-        isFirstStart: isFirstStart ?? this.isFirstStart,
-        maxSizeOfSubscriptionBoundingBox: maxSizeOfSubscriptionBoundingBox ??
-            this.maxSizeOfSubscriptionBoundingBox,
-        fossPublicAlertServerUrl:
-            fossPublicAlertServerUrl ?? this.fossPublicAlertServerUrl,
-        fossPublicAlertServerOperator:
-            fossPublicAlertServerOperator ?? this.fossPublicAlertServerOperator,
-        fossPublicAlertServerPrivacyNotice:
-            fossPublicAlertServerPrivacyNotice ??
-                this.fossPublicAlertServerPrivacyNotice,
-        fossPublicAlertServerTermsOfService:
-            fossPublicAlertServerTermsOfService ??
-                this.fossPublicAlertServerTermsOfService,
-        unifiedPushEndpoint: unifiedPushEndpoint ?? this.unifiedPushEndpoint,
-        unifiedPushRegistered:
-            unifiedPushRegistered ?? this.unifiedPushRegistered,
-        fossPublicAlertSubscriptionIdsToSubscribe:
-            fossPublicAlertSubscriptionIdsToSubscribe ??
-                this.fossPublicAlertSubscriptionIdsToSubscribe,
-        webPushVapidKey: webPushVapidKey ?? this.webPushVapidKey,
-        webPushAuthKey: webPushAuthKey ?? this.webPushAuthKey,
-        webPushPublicKey: webPushPublicKey ?? this.webPushPublicKey,
-        previousInstalledVersionCode:
-            previousInstalledVersionCode ?? this.previousInstalledVersionCode,
-        subscribeForTestAlerts:
-            subscribeForTestAlerts ?? this.subscribeForTestAlerts,
-        cachedAlerts: cachedAlerts ?? this.cachedAlerts,
-        showDebugNotification:
-            showDebugNotification ?? this.showDebugNotification,
-        showUpdateDialog: showUpdateDialog ?? this.showUpdateDialog,
-        locationTracking: locationTracking ?? this.locationTracking,
-        alertService: alertService ?? this.alertService,
-        alertArchive: alertArchive ?? this.alertArchive,
-        restrictSearchToCities:
-            restrictSearchToCities ?? this.restrictSearchToCities,
-        alertArchiveRetentionMonths:
-            alertArchiveRetentionMonths ?? this.alertArchiveRetentionMonths,
-      );
+  }) => UserPreferences(
+    shouldNotifyGeneral: shouldNotifyGeneral ?? this.shouldNotifyGeneral,
+    showStatusNotification:
+        showStatusNotification ?? this.showStatusNotification,
+    showExtendedMetadata: showExtendedMetadata ?? this.showExtendedMetadata,
+    notificationSourceSetting:
+        notificationSourceSetting ?? this.notificationSourceSetting,
+    selectedThemeMode: selectedThemeMode ?? this.selectedThemeMode,
+    selectedLightTheme: selectedLightTheme ?? this.selectedLightTheme,
+    selectedDarkTheme: selectedDarkTheme ?? this.selectedDarkTheme,
+    startScreen: startScreen ?? this.startScreen,
+    warningFontSize: warningFontSize ?? this.warningFontSize,
+    showWelcomeScreen: showWelcomeScreen ?? this.showWelcomeScreen,
+    sortWarningsBy: sortWarningsBy ?? this.sortWarningsBy,
+    isFirstStart: isFirstStart ?? this.isFirstStart,
+    maxSizeOfSubscriptionBoundingBox:
+        maxSizeOfSubscriptionBoundingBox ??
+        this.maxSizeOfSubscriptionBoundingBox,
+    fossPublicAlertServerUrl:
+        fossPublicAlertServerUrl ?? this.fossPublicAlertServerUrl,
+    fossPublicAlertServerOperator:
+        fossPublicAlertServerOperator ?? this.fossPublicAlertServerOperator,
+    fossPublicAlertServerPrivacyNotice:
+        fossPublicAlertServerPrivacyNotice ??
+        this.fossPublicAlertServerPrivacyNotice,
+    fossPublicAlertServerTermsOfService:
+        fossPublicAlertServerTermsOfService ??
+        this.fossPublicAlertServerTermsOfService,
+    unifiedPushEndpoint: unifiedPushEndpoint ?? this.unifiedPushEndpoint,
+    unifiedPushRegistered: unifiedPushRegistered ?? this.unifiedPushRegistered,
+    fossPublicAlertSubscriptionIdsToSubscribe:
+        fossPublicAlertSubscriptionIdsToSubscribe ??
+        this.fossPublicAlertSubscriptionIdsToSubscribe,
+    webPushVapidKey: webPushVapidKey ?? this.webPushVapidKey,
+    webPushAuthKey: webPushAuthKey ?? this.webPushAuthKey,
+    webPushPublicKey: webPushPublicKey ?? this.webPushPublicKey,
+    previousInstalledVersionCode:
+        previousInstalledVersionCode ?? this.previousInstalledVersionCode,
+    subscribeForTestAlerts:
+        subscribeForTestAlerts ?? this.subscribeForTestAlerts,
+    cachedAlerts: cachedAlerts ?? this.cachedAlerts,
+    showDebugNotification: showDebugNotification ?? this.showDebugNotification,
+    showUpdateDialog: showUpdateDialog ?? this.showUpdateDialog,
+    locationTracking: locationTracking ?? this.locationTracking,
+    alertService: alertService ?? this.alertService,
+    alertArchive: alertArchive ?? this.alertArchive,
+    restrictSearchToCities:
+        restrictSearchToCities ?? this.restrictSearchToCities,
+    alertArchiveRetentionMonths:
+        alertArchiveRetentionMonths ?? this.alertArchiveRetentionMonths,
+  );
 
   /// the path and filename where the error log is saved
   static const String errorLogPath = "errorLog.txt";

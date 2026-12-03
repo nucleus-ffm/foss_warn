@@ -28,8 +28,9 @@ Future<void> pumpAlertText(WidgetTester tester, String text) async {
 List<TextSpan> renderedSpans(WidgetTester tester) {
   final List<TextSpan> spans = [];
 
-  for (final SelectableText widget
-      in tester.widgetList<SelectableText>(find.byType(SelectableText))) {
+  for (final SelectableText widget in tester.widgetList<SelectableText>(
+    find.byType(SelectableText),
+  )) {
     widget.textSpan?.visitChildren((span) {
       if (span is TextSpan && span.text != null) spans.add(span);
       return true;
@@ -48,17 +49,15 @@ void main() {
     await SharedPreferencesState.initialize();
   });
 
-  testWidgets('renders the text of an HTML description without markup',
-      (tester) async {
+  testWidgets('renders the text of an HTML description without markup', (
+    tester,
+  ) async {
     await pumpAlertText(tester, luAlertDescription);
 
     final texts = renderedSpans(tester).map((span) => span.text!).toList();
 
     expect(texts.any((text) => text.contains('<')), isFalse);
-    expect(
-      texts,
-      contains('Reason:'),
-    );
+    expect(texts, contains('Reason:'));
     expect(
       texts.firstWhere((text) => text.contains('end date')),
       contains('The "end date"'),
@@ -92,8 +91,9 @@ void main() {
     expect(find.text('•'), findsNWidgets(5));
   });
 
-  testWidgets('an embedded image is offered as a button and not loaded',
-      (tester) async {
+  testWidgets('an embedded image is offered as a button and not loaded', (
+    tester,
+  ) async {
     await pumpAlertText(tester, luAlertDescription);
 
     expect(find.byType(Image), findsNothing);

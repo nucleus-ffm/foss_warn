@@ -47,21 +47,20 @@ class _MapAlertSheetState extends State<MapAlertSheet> {
       boundingBox: boundingBox,
     );
     if (results.isNotEmpty) {
-      alerts = await Future.wait(
-        [
-          for (var alert in results) ...[
-            alertApi.getAlertDetail(
-              alertId: alert.alertId,
-              placeId: constants.noPlaceId,
-            ),
-          ],
-        ],
-      ).catchError((exception) {
-        debugPrint(
-          "[map_alert_sheet] Something went wrong while fetching alert details $exception",
-        );
-        return alerts;
-      });
+      alerts =
+          await Future.wait([
+            for (var alert in results) ...[
+              alertApi.getAlertDetail(
+                alertId: alert.alertId,
+                placeId: constants.noPlaceId,
+              ),
+            ],
+          ]).catchError((exception) {
+            debugPrint(
+              "[map_alert_sheet] Something went wrong while fetching alert details $exception",
+            );
+            return alerts;
+          });
     }
     for (var alert in alerts) {
       widget.ref.read(processedAlertsProvider.notifier).updateAlert(alert);
@@ -116,10 +115,7 @@ class _MapAlertSheetState extends State<MapAlertSheet> {
                   localization.map_alert_sheet_title,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
-                ...buildAlertList(
-                  alerts,
-                  context,
-                ),
+                ...buildAlertList(alerts, context),
               ],
             ),
           ),

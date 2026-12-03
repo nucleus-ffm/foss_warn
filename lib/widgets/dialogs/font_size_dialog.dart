@@ -37,8 +37,9 @@ class _FontSizeDialogState extends ConsumerState<FontSizeDialog> {
                   child: Icon(Icons.abc),
                 ),
                 selectedColor: theme.colorScheme.primary,
-                selected:
-                    userPreferences.warningFontSize == 12.0 ? true : false,
+                selected: userPreferences.warningFontSize == 12.0
+                    ? true
+                    : false,
                 onTap: () {
                   userPreferencesService.setWarningFontSize(12.0);
                   navigator.pop();
@@ -54,8 +55,9 @@ class _FontSizeDialogState extends ConsumerState<FontSizeDialog> {
                   child: Icon(Icons.abc),
                 ),
                 selectedColor: theme.colorScheme.primary,
-                selected:
-                    userPreferences.warningFontSize == 14.0 ? true : false,
+                selected: userPreferences.warningFontSize == 14.0
+                    ? true
+                    : false,
                 onTap: () {
                   userPreferencesService.setWarningFontSize(14.0);
                   navigator.pop();
@@ -71,8 +73,9 @@ class _FontSizeDialogState extends ConsumerState<FontSizeDialog> {
                   child: Icon(Icons.abc),
                 ),
                 selectedColor: theme.colorScheme.primary,
-                selected:
-                    userPreferences.warningFontSize == 16.0 ? true : false,
+                selected: userPreferences.warningFontSize == 16.0
+                    ? true
+                    : false,
                 onTap: () {
                   userPreferencesService.setWarningFontSize(16.0);
                   navigator.pop();
@@ -88,8 +91,9 @@ class _FontSizeDialogState extends ConsumerState<FontSizeDialog> {
                   child: Icon(Icons.abc),
                 ),
                 selectedColor: theme.colorScheme.secondary,
-                selected:
-                    userPreferences.warningFontSize == 18.0 ? true : false,
+                selected: userPreferences.warningFontSize == 18.0
+                    ? true
+                    : false,
                 onTap: () {
                   userPreferencesService.setWarningFontSize(18.0);
                   navigator.pop();

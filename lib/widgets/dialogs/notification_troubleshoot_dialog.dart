@@ -61,8 +61,9 @@ class _NotificationTroubleshootDialogState
                 var unifiedPushHandler = ref.read(unifiedPushHandlerProvider);
                 // @TODO(Nucleus): Calling onUnregistered shouldn't be necessary, but it currently is
                 await unifiedPushHandler.unregisterDistributor();
-                unifiedPushHandler
-                    .onUnregistered(constants.unifiedPushInstance);
+                unifiedPushHandler.onUnregistered(
+                  constants.unifiedPushInstance,
+                );
               },
               child: Text(
                 localizations.troubleshoot_notification_unregister_for_push,
@@ -73,16 +74,15 @@ class _NotificationTroubleshootDialogState
                 var unifiedPushHandler = ref.read(unifiedPushHandlerProvider);
                 unifiedPushHandler.setupUnifiedPush(context, ref);
               },
-              child: const Text(
-                "register",
-              ),
+              child: const Text("register"),
             ),
             ElevatedButton(
               onPressed: () async {
                 var unifiedPushHandler = ref.read(unifiedPushHandlerProvider);
                 unifiedPushHandler.unregisterDistributor();
-                unifiedPushHandler
-                    .onUnregistered(constants.unifiedPushInstance);
+                unifiedPushHandler.onUnregistered(
+                  constants.unifiedPushInstance,
+                );
                 if (!context.mounted) return;
                 unifiedPushHandler.setupUnifiedPush(context, ref);
               },
@@ -100,9 +100,7 @@ class _NotificationTroubleshootDialogState
               },
               child: Text(localizations.troubleshoot_notification_resubscribe),
             ),
-            const SizedBox(
-              height: 10,
-            ),
+            const SizedBox(height: 10),
             Row(
               children: [
                 const Icon(Icons.open_in_browser),

@@ -28,13 +28,13 @@ Future<T> withMockedHttp<T>(
 }
 
 AppState buildAppState({bool reSubscriptionInProgress = false}) => AppState(
-      error: false,
-      areWarningsFromCache: false,
-      isFirstFetch: false,
-      pushNotificationSetupError: false,
-      reSubscriptionInProgress: reSubscriptionInProgress,
-      unifiedPushRegistered: false,
-    );
+  error: false,
+  areWarningsFromCache: false,
+  isFirstFetch: false,
+  pushNotificationSetupError: false,
+  reSubscriptionInProgress: reSubscriptionInProgress,
+  unifiedPushRegistered: false,
+);
 
 void main() {
   final api = FPASApi(
@@ -73,13 +73,10 @@ void main() {
         "min_lon": "-124.3933",
         "max_lon": "-122.3933",
       });
-      expect(
-        result,
-        [
-          (placeId: "place-1", alertId: "alert-a"),
-          (placeId: "place-1", alertId: "alert-b"),
-        ],
-      );
+      expect(result, [
+        (placeId: "place-1", alertId: "alert-a"),
+        (placeId: "place-1", alertId: "alert-b"),
+      ]);
     });
 
     test('throws UndefinedServerError for a non 200 response', () async {
@@ -282,23 +279,22 @@ void main() {
 
   group('fetchServerSettings', () {
     test('parses the server status', () async {
-      final settings = await withMockedHttp(
-        () => api.fetchServerSettings(),
-        (request) async {
-          expect(request.url.path, "/config/server_status");
-          return http.Response(
-            jsonEncode({
-              "server_version": "1.2.3",
-              "server_operator": "KDE",
-              "privacy_notice": "https://example.org/privacy",
-              "terms_of_service": "https://example.org/terms",
-              "congestion_state": 0,
-              "supported_push_services": {"UNIFIED_PUSH_ENCRYPTED": true},
-            }),
-            200,
-          );
-        },
-      );
+      final settings = await withMockedHttp(() => api.fetchServerSettings(), (
+        request,
+      ) async {
+        expect(request.url.path, "/config/server_status");
+        return http.Response(
+          jsonEncode({
+            "server_version": "1.2.3",
+            "server_operator": "KDE",
+            "privacy_notice": "https://example.org/privacy",
+            "terms_of_service": "https://example.org/terms",
+            "congestion_state": 0,
+            "supported_push_services": {"UNIFIED_PUSH_ENCRYPTED": true},
+          }),
+          200,
+        );
+      });
 
       expect(settings.url, "alerts.example.org");
       expect(settings.version, "1.2.3");

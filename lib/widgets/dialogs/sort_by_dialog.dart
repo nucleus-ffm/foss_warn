@@ -50,8 +50,9 @@ class _SortByDialogState extends ConsumerState<SortByDialog> {
               ? true
               : false,
           onTap: () {
-            userPreferencesService
-                .setSortWarningsBy(SortingCategories.severity);
+            userPreferencesService.setSortWarningsBy(
+              SortingCategories.severity,
+            );
             navigator.pop();
           },
         ),

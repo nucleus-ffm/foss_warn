@@ -33,10 +33,7 @@ class ConnectionError extends ConsumerWidget {
         color: Colors.orange,
         child: Row(
           children: [
-            const Icon(
-              Icons.info,
-              color: Colors.white,
-            ),
+            const Icon(Icons.info, color: Colors.white),
             const SizedBox(width: 10),
             Flexible(
               child: SingleChildScrollView(
@@ -60,15 +57,16 @@ class ConnectionError extends ConsumerWidget {
           builder: (BuildContext context) => const ErrorDialog(),
         ),
         child: Container(
-          padding:
-              const EdgeInsets.only(left: 10, right: 10, bottom: 6, top: 6),
+          padding: const EdgeInsets.only(
+            left: 10,
+            right: 10,
+            bottom: 6,
+            top: 6,
+          ),
           color: theme.colorScheme.errorContainer,
           child: Row(
             children: [
-              Icon(
-                Icons.error,
-                color: theme.colorScheme.onErrorContainer,
-              ),
+              Icon(Icons.error, color: theme.colorScheme.onErrorContainer),
               const SizedBox(width: 10),
               Flexible(
                 child: SingleChildScrollView(
@@ -110,15 +108,16 @@ class ConnectionError extends ConsumerWidget {
           builder: (BuildContext context) => const InvalidSubscriptionDialog(),
         ),
         child: Container(
-          padding:
-              const EdgeInsets.only(left: 10, right: 10, bottom: 6, top: 6),
+          padding: const EdgeInsets.only(
+            left: 10,
+            right: 10,
+            bottom: 6,
+            top: 6,
+          ),
           color: theme.colorScheme.errorContainer,
           child: Row(
             children: [
-              Icon(
-                Icons.error,
-                color: theme.colorScheme.onErrorContainer,
-              ),
+              Icon(Icons.error, color: theme.colorScheme.onErrorContainer),
               const SizedBox(width: 10),
               Flexible(
                 child: SingleChildScrollView(
@@ -160,15 +159,16 @@ class ConnectionError extends ConsumerWidget {
       return InkWell(
         onTap: onNotificationSelfCheckPressed,
         child: Container(
-          padding:
-              const EdgeInsets.only(left: 10, right: 10, bottom: 6, top: 6),
+          padding: const EdgeInsets.only(
+            left: 10,
+            right: 10,
+            bottom: 6,
+            top: 6,
+          ),
           color: theme.colorScheme.error,
           child: Row(
             children: [
-              Icon(
-                Icons.info,
-                color: theme.colorScheme.onError,
-              ),
+              Icon(Icons.info, color: theme.colorScheme.onError),
               const SizedBox(width: 10),
               Flexible(
                 child: SingleChildScrollView(
@@ -210,10 +210,7 @@ class ConnectionError extends ConsumerWidget {
         color: theme.colorScheme.inversePrimary,
         child: Row(
           children: [
-            const Icon(
-              Icons.update,
-              color: Colors.green,
-            ),
+            const Icon(Icons.update, color: Colors.green),
             const SizedBox(width: 10),
             Flexible(
               child: SingleChildScrollView(

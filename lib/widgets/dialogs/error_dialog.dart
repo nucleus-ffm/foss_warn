@@ -49,23 +49,14 @@ class _ErrorDialogState extends ConsumerState<ErrorDialog> {
                     localization.error_dialog_description,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  Text(
-                    localization.error_dialog_privacy,
-                  ),
-                  const SizedBox(
-                    height: 5,
-                  ),
+                  Text(localization.error_dialog_privacy),
+                  const SizedBox(height: 5),
                   Text(
                     localization.error_dialog_instruction_headline,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  Text(
-                    localization.error_dialog_instruction_body,
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.all(8.0),
-                    child: Divider(),
-                  ),
+                  Text(localization.error_dialog_instruction_body),
+                  const Padding(padding: EdgeInsets.all(8.0), child: Divider()),
                   Expanded(
                     child: Scrollbar(
                       controller: _horizontal,
@@ -89,8 +80,9 @@ class _ErrorDialogState extends ConsumerState<ErrorDialog> {
                         value: !appState.error,
                         onChanged: (value) {
                           setState(() {
-                            var appStateService =
-                                ref.read(appStateProvider.notifier);
+                            var appStateService = ref.read(
+                              appStateProvider.notifier,
+                            );
                             appStateService.setError(!(value ?? true));
                           });
                         },

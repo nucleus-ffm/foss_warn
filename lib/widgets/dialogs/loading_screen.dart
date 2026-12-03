@@ -11,10 +11,7 @@ class LoadingScreen {
 
   LoadingScreenController? _controller;
 
-  void show({
-    required BuildContext context,
-    String text = "Loading",
-  }) {
+  void show({required BuildContext context, String text = "Loading"}) {
     if (_controller?.update(text) ?? false) {
       return;
     } else {
@@ -22,9 +19,7 @@ class LoadingScreen {
     }
   }
 
-  void showResult({
-    required String text,
-  }) {
+  void showResult({required String text}) {
     if (_controller?.result(text) ?? false) {
       return;
     }

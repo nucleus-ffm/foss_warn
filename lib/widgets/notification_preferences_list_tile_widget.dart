@@ -37,8 +37,12 @@ class _NotificationPreferencesListTileWidgetState
     );
   }
 
-  final EdgeInsets settingsTileListPadding =
-      const EdgeInsets.fromLTRB(25, 2, 25, 2);
+  final EdgeInsets settingsTileListPadding = const EdgeInsets.fromLTRB(
+    25,
+    2,
+    25,
+    2,
+  );
 
   // return the label for the given value
   String getLabelForWarningSeverity(int sliderValue) {
@@ -77,22 +81,23 @@ class _NotificationPreferencesListTileWidgetState
           ),
         ),
       );
-      notificationLevel =
-          min(Severity.getIndexFromSeverity(intMaxValue), notificationLevel);
+      notificationLevel = min(
+        Severity.getIndexFromSeverity(intMaxValue),
+        notificationLevel,
+      );
     }
 
     var userPreferencesService = ref.watch(userPreferencesProvider.notifier);
 
     return Column(
       children: [
-        Padding(
-          padding: settingsTileListPadding,
-          child: const Divider(),
-        ),
+        Padding(padding: settingsTileListPadding, child: const Divider()),
         ListTile(
           contentPadding: settingsTileListPadding,
-          title:
-              Text(widget.name, style: Theme.of(context).textTheme.titleMedium),
+          title: Text(
+            widget.name,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -106,10 +111,7 @@ class _NotificationPreferencesListTileWidgetState
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     mainAxisSize: MainAxisSize.max,
                     children: [
-                      const Icon(
-                        Icons.notifications_active,
-                        color: Colors.red,
-                      ),
+                      const Icon(Icons.notifications_active, color: Colors.red),
                       Flexible(
                         child: Slider(
                           label: getLabelForWarningSeverity(notificationLevel),
@@ -136,25 +138,25 @@ class _NotificationPreferencesListTileWidgetState
                                   notificationLevel;
                               userPreferencesService
                                   .setNotificationSourceSetting(
-                                ref
-                                    .read(userPreferencesProvider)
-                                    .notificationSourceSetting
-                                    .copyWith(
-                                      categoryNotificationLevel:
-                                          notificationMap,
-                                    ),
-                              );
+                                    ref
+                                        .read(userPreferencesProvider)
+                                        .notificationSourceSetting
+                                        .copyWith(
+                                          categoryNotificationLevel:
+                                              notificationMap,
+                                        ),
+                                  );
                             } else {
                               userPreferencesService
                                   .setNotificationSourceSetting(
-                                ref
-                                    .read(userPreferencesProvider)
-                                    .notificationSourceSetting
-                                    .copyWith(
-                                      globalNotificationLevel:
-                                          notificationLevel,
-                                    ),
-                              );
+                                    ref
+                                        .read(userPreferencesProvider)
+                                        .notificationSourceSetting
+                                        .copyWith(
+                                          globalNotificationLevel:
+                                              notificationLevel,
+                                        ),
+                                  );
                             }
                           },
                         ),
