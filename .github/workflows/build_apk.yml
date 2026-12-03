@@ -11,7 +11,7 @@ on:
   
 env:
   JAVA_VERSION: "21.x"
-  FLUTTER_VERSION: "3.41.9"
+  FLUTTER_VERSION: "3.50.1"
   FLUTTER_CHANNEL: 'stable'
   PROPERTIES_PATH: "./android/key.properties"
   STOREFILE_PATH: "key.jks"
