@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/widgets.dart';
 import 'package:foss_warn/enums/severity.dart';
 
 import '../extensions/context.dart';

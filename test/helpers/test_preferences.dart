@@ -5,7 +5,7 @@ import 'package:foss_warn/enums/alert_service.dart';
 import 'package:foss_warn/enums/category.dart';
 import 'package:foss_warn/enums/severity.dart';
 import 'package:foss_warn/enums/sorting_categories.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Build a [NotificationPreferences] instance for tests.
 NotificationPreferences createNotificationPreferences({

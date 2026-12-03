@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' as foundation;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/legacy.dart'
     show StateNotifier, StateNotifierProvider;
 import 'package:foss_warn/class/class_warn_message.dart';
@@ -204,10 +204,7 @@ final userPreferencesProvider =
 class UserPreferencesService extends StateNotifier<UserPreferences> {
   final SharedPreferencesWithCache _sharedPreferences;
 
-  UserPreferencesService(
-    super.state, {
-    required SharedPreferencesWithCache sharedPreferences,
-  }) : _sharedPreferences = sharedPreferences;
+  UserPreferencesService(super.state, {required this._sharedPreferences});
 
   Future<void> setShouldNotifyGeneral(bool value) async {
     state = state.copyWith(shouldNotifyGeneral: value);
