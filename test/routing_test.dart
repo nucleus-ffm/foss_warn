@@ -82,21 +82,28 @@ void main() {
     expect(find.text('home'), findsOneWidget);
   });
 
-  testWidgets('a relative redirect location never resolves', (tester) async {
-    // Regression test: returning "introduction" instead of "/introduction"
-    // makes go_router fail to match the location
-    // (`uri.path.startsWith(newMatchedLocation)` assertion in match.dart), so
-    // the app renders nothing on first start.
-    final router = buildRouter(
-      showWelcomeScreen: true,
-      introductionLocation: 'introduction',
-    );
+  testWidgets(
+    'a relative redirect location resolves relative to the current location',
+    (tester) async {
+      // go_router >=15 resolves a relative redirect location against the
+      // current location instead of failing to match it, so returning
+      // "introduction" (no leading slash) still navigates to the introduction
+      // on first start.
+      final router = buildRouter(
+        showWelcomeScreen: true,
+        introductionLocation: 'introduction',
+      );
 
-    await pumpRouter(tester, router);
+      await pumpRouter(tester, router);
 
-    expect(tester.takeException(), isNotNull);
-    expect(find.text('introduction'), findsNothing);
-  });
+      expect(tester.takeException(), isNull);
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        '/introduction',
+      );
+      expect(find.text('introduction'), findsOneWidget);
+    },
+  );
 
   testWidgets('relatively declared sub-routes resolve', (tester) async {
     final router = buildRouter(

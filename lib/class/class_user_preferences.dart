@@ -3,7 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' as foundation;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart'
+    show StateNotifier, StateNotifierProvider;
 import 'package:foss_warn/class/class_warn_message.dart';
 import 'package:foss_warn/enums/alert_service.dart';
 import 'package:foss_warn/enums/sorting_categories.dart';
