@@ -258,7 +258,7 @@ void main() {
 
       final info = alert.info.first;
       expect(alert.references, isNull);
-      expect(info.responseType, []);
+      expect(info.responseType, isNull);
       // A missing element must stay null so the detail view can hide the
       // section instead of rendering an empty one.
       expect(info.web, isNull);

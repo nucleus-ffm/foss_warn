@@ -45,9 +45,12 @@ enum ResponseType {
     }
   }
 
-  static List<ResponseType> fromJsonList(Object json) {
+  static List<ResponseType>? fromJsonList(Object? json) {
     List<ResponseType> result = [];
     try {
+      if (json == null) {
+        return null;
+      }
       if (json is List) {
         for (var entry in json) {
           result.add(ResponseType.fromJson(entry));
