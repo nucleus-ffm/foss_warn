@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:foss_warn/class/class_fpas_place.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart'
+    show StateNotifier, StateNotifierProvider;
 import 'package:foss_warn/class/class_user_preferences.dart';
 
 import '../class/class_warn_message.dart';

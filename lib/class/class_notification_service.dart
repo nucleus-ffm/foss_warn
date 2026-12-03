@@ -86,10 +86,10 @@ class NotificationService {
     required NotificationChannel channel,
   }) async {
     await _flutterLocalNotificationsPlugin.show(
-      id,
-      title,
-      body,
-      _getNotificationsDetails(channel),
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: _getNotificationsDetails(channel),
       payload: payload,
     );
     await showNotificationSummary();
@@ -127,10 +127,10 @@ class NotificationService {
     }
 
     await _flutterLocalNotificationsPlugin.show(
-      0,
-      null, // we do not need a title here
-      notificationBody,
-      _getNotificationSummaryDetails(),
+      id: 0,
+      title: null, // we do not need a title here
+      body: notificationBody,
+      notificationDetails: _getNotificationSummaryDetails(),
     );
   }
 
@@ -158,7 +158,7 @@ class NotificationService {
     }
 
     await _flutterLocalNotificationsPlugin.initialize(
-      initializationSettings,
+      settings: initializationSettings,
       onDidReceiveNotificationResponse: onDidReceiveNotificationResponse,
     );
   }
@@ -223,7 +223,7 @@ class NotificationService {
             .resolvePlatformSpecificImplementation<
               AndroidFlutterLocalNotificationsPlugin
             >()
-            ?.deleteNotificationChannel(channel.id);
+            ?.deleteNotificationChannel(channelId: channel.id);
         debugPrint("delete old notification channel: ${channel.id}");
       }
     }
@@ -360,7 +360,7 @@ class NotificationService {
 
   /// cancel one notification with the given id
   static Future<void> cancelOneNotification(int id) async {
-    await _flutterLocalNotificationsPlugin.cancel(id);
+    await _flutterLocalNotificationsPlugin.cancel(id: id);
 
     // cancel summery notification if it is the last one
     final active =
@@ -373,7 +373,7 @@ class NotificationService {
     // only the summary (id 0) is left -> remove it as well
     final remaining = active.where((n) => n.id != 0);
     if (remaining.isEmpty) {
-      await _flutterLocalNotificationsPlugin.cancel(0);
+      await _flutterLocalNotificationsPlugin.cancel(id: 0);
     }
   }
 
