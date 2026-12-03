@@ -57,9 +57,7 @@ class DouglasPeucker {
     List<List<double>> result = [];
     for (int i = 0; i < coordinates.length; i++) {
       if (keep[i]) {
-        result.add(
-          coordinates[i],
-        );
+        result.add(coordinates[i]);
       }
     }
 

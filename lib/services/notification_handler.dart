@@ -28,8 +28,9 @@ void handleIncomingNotification(var rawPayload, WidgetRef ref) {
   try {
     var payload = jsonDecode(rawPayload) as Map<String, dynamic>;
 
-    NotificationMessageType messageType =
-        NotificationMessageType.fromString(payload["type"]);
+    NotificationMessageType messageType = NotificationMessageType.fromString(
+      payload["type"],
+    );
 
     switch (messageType) {
       case NotificationMessageType.added:
@@ -75,7 +76,9 @@ Future<void> newAlertNotification(
   try {
     addedAlertId = payload["alert_id"];
     if (addedAlertId != null) {
-      WarnMessage alert = await ref.read(alertApiProvider).getAlertDetail(
+      WarnMessage alert = await ref
+          .read(alertApiProvider)
+          .getAlertDetail(
             alertId: addedAlertId,
             placeId:
                 "Not used", // @TODO(Nucleus): using a placeholder here mean notifying pushAndPoll users twice
@@ -86,9 +89,9 @@ Future<void> newAlertNotification(
       // apply the update relations against the alerts we already know, so an
       // update of an alert we notified about uses the quiet update channel
       var knownAlerts = ref.read(processedAlertsProvider).updateEntry(alert);
-      var alertToNotify = applyUpdateRelations(knownAlerts).firstWhereOrNull(
-        (element) => element == alert,
-      );
+      var alertToNotify = applyUpdateRelations(
+        knownAlerts,
+      ).firstWhereOrNull((element) => element == alert);
 
       await showNotification(
         [if (alertToNotify != null) alertToNotify],

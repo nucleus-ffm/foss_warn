@@ -88,65 +88,62 @@ class WarnMessage {
     bool? read,
     bool? isUpdateOfAlreadyNotifiedWarning,
     bool? hideWarningBecauseThereIsANewerVersion,
-  }) =>
-      WarnMessage(
-        fpasId: fpasId,
-        identifier: identifier ?? this.identifier,
-        placeId: placeId,
-        publisher: publisher ?? this.publisher,
-        sender: sender ?? this.sender,
-        sent: sent ?? this.sent,
-        status: status ?? this.status,
-        messageType: messageType ?? this.messageType,
-        scope: scope ?? this.scope,
-        info: info ?? this.info,
-        notified: notified ?? this.notified,
-        restriction: restriction ?? this.restriction,
-        addresses: addresses ?? this.addresses,
-        code: code ?? this.code,
-        note: note ?? this.note,
-        references: references ?? this.references,
-        incidents: incidents ?? this.incidents,
-        read: read ?? this.read,
-        isUpdateOfAlreadyNotifiedWarning: isUpdateOfAlreadyNotifiedWarning ??
-            this.isUpdateOfAlreadyNotifiedWarning,
-        hideWarningBecauseThereIsANewerVersion:
-            hideWarningBecauseThereIsANewerVersion ??
-                this.hideWarningBecauseThereIsANewerVersion,
-      );
+  }) => WarnMessage(
+    fpasId: fpasId,
+    identifier: identifier ?? this.identifier,
+    placeId: placeId,
+    publisher: publisher ?? this.publisher,
+    sender: sender ?? this.sender,
+    sent: sent ?? this.sent,
+    status: status ?? this.status,
+    messageType: messageType ?? this.messageType,
+    scope: scope ?? this.scope,
+    info: info ?? this.info,
+    notified: notified ?? this.notified,
+    restriction: restriction ?? this.restriction,
+    addresses: addresses ?? this.addresses,
+    code: code ?? this.code,
+    note: note ?? this.note,
+    references: references ?? this.references,
+    incidents: incidents ?? this.incidents,
+    read: read ?? this.read,
+    isUpdateOfAlreadyNotifiedWarning:
+        isUpdateOfAlreadyNotifiedWarning ??
+        this.isUpdateOfAlreadyNotifiedWarning,
+    hideWarningBecauseThereIsANewerVersion:
+        hideWarningBecauseThereIsANewerVersion ??
+        this.hideWarningBecauseThereIsANewerVersion,
+  );
 
   factory WarnMessage.fromJson(
     Map<String, dynamic> json, {
     required String fpasId,
     required String placeId,
-  }) =>
-      WarnMessage(
-        fpasId: fpasId,
-        identifier: json["identifier"] ?? "?",
-        placeId: placeId,
-        sender: json["sender"] ?? "?",
-        sent: json["sent"] ?? "?",
-        status: Status.fromJson(json["status"]),
-        messageType: json["msgType"] != null
-            ? MessageType.fromJson(json["msgType"])
-            : MessageType.alert,
-        scope: Scope.fromJson(json["scope"]),
-        publisher: "", //@todo
-        info: Info.infoListFromJsonWithCAPIData(json['info']),
-        references: json["references"] == null
-            ? null
-            : References.fromStringOrJson(json['references']),
-        notified: json['notified'] ?? false,
-        read: json['read'] ?? false,
-        isUpdateOfAlreadyNotifiedWarning:
-            json['isUpdateOfAlreadyNotifiedWarning'] ?? false,
-        hideWarningBecauseThereIsANewerVersion:
-            json['hideWarningBecauseThereIsANewerVersion'] ?? false,
-      );
+  }) => WarnMessage(
+    fpasId: fpasId,
+    identifier: json["identifier"] ?? "?",
+    placeId: placeId,
+    sender: json["sender"] ?? "?",
+    sent: json["sent"] ?? "?",
+    status: Status.fromJson(json["status"]),
+    messageType: json["msgType"] != null
+        ? MessageType.fromJson(json["msgType"])
+        : MessageType.alert,
+    scope: Scope.fromJson(json["scope"]),
+    publisher: "", //@todo
+    info: Info.infoListFromJsonWithCAPIData(json['info']),
+    references: json["references"] == null
+        ? null
+        : References.fromStringOrJson(json['references']),
+    notified: json['notified'] ?? false,
+    read: json['read'] ?? false,
+    isUpdateOfAlreadyNotifiedWarning:
+        json['isUpdateOfAlreadyNotifiedWarning'] ?? false,
+    hideWarningBecauseThereIsANewerVersion:
+        json['hideWarningBecauseThereIsANewerVersion'] ?? false,
+  );
 
-  factory WarnMessage.fromJsonFromStorage(
-    Map<String, dynamic> json,
-  ) =>
+  factory WarnMessage.fromJsonFromStorage(Map<String, dynamic> json) =>
       WarnMessage.fromJson(
         json,
         fpasId: json['fpasId'],
@@ -154,24 +151,24 @@ class WarnMessage {
       );
 
   Map<String, dynamic> toJson() => {
-        'fpasId': fpasId,
-        'placeId': placeId,
-        'identifier': identifier,
-        'publisher': publisher,
-        'sender': sender,
-        'sent': sent,
-        'status': status,
-        'msgType':
-            messageType, // we are using the msgType here to be compatibel with CAP
-        'scope': scope,
-        'notified': notified,
-        'read': read,
-        'info': info,
-        'references': references,
-        'isUpdateOfAlreadyNotifiedWarning': isUpdateOfAlreadyNotifiedWarning,
-        'hideWarningBecauseThereIsANewerVersion':
-            hideWarningBecauseThereIsANewerVersion,
-      };
+    'fpasId': fpasId,
+    'placeId': placeId,
+    'identifier': identifier,
+    'publisher': publisher,
+    'sender': sender,
+    'sent': sent,
+    'status': status,
+    'msgType':
+        messageType, // we are using the msgType here to be compatibel with CAP
+    'scope': scope,
+    'notified': notified,
+    'read': read,
+    'info': info,
+    'references': references,
+    'isUpdateOfAlreadyNotifiedWarning': isUpdateOfAlreadyNotifiedWarning,
+    'hideWarningBecauseThereIsANewerVersion':
+        hideWarningBecauseThereIsANewerVersion,
+  };
 
   @override
   bool operator ==(Object other) {

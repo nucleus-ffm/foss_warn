@@ -3,10 +3,7 @@ import 'package:foss_warn/extensions/context.dart';
 import 'package:foss_warn/views/introduction/widgets/base_slide.dart';
 
 class IntroductionFinishsSlide extends StatelessWidget {
-  const IntroductionFinishsSlide({
-    required this.onFinishPressed,
-    super.key,
-  });
+  const IntroductionFinishsSlide({required this.onFinishPressed, super.key});
 
   final VoidCallback onFinishPressed;
 
@@ -30,9 +27,7 @@ class IntroductionFinishsSlide extends StatelessWidget {
             ),
             child: Text(
               localizations.welcome_view_end_button,
-              style: TextStyle(
-                color: theme.colorScheme.onPrimary,
-              ),
+              style: TextStyle(color: theme.colorScheme.onPrimary),
             ),
           ),
         ),

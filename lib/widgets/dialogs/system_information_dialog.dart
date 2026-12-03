@@ -27,9 +27,7 @@ class _SystemInformationDialogState extends State<SystemInformationDialog> {
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(data),
-                  ],
+                  children: [Text(data)],
                 ),
               ),
               actions: <Widget>[

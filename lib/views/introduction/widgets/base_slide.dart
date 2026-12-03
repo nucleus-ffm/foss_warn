@@ -22,12 +22,14 @@ class IntroductionBaseSlide extends ConsumerWidget {
 
     final brightness = userPreferences.selectedThemeMode;
     final platformBrightness = MediaQuery.of(context).platformBrightness;
-    final darkModeOn = brightness == ThemeMode.dark ||
+    final darkModeOn =
+        brightness == ThemeMode.dark ||
         (brightness == ThemeMode.system &&
             platformBrightness == Brightness.dark);
     const String basePath = "assets/introduction";
-    final String themeDependedPath =
-        darkModeOn ? "$basePath/darkmode" : "$basePath/lightmode";
+    final String themeDependedPath = darkModeOn
+        ? "$basePath/darkmode"
+        : "$basePath/lightmode";
 
     return SingleChildScrollView(
       child: Padding(
@@ -61,9 +63,7 @@ class IntroductionBaseSlide extends ConsumerWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24.0),
-            if (footer != null) ...[
-              footer!,
-            ],
+            if (footer != null) ...[footer!],
           ],
         ),
       ),

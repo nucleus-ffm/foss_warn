@@ -96,19 +96,14 @@ class _NoWarnings extends StatelessWidget {
           children: [
             Text(
               localizations.all_warnings_everything_ok,
-              style: const TextStyle(
-                fontSize: 25,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
             ),
             Icon(
               Icons.check_circle_rounded,
               size: 200,
               color: theme.colorScheme.secondary,
             ),
-            Text(
-              localizations.all_warnings_everything_ok_text,
-            ),
+            Text(localizations.all_warnings_everything_ok_text),
           ],
         ),
       ),
@@ -131,10 +126,7 @@ class _NoPlacesConfigured extends StatelessWidget {
           children: [
             Text(
               localizations.all_warnings_no_places_chosen,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
             Text(localizations.my_place_no_place_added_text),

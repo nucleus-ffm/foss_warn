@@ -61,9 +61,9 @@ class _FormattedAlertTextState extends ConsumerState<FormattedAlertText> {
   }
 
   TapGestureRecognizer _recognizerFor(String url) => _recognizers.putIfAbsent(
-        url,
-        () => TapGestureRecognizer()..onTap = () => _openUrl(url),
-      );
+    url,
+    () => TapGestureRecognizer()..onTap = () => _openUrl(url),
+  );
 
   TextSpan _buildSpan(AlertTextRun run, ThemeData theme) {
     final String? link = run.link;
@@ -107,10 +107,7 @@ class _FormattedAlertTextState extends ConsumerState<FormattedAlertText> {
               children: [
                 SizedBox(
                   width: block.ordered ? 28 : 20,
-                  child: Text(
-                    block.ordered ? "${i + 1}." : "•",
-                    style: style,
-                  ),
+                  child: Text(block.ordered ? "${i + 1}." : "•", style: style),
                 ),
                 Expanded(
                   child: _buildText(block.items[i], theme, style: style),
@@ -143,10 +140,7 @@ class _FormattedAlertTextState extends ConsumerState<FormattedAlertText> {
           child: TextButton.icon(
             onPressed: () => _openUrl(block.url),
             icon: const Icon(Icons.image_outlined),
-            label: Text(
-              context.localizations.warning_open_image,
-              style: style,
-            ),
+            label: Text(context.localizations.warning_open_image, style: style),
           ),
         );
     }

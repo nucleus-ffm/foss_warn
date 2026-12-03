@@ -10,16 +10,15 @@ class BoundingBox {
   LatLng minLatLng;
   LatLng maxLatLng;
 
-  BoundingBox({
-    required this.minLatLng,
-    required this.maxLatLng,
-  });
+  BoundingBox({required this.minLatLng, required this.maxLatLng});
 
   factory BoundingBox.fromJson(Map<String, dynamic> json) {
-    var minLatLng = (json['min_latLng'] as Map<String, dynamic>)
-        .map((key, value) => MapEntry(key, value as List<dynamic>));
-    var maxLatLng = (json['max_latLng'] as Map<String, dynamic>)
-        .map((key, value) => MapEntry(key, value as List<dynamic>));
+    var minLatLng = (json['min_latLng'] as Map<String, dynamic>).map(
+      (key, value) => MapEntry(key, value as List<dynamic>),
+    );
+    var maxLatLng = (json['max_latLng'] as Map<String, dynamic>).map(
+      (key, value) => MapEntry(key, value as List<dynamic>),
+    );
 
     /// create new warnMessage objects from saved data
     return BoundingBox(
@@ -90,9 +89,6 @@ class BoundingBox {
     LatLng northEast = LatLng(north, east);
     LatLng southWest = LatLng(south, west);
 
-    return BoundingBox(
-      minLatLng: southWest,
-      maxLatLng: northEast,
-    );
+    return BoundingBox(minLatLng: southWest, maxLatLng: northEast);
   }
 }

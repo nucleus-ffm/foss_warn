@@ -15,8 +15,8 @@ enum AlertService {
   /// against the enum name, and `pushAndPoll` does not survive a plain
   /// `byName(json.toLowerCase())` lookup.
   static AlertService fromJson(String json) => values.firstWhere(
-        (value) => value.name.toLowerCase() == json.toLowerCase(),
-      );
+    (value) => value.name.toLowerCase() == json.toLowerCase(),
+  );
 
   String getLocalizedName(BuildContext context) {
     var localizations = context.localizations;

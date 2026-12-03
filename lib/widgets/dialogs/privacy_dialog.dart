@@ -25,9 +25,7 @@ class _PrivacyDialogState extends ConsumerState<PrivacyDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              localizations.privacy_main_text.replaceAll("\\n", "\n"),
-            ),
+            Text(localizations.privacy_main_text.replaceAll("\\n", "\n")),
             const SizedBox(height: 10),
             Row(
               children: [

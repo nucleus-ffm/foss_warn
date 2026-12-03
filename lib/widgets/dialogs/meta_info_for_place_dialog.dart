@@ -40,9 +40,7 @@ class _DeletePlaceDialogState extends ConsumerState<MetaInfoForPlaceDialog> {
             ),
             mapController: mapController,
             widgets: const [],
-            polygonLayers: [
-              ...MapWidget.createSubscriptionsBoundingBox(ref),
-            ],
+            polygonLayers: [...MapWidget.createSubscriptionsBoundingBox(ref)],
             displayAllWarnings: false,
           ),
         ),

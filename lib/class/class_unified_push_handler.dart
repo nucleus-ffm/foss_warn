@@ -37,8 +37,8 @@ class UnifiedPushHandler {
   const UnifiedPushHandler({
     required UserPreferencesService preferencesService,
     required UserPreferences userPreferences,
-  })  : _preferencesService = preferencesService,
-        _userPreferences = userPreferences;
+  }) : _preferencesService = preferencesService,
+       _userPreferences = userPreferences;
 
   final UserPreferencesService _preferencesService;
   final UserPreferences _userPreferences;
@@ -118,11 +118,8 @@ class UnifiedPushHandler {
     // init unified push
     // In a dev environment with multiple hot restarts, this registers multiple callbacks
     await UnifiedPush.initialize(
-      onNewEndpoint: (PushEndpoint endpoint, String instance) => onNewEndpoint(
-        endpoint: endpoint,
-        instance: instance,
-        ref: ref,
-      ),
+      onNewEndpoint: (PushEndpoint endpoint, String instance) =>
+          onNewEndpoint(endpoint: endpoint, instance: instance, ref: ref),
       onRegistrationFailed: onRegistrationFailed,
       onUnregistered: onUnregistered,
       linuxOptions: LinuxOptions(
@@ -179,10 +176,7 @@ class UnifiedPushHandler {
   /// register for push notifications and keep registration up to date
   /// This method needs to called at every app startup
   /// @TODO Nucleus: refactor this and use more smaller methods
-  Future<void> setupUnifiedPush(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
+  Future<void> setupUnifiedPush(BuildContext context, WidgetRef ref) async {
     // fetch fresh server config to check which push services are supported
     AlertAPI alertAPI = ref.read(alertApiProvider);
     ServerSettings serverSettings = await alertAPI.fetchServerSettings();

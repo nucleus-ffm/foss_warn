@@ -10,11 +10,7 @@ class IntroductionCheckmark extends StatelessWidget {
 
     return Column(
       children: [
-        const Icon(
-          Icons.check,
-          size: 56,
-          color: Colors.green,
-        ),
+        const Icon(Icons.check, size: 56, color: Colors.green),
         Text(
           localizations.welcome_view_action_success,
           style: const TextStyle(

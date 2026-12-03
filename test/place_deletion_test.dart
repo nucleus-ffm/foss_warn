@@ -15,18 +15,20 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 Place buildPlace(String id, {String? subscriptionId}) => Place(
-      id: id,
-      name: "Place $id",
-      subscriptionId: subscriptionId ?? "sub-$id",
-      boundingBox: BoundingBox(
-        minLatLng: const LatLng(1, 2),
-        maxLatLng: const LatLng(3, 4),
-      ),
-    );
+  id: id,
+  name: "Place $id",
+  subscriptionId: subscriptionId ?? "sub-$id",
+  boundingBox: BoundingBox(
+    minLatLng: const LatLng(1, 2),
+    maxLatLng: const LatLng(3, 4),
+  ),
+);
 
 Future<void> seedPlaces(List<Place> places) async {
-  await SharedPreferencesState.instance
-      .setString("MyPlacesListAsJson", jsonEncode(places));
+  await SharedPreferencesState.instance.setString(
+    "MyPlacesListAsJson",
+    jsonEncode(places),
+  );
 }
 
 /// A server that has already forgotten every subscription - exactly what it
@@ -68,8 +70,9 @@ void main() {
     await http.runWithClient(
       () => container.read(alertsFutureProvider.future),
       () => MockClient((request) async {
-        requestedSubscriptions
-            .add(request.url.queryParameters["subscription_id"] ?? "");
+        requestedSubscriptions.add(
+          request.url.queryParameters["subscription_id"] ?? "",
+        );
         return http.Response("unknown subscription", 400);
       }),
     );
@@ -112,11 +115,9 @@ void main() {
     serverAnswers.complete();
     await fetch;
 
-    expect(
-      container.read(myPlacesProvider).map((place) => place.id),
-      ["b"],
-      reason: "the place deleted during the fetch must not come back",
-    );
+    expect(container.read(myPlacesProvider).map((place) => place.id), [
+      "b",
+    ], reason: "the place deleted during the fetch must not come back");
   });
 
   test('a cold start still fetches for the places on disk', () async {
@@ -131,8 +132,9 @@ void main() {
     await http.runWithClient(
       () => container.read(alertsFutureProvider.future),
       () => MockClient((request) async {
-        requestedSubscriptions
-            .add(request.url.queryParameters["subscription_id"] ?? "");
+        requestedSubscriptions.add(
+          request.url.queryParameters["subscription_id"] ?? "",
+        );
         return http.Response(jsonEncode(<String>[]), 200);
       }),
     );

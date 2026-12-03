@@ -90,26 +90,28 @@ void main() {
       expect(Category.fromString("Met"), Category.met);
       expect(Category.fromString("CBRNE"), Category.cbrne);
       expect(Category.fromString("nonsense"), Category.other);
-      expect(
-        Category.categoryListFromJson(["Met", "Geo"]),
-        [Category.met, Category.geo],
-      );
+      expect(Category.categoryListFromJson(["Met", "Geo"]), [
+        Category.met,
+        Category.geo,
+      ]);
       expect(Category.categoryListFromJson(null), isEmpty);
     });
 
-    test('MessageType, Status, Scope, Urgency and Certainty parse CAP values',
-        () {
-      expect(MessageType.fromJson("Update"), MessageType.update);
-      expect(MessageType.fromJson(null), MessageType.unknown);
-      expect(Status.fromJson("Actual"), Status.actual);
-      expect(Status.fromJson("nonsense"), Status.unknown);
-      expect(Scope.fromJson("Public"), Scope.public);
-      expect(Scope.fromJson(null), Scope.unknown);
-      expect(Urgency.fromJson("Immediate"), Urgency.immediate);
-      expect(Urgency.fromJson("nonsense"), Urgency.unknown);
-      expect(Certainty.fromJson("Likely"), Certainty.likely);
-      expect(Certainty.fromJson(null), Certainty.unknown);
-    });
+    test(
+      'MessageType, Status, Scope, Urgency and Certainty parse CAP values',
+      () {
+        expect(MessageType.fromJson("Update"), MessageType.update);
+        expect(MessageType.fromJson(null), MessageType.unknown);
+        expect(Status.fromJson("Actual"), Status.actual);
+        expect(Status.fromJson("nonsense"), Status.unknown);
+        expect(Scope.fromJson("Public"), Scope.public);
+        expect(Scope.fromJson(null), Scope.unknown);
+        expect(Urgency.fromJson("Immediate"), Urgency.immediate);
+        expect(Urgency.fromJson("nonsense"), Urgency.unknown);
+        expect(Certainty.fromJson("Likely"), Certainty.likely);
+        expect(Certainty.fromJson(null), Certainty.unknown);
+      },
+    );
 
     test('AlertService round trips through json', () {
       for (final value in AlertService.values) {

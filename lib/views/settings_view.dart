@@ -58,10 +58,11 @@ class _SettingsState extends ConsumerState<Settings> {
   void initState() {
     var userPreferences = ref.read(userPreferencesProvider);
 
-    frequencyController.text =
-        userPreferences.frequencyOfAPICall.toInt().toString();
-    fpasServerURLController.text =
-        userPreferences.fossPublicAlertServerUrl.toString();
+    frequencyController.text = userPreferences.frequencyOfAPICall
+        .toInt()
+        .toString();
+    fpasServerURLController.text = userPreferences.fossPublicAlertServerUrl
+        .toString();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       readSelectedDistributor();
@@ -91,9 +92,7 @@ class _SettingsState extends ConsumerState<Settings> {
             Icons.new_releases,
             color: Theme.of(context).colorScheme.onTertiary,
           ),
-          const SizedBox(
-            width: 5,
-          ),
+          const SizedBox(width: 5),
           Text(
             message,
             style: TextStyle(
@@ -106,10 +105,7 @@ class _SettingsState extends ConsumerState<Settings> {
     );
   }
 
-  String _archiveRetentionLabel(
-    AppLocalizations localizations,
-    int months,
-  ) {
+  String _archiveRetentionLabel(AppLocalizations localizations, int months) {
     if (months <= 0) {
       return localizations.alert_archive_retention_unlimited;
     }
@@ -134,9 +130,7 @@ class _SettingsState extends ConsumerState<Settings> {
     var alertApi = ref.read(alertApiProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(localizations.settings),
-      ),
+      appBar: AppBar(title: Text(localizations.settings)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.only(top: 10, bottom: 20),
         child: Column(
@@ -166,8 +160,9 @@ class _SettingsState extends ConsumerState<Settings> {
             ),
             ListTile(
               title: Text(localizations.settings_select_alert_service_title),
-              subtitle:
-                  Text(localizations.settings_select_alert_service_subtitle),
+              subtitle: Text(
+                localizations.settings_select_alert_service_subtitle,
+              ),
               trailing: SizedBox(
                 width: trailingTextWidth,
                 child: Text(
@@ -212,18 +207,15 @@ class _SettingsState extends ConsumerState<Settings> {
                       ),
                       ListTile(
                         title: Text(localizations.settings_self_check_title),
-                        subtitle:
-                            Text(localizations.settings_self_check_subtitle),
+                        subtitle: Text(
+                          localizations.settings_self_check_subtitle,
+                        ),
                         onTap: widget.onNotificationSelfCheckPressed,
                       ),
                     ],
                   )
                 : const SizedBox(),
-            const Divider(
-              height: 50,
-              indent: 15.0,
-              endIndent: 15.0,
-            ),
+            const Divider(height: 50, indent: 15.0, endIndent: 15.0),
             ListTile(
               dense: true,
               visualDensity: VisualDensity.compact,
@@ -247,9 +239,7 @@ class _SettingsState extends ConsumerState<Settings> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _settingsTag("Experimental"),
-                  Text(
-                    localizations.settings_location_tracking_title,
-                  ),
+                  Text(localizations.settings_location_tracking_title),
                 ],
               ),
               subtitle: Text(localizations.settings_location_tracking_subtitle),
@@ -257,8 +247,9 @@ class _SettingsState extends ConsumerState<Settings> {
                 value: userPreferences.locationTracking,
                 onChanged: (value) async {
                   if (value) {
-                    bool result =
-                        await LocationTracker.checkLocationPermission(context);
+                    bool result = await LocationTracker.checkLocationPermission(
+                      context,
+                    );
                     // only update the settings, if the enabling the location tracking
                     // was successful
                     if (result) {
@@ -284,11 +275,7 @@ class _SettingsState extends ConsumerState<Settings> {
                 },
               ),
             ),
-            const Divider(
-              height: 50,
-              indent: 15.0,
-              endIndent: 15.0,
-            ),
+            const Divider(height: 50, indent: 15.0, endIndent: 15.0),
             ListTile(
               dense: true,
               visualDensity: VisualDensity.compact,
@@ -315,7 +302,7 @@ class _SettingsState extends ConsumerState<Settings> {
                       .settings_foss_public_alert_server_enter_url_label_text,
                   errorText: _fpasServerURLError
                       ? localizations
-                          .settings_foss_public_alert_server_enter_url_error
+                            .settings_foss_public_alert_server_enter_url_error
                       : null,
                 ),
                 onChanged: (value) {
@@ -325,21 +312,23 @@ class _SettingsState extends ConsumerState<Settings> {
                 },
                 onSubmitted: (newUrl) async {
                   try {
-                    var serverSettings =
-                        await alertApi.fetchServerSettings(overrideUrl: newUrl);
-                    userPreferencesService
-                        .setFossPublicAlertServerUrl(serverSettings.url);
+                    var serverSettings = await alertApi.fetchServerSettings(
+                      overrideUrl: newUrl,
+                    );
+                    userPreferencesService.setFossPublicAlertServerUrl(
+                      serverSettings.url,
+                    );
                     userPreferencesService.setFossPublicAlertServerOperator(
                       serverSettings.operator,
                     );
                     userPreferencesService
                         .setFossPublicAlertServerPrivacyNotice(
-                      serverSettings.privacyNotice,
-                    );
+                          serverSettings.privacyNotice,
+                        );
                     userPreferencesService
                         .setFossPublicAlertServerTermsOfService(
-                      serverSettings.termsOfService,
-                    );
+                          serverSettings.termsOfService,
+                        );
 
                     _fpasServerURLError = false;
                     setState(() {});
@@ -389,11 +378,7 @@ class _SettingsState extends ConsumerState<Settings> {
                     },
                   )
                 : const SizedBox(),
-            const Divider(
-              height: 50,
-              indent: 15.0,
-              endIndent: 15.0,
-            ),
+            const Divider(height: 50, indent: 15.0, endIndent: 15.0),
             Padding(
               padding: const EdgeInsets.only(left: indentOfCategoriesTitles),
               child: Text(
@@ -470,11 +455,7 @@ class _SettingsState extends ConsumerState<Settings> {
                 );
               },
             ),
-            const Divider(
-              height: 50,
-              indent: 15.0,
-              endIndent: 15.0,
-            ),
+            const Divider(height: 50, indent: 15.0, endIndent: 15.0),
             Padding(
               padding: const EdgeInsets.only(left: indentOfCategoriesTitles),
               child: Text(
@@ -498,9 +479,7 @@ class _SettingsState extends ConsumerState<Settings> {
                   Text(localizations.settings_alert_archive_title),
                 ],
               ),
-              subtitle: Text(
-                localizations.settings_alert_archive_subtitle,
-              ),
+              subtitle: Text(localizations.settings_alert_archive_subtitle),
               trailing: Switch(
                 value: userPreferences.alertArchive,
                 onChanged: (value) {

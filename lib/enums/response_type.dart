@@ -86,7 +86,7 @@ enum ResponseType {
       ResponseType.monitor => localizations.warning_response_type_monitor,
       ResponseType.allclear => localizations.warning_response_type_allclear,
       ResponseType.none => localizations.warning_response_type_none,
-      ResponseType.unknown => localizations.warning_response_type_unknown
+      ResponseType.unknown => localizations.warning_response_type_unknown,
     };
   }
 
@@ -110,7 +110,7 @@ enum ResponseType {
         localizations.warning_response_type_allclear_explanation,
       ResponseType.none => localizations.warning_response_type_none_explanation,
       ResponseType.unknown =>
-        localizations.warning_response_type_unknown_explanation
+        localizations.warning_response_type_unknown_explanation,
     };
   }
 }

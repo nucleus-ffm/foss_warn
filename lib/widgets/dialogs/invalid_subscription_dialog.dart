@@ -72,8 +72,12 @@ class InvalidSubscriptionDialogState
           return;
         }
         // replace the old subscription id with the new one
-        ref.read(myPlacesProvider.notifier).set(
-              ref.read(myPlacesProvider).updateEntry(
+        ref
+            .read(myPlacesProvider.notifier)
+            .set(
+              ref
+                  .read(myPlacesProvider)
+                  .updateEntry(
                     place.copyWith(
                       subscriptionId: newSubscriptionId,
                       isExpired: false,
@@ -136,9 +140,7 @@ class _ReadyToResubscribe extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          localizations.invalid_subscription_dialog_text,
-        ),
+        Text(localizations.invalid_subscription_dialog_text),
         const SizedBox(height: 10),
         TextButton(
           style: TextButton.styleFrom(
@@ -147,9 +149,7 @@ class _ReadyToResubscribe extends StatelessWidget {
           onPressed: onReSubscribe,
           child: Text(
             localizations.invalid_subscription_dialog_resubscribe_button,
-            style: TextStyle(
-              color: theme.colorScheme.onSecondary,
-            ),
+            style: TextStyle(color: theme.colorScheme.onSecondary),
           ),
         ),
       ],
@@ -195,9 +195,7 @@ class _FailedToResubscribe extends StatelessWidget {
           onPressed: onReSubscribe,
           child: Text(
             localizations.invalid_subscription_dialog_resubscribe_button,
-            style: TextStyle(
-              color: theme.colorScheme.onSecondary,
-            ),
+            style: TextStyle(color: theme.colorScheme.onSecondary),
           ),
         ),
       ],

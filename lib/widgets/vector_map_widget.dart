@@ -65,10 +65,10 @@ class _VectorMapWidgetState extends State<VectorMapWidget> {
   //   Maptiler - https://api.maptiler.com/maps/outdoor/style.json?key={key}
   //   Stadia Maps - https://tiles.stadiamaps.com/styles/outdoors.json?api_key={key}
   Future<Style> _readStyle() => StyleReader(
-        uri: 'https://tileserver.gnome.org/styles/basic-preview/style.json',
-        // ignore: undefined_identifier
-        logger: const Logger.console(),
-      ).read();
+    uri: 'https://tileserver.gnome.org/styles/basic-preview/style.json',
+    // ignore: undefined_identifier
+    logger: const Logger.console(),
+  ).read();
 
   @override
   void initState() {
@@ -99,7 +99,8 @@ class _VectorMapWidgetState extends State<VectorMapWidget> {
       mapController: widget.mapController,
       options: MapOptions(
         interactionOptions: const InteractionOptions(
-          flags: InteractiveFlag.pinchZoom |
+          flags:
+              InteractiveFlag.pinchZoom |
               InteractiveFlag.drag |
               InteractiveFlag.flingAnimation |
               InteractiveFlag.doubleTapZoom,

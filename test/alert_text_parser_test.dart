@@ -5,34 +5,31 @@ import 'helpers/alert_text_fixtures.dart';
 
 /// Convenience access to the runs of a block.
 List<AlertTextRun> runsOf(AlertTextBlock block) => switch (block) {
-      AlertParagraph() => block.runs,
-      AlertList() => block.items.expand((item) => item).toList(),
-      AlertImageReference() => const [],
-    };
+  AlertParagraph() => block.runs,
+  AlertList() => block.items.expand((item) => item).toList(),
+  AlertImageReference() => const [],
+};
 
 void main() {
   group('HTML formatted descriptions', () {
     test('LU-Alert description is split into its blocks', () {
       final blocks = parseAlertText(luAlertDescription);
 
-      expect(
-        blocks.map((block) => block.runtimeType.toString()).toList(),
-        [
-          'AlertParagraph', // Reason: Presence of Bacillus cereus
-          'AlertImageReference',
-          'AlertList', // the product details
-          'AlertParagraph', // Sale confirmed in Luxembourg by : Lidl
-          'AlertParagraph', // More information regarding ...
-          'AlertParagraph', // All food safety alerts: ...
-          'AlertParagraph', // Note: ...
-        ],
-      );
+      expect(blocks.map((block) => block.runtimeType.toString()).toList(), [
+        'AlertParagraph', // Reason: Presence of Bacillus cereus
+        'AlertImageReference',
+        'AlertList', // the product details
+        'AlertParagraph', // Sale confirmed in Luxembourg by : Lidl
+        'AlertParagraph', // More information regarding ...
+        'AlertParagraph', // All food safety alerts: ...
+        'AlertParagraph', // Note: ...
+      ]);
 
       // empty paragraphs (`<p></p>`) are dropped
       expect(
         blocks.whereType<AlertParagraph>().any(
-              (paragraph) => paragraph.plainText.trim().isEmpty,
-            ),
+          (paragraph) => paragraph.plainText.trim().isEmpty,
+        ),
         isFalse,
       );
     });
@@ -40,13 +37,10 @@ void main() {
     test('<strong> is turned into bold runs', () {
       final blocks = parseAlertText(luAlertDescription);
 
-      expect(
-        (blocks.first as AlertParagraph).runs,
-        const [
-          AlertTextRun('Reason:', bold: true),
-          AlertTextRun(' Presence of Bacillus cereus'),
-        ],
-      );
+      expect((blocks.first as AlertParagraph).runs, const [
+        AlertTextRun('Reason:', bold: true),
+        AlertTextRun(' Presence of Bacillus cereus'),
+      ]);
     });
 
     test('<em> is turned into an italic run', () {
@@ -80,25 +74,26 @@ void main() {
     });
 
     test('<a> keeps the link target of the anchor, not the link text', () {
-      final links = parseAlertText(luAlertDescription)
-          .expand(runsOf)
-          .where((run) => run.link != null)
-          .toList();
+      final links = parseAlertText(
+        luAlertDescription,
+      ).expand(runsOf).where((run) => run.link != null).toList();
 
       expect(links, hasLength(2));
       expect(
         links.first,
         const AlertTextRun(
           'www.securite-alimentaire.public.lu/fr/danger/en',
-          link: 'https://securite-alimentaire.public.lu/fr/danger/en/'
+          link:
+              'https://securite-alimentaire.public.lu/fr/danger/en/'
               'bacillus.html',
         ),
       );
     });
 
     test('<img> is kept as a reference instead of being loaded', () {
-      final images =
-          parseAlertText(luAlertDescription).whereType<AlertImageReference>();
+      final images = parseAlertText(
+        luAlertDescription,
+      ).whereType<AlertImageReference>();
 
       expect(images, hasLength(1));
       expect(images.first.url, startsWith('https://securite-alimentaire'));
@@ -159,16 +154,13 @@ void main() {
       final blocks = parseAlertText(nwsDescription);
 
       expect(blocks.every((block) => block is AlertList), isTrue);
-      expect(
-        blocks.map((block) => block.plainText).toList(),
-        [
-          '• WHAT...Northwest winds 10 to 20 kt with gusts up to 25 kt '
-              'expected.',
-          '• WHERE...Waters from Point Reyes to Pigeon Point 10-60 NM.',
-          '• WHEN...From 3 PM this afternoon to 3 AM PDT Saturday.',
-          '• IMPACTS...Conditions will be hazardous to small craft.',
-        ],
-      );
+      expect(blocks.map((block) => block.plainText).toList(), [
+        '• WHAT...Northwest winds 10 to 20 kt with gusts up to 25 kt '
+            'expected.',
+        '• WHERE...Waters from Point Reyes to Pigeon Point 10-60 NM.',
+        '• WHEN...From 3 PM this afternoon to 3 AM PDT Saturday.',
+        '• IMPACTS...Conditions will be hazardous to small craft.',
+      ]);
       expect(
         (blocks.first as AlertList).items.first.first,
         const AlertTextRun('WHAT...', bold: true),
@@ -195,10 +187,10 @@ void main() {
     test('a blank line separates two paragraphs', () {
       final blocks = parseAlertText('First paragraph.\n\nSecond paragraph.');
 
-      expect(
-        blocks.map((block) => block.plainText).toList(),
-        ['First paragraph.', 'Second paragraph.'],
-      );
+      expect(blocks.map((block) => block.plainText).toList(), [
+        'First paragraph.',
+        'Second paragraph.',
+      ]);
     });
 
     test('numbered lines become an ordered list', () {
@@ -213,31 +205,31 @@ void main() {
       );
     });
 
-    test('escape sequences sent as literal text are turned into line breaks',
-        () {
-      expect(
-        parseAlertText(r'First line.\nSecond line.').single.plainText,
-        'First line.\nSecond line.',
-      );
-    });
+    test(
+      'escape sequences sent as literal text are turned into line breaks',
+      () {
+        expect(
+          parseAlertText(r'First line.\nSecond line.').single.plainText,
+          'First line.\nSecond line.',
+        );
+      },
+    );
 
     test('bare URLs become links', () {
       final runs = runsOf(
-        parseAlertText('More at https://www.example.org/info, or call us.')
-            .single,
+        parseAlertText(
+          'More at https://www.example.org/info, or call us.',
+        ).single,
       );
 
-      expect(
-        runs,
-        const [
-          AlertTextRun('More at '),
-          AlertTextRun(
-            'https://www.example.org/info',
-            link: 'https://www.example.org/info',
-          ),
-          AlertTextRun(', or call us.'),
-        ],
-      );
+      expect(runs, const [
+        AlertTextRun('More at '),
+        AlertTextRun(
+          'https://www.example.org/info',
+          link: 'https://www.example.org/info',
+        ),
+        AlertTextRun(', or call us.'),
+      ]);
     });
   });
 
@@ -251,9 +243,9 @@ void main() {
 
     test('unknown tags are dropped but their content is kept', () {
       expect(
-        parseAlertText('<p>Wind <span class="x">85</span> km/h</p>')
-            .single
-            .plainText,
+        parseAlertText(
+          '<p>Wind <span class="x">85</span> km/h</p>',
+        ).single.plainText,
         'Wind 85 km/h',
       );
     });
@@ -263,13 +255,10 @@ void main() {
         parseAlertText('<p><b>Attention<i>: stay inside</p>').single,
       );
 
-      expect(
-        runs,
-        const [
-          AlertTextRun('Attention', bold: true),
-          AlertTextRun(': stay inside', bold: true, italic: true),
-        ],
-      );
+      expect(runs, const [
+        AlertTextRun('Attention', bold: true),
+        AlertTextRun(': stay inside', bold: true, italic: true),
+      ]);
     });
 
     test('headings are parsed with their level', () {
@@ -284,13 +273,11 @@ void main() {
     test('doubly escaped HTML is unescaped before parsing', () {
       expect(
         runsOf(
-          parseAlertText('&lt;p&gt;Stay &lt;b&gt;inside&lt;/b&gt;&lt;/p&gt;')
-              .single,
+          parseAlertText(
+            '&lt;p&gt;Stay &lt;b&gt;inside&lt;/b&gt;&lt;/p&gt;',
+          ).single,
         ),
-        const [
-          AlertTextRun('Stay '),
-          AlertTextRun('inside', bold: true),
-        ],
+        const [AlertTextRun('Stay '), AlertTextRun('inside', bold: true)],
       );
     });
 
@@ -307,8 +294,10 @@ void main() {
 
     test('plain text is rendered with bullets and blank lines', () {
       expect(
-        alertTextToPlainText('<p>Take care:</p><ul><li>one</li><li>two</li>'
-            '</ul>'),
+        alertTextToPlainText(
+          '<p>Take care:</p><ul><li>one</li><li>two</li>'
+          '</ul>',
+        ),
         'Take care:\n\n• one\n• two',
       );
     });

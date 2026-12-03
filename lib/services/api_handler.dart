@@ -36,7 +36,7 @@ typedef AlertApiResult = ({String placeId, String alertId});
 
 typedef SubscriptionApiResult = ({
   String subscriptionId,
-  String confirmationId
+  String confirmationId,
 });
 
 /// Thrown when the server indicates something went wrong while registering

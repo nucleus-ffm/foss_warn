@@ -19,10 +19,7 @@ import '../../enums/alert_service.dart';
 import '../../services/self_check_handler.dart';
 import '../../services/subscription_handler.dart';
 
-enum MainMenuItem {
-  settings,
-  about,
-}
+enum MainMenuItem { settings, about }
 
 class HomeView extends ConsumerStatefulWidget {
   const HomeView({
@@ -84,9 +81,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
       }
       if (!mounted) return;
       // create notification channels. If they already exist, nothing happens
-      await NotificationService.createNotificationChannels(
-        context,
-      );
+      await NotificationService.createNotificationChannels(context);
       NotificationService.cleanUpNotificationChannels();
     }
   }
@@ -98,8 +93,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
     var userPreferences = ref.read(userPreferencesProvider);
     selectedIndex = userPreferences.startScreen;
 
-    _notificationSubscription =
-        NotificationService.onNotification.stream.listen(onClickedNotification);
+    _notificationSubscription = NotificationService.onNotification.stream
+        .listen(onClickedNotification);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (userPreferences.showUpdateDialog) {
@@ -132,8 +127,9 @@ class _HomeViewState extends ConsumerState<HomeView> {
     // and we can setup UnifiedPush etc.
     // the state of showWelcomeScreen is updated at the end of the introduction view
     ref.listen(
-      userPreferencesProvider
-          .select((userPreferences) => userPreferences.showWelcomeScreen),
+      userPreferencesProvider.select(
+        (userPreferences) => userPreferences.showWelcomeScreen,
+      ),
       (_, __) => unawaited(setup()),
     );
 
@@ -142,16 +138,16 @@ class _HomeViewState extends ConsumerState<HomeView> {
 
     var body = switch (selectedIndex) {
       1 => MyPlacesView(
-          onAddPlacePressed: widget.onAddPlacePressed,
-          onPlacePressed: widget.onPlacePressed,
-          onNotificationSelfCheckPressed: widget.onNotificationSelfCheckPressed,
-        ),
+        onAddPlacePressed: widget.onAddPlacePressed,
+        onPlacePressed: widget.onPlacePressed,
+        onNotificationSelfCheckPressed: widget.onNotificationSelfCheckPressed,
+      ),
       2 => const MapView(),
       _ => WarningsView(
-          onAlertPressed: widget.onAlertPressed,
-          onAlertUpdateThreadPressed: widget.onAlertUpdateThreadPressed,
-          onNotificationSelfCheckPressed: widget.onNotificationSelfCheckPressed,
-        ),
+        onAlertPressed: widget.onAlertPressed,
+        onAlertUpdateThreadPressed: widget.onAlertUpdateThreadPressed,
+        onNotificationSelfCheckPressed: widget.onNotificationSelfCheckPressed,
+      ),
     };
 
     void onDestinationSelected(int index) {

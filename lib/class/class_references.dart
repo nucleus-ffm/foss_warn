@@ -45,15 +45,15 @@ class References {
   }
 
   References.fromJson(Map<String, dynamic> json)
-      : sender = json['sender'],
-        identifier = (json['identifier'] as List<dynamic>)
-            .map((e) => e.toString())
-            .toList(),
-        send = json['send'];
+    : sender = json['sender'],
+      identifier = (json['identifier'] as List<dynamic>)
+          .map((e) => e.toString())
+          .toList(),
+      send = json['send'];
 
   Map<String, dynamic> toJson() => {
-        'sender': sender,
-        'identifier': identifier,
-        'send': send,
-      };
+    'sender': sender,
+    'identifier': identifier,
+    'send': send,
+  };
 }

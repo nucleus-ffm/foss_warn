@@ -12,8 +12,8 @@ import 'helpers/test_preferences.dart';
 /// as if it were moderate - the same middle ground
 /// `NotificationChannel.fromSeverity` uses.
 int judgedIndex(Severity alertSeverity) => Severity.getIndexFromSeverity(
-      alertSeverity == Severity.unknown ? Severity.moderate : alertSeverity,
-    );
+  alertSeverity == Severity.unknown ? Severity.moderate : alertSeverity,
+);
 
 bool shouldNotify({
   required Severity alertSeverity,
@@ -35,28 +35,32 @@ bool shouldNotify({
 
 void main() {
   group('global setting only', () {
-    test('notifies when the global level is at or below the alert severity',
-        () {
-      for (final globalLevel in Severity.values) {
-        for (final alertCategory in Category.values) {
-          for (final alertSeverity in Severity.values) {
-            final expected = Severity.getIndexFromSeverity(globalLevel) >=
-                judgedIndex(alertSeverity);
+    test(
+      'notifies when the global level is at or below the alert severity',
+      () {
+        for (final globalLevel in Severity.values) {
+          for (final alertCategory in Category.values) {
+            for (final alertSeverity in Severity.values) {
+              final expected =
+                  Severity.getIndexFromSeverity(globalLevel) >=
+                  judgedIndex(alertSeverity);
 
-            expect(
-              shouldNotify(
-                alertSeverity: alertSeverity,
-                alertCategories: [alertCategory],
-                globalLevel: globalLevel,
-              ),
-              expected,
-              reason: "global $globalLevel, alert severity $alertSeverity, "
-                  "category $alertCategory",
-            );
+              expect(
+                shouldNotify(
+                  alertSeverity: alertSeverity,
+                  alertCategories: [alertCategory],
+                  globalLevel: globalLevel,
+                ),
+                expected,
+                reason:
+                    "global $globalLevel, alert severity $alertSeverity, "
+                    "category $alertCategory",
+              );
+            }
           }
         }
-      }
-    });
+      },
+    );
 
     test('an alert of unknown severity still notifies', () {
       // Regression test: unknown has index 4 while the settings slider only
@@ -103,7 +107,8 @@ void main() {
               for (final alertSeverity in Severity.values) {
                 final alertIndex = judgedIndex(alertSeverity);
                 final globalIndex = Severity.getIndexFromSeverity(globalLevel);
-                final categoryApplies = alertCategory == settingCategory &&
+                final categoryApplies =
+                    alertCategory == settingCategory &&
                     settingSeverity != Severity.unknown;
 
                 final bool expected;
@@ -111,7 +116,8 @@ void main() {
                   // the global level is stricter than the alert
                   expected = false;
                 } else if (categoryApplies) {
-                  expected = Severity.getIndexFromSeverity(settingSeverity) >=
+                  expected =
+                      Severity.getIndexFromSeverity(settingSeverity) >=
                       alertIndex;
                 } else {
                   expected = true;
@@ -125,7 +131,8 @@ void main() {
                     categoryLevel: {settingCategory: settingSeverity},
                   ),
                   expected,
-                  reason: "global $globalLevel, alert $alertSeverity "
+                  reason:
+                      "global $globalLevel, alert $alertSeverity "
                       "($alertCategory), setting $settingSeverity "
                       "($settingCategory)",
                 );
@@ -179,22 +186,24 @@ void main() {
       );
     });
 
-    test('an alert with several categories uses the most permissive setting',
-        () {
-      expect(
-        shouldNotify(
-          alertSeverity: Severity.minor,
-          alertCategories: const [Category.met, Category.geo],
-          globalLevel: Severity.minor,
-          categoryLevel: const {
-            Category.met: Severity.extreme,
-            Category.geo: Severity.minor,
-          },
-        ),
-        isTrue,
-        reason: "geo accepts minor alerts, so the alert is notified",
-      );
-    });
+    test(
+      'an alert with several categories uses the most permissive setting',
+      () {
+        expect(
+          shouldNotify(
+            alertSeverity: Severity.minor,
+            alertCategories: const [Category.met, Category.geo],
+            globalLevel: Severity.minor,
+            categoryLevel: const {
+              Category.met: Severity.extreme,
+              Category.geo: Severity.minor,
+            },
+          ),
+          isTrue,
+          reason: "geo accepts minor alerts, so the alert is notified",
+        );
+      },
+    );
 
     test('an alert without categories falls back to the global setting', () {
       expect(

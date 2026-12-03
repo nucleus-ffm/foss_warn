@@ -23,8 +23,9 @@ final routesProvider = Provider<GoRouter>(
       debugPrint("Navigating to ${state.uri.path}");
 
       var showWelcomeScreen = ref.read(
-        userPreferencesProvider
-            .select((preferences) => preferences.showWelcomeScreen),
+        userPreferencesProvider.select(
+          (preferences) => preferences.showWelcomeScreen,
+        ),
       );
 
       // show introduction on first start, but prevent routing loops
@@ -51,9 +52,8 @@ final routesProvider = Provider<GoRouter>(
         routes: [
           GoRoute(
             path: 'introduction',
-            builder: (context, state) => IntroductionView(
-              onFinished: () => context.go('/'),
-            ),
+            builder: (context, state) =>
+                IntroductionView(onFinished: () => context.go('/')),
           ),
           GoRoute(
             path: 'about',
@@ -118,9 +118,8 @@ final routesProvider = Provider<GoRouter>(
             routes: [
               GoRoute(
                 path: 'add',
-                builder: (context, state) => AddMyPlaceWithMapView(
-                  onPlaceAdded: () => context.go('/'),
-                ),
+                builder: (context, state) =>
+                    AddMyPlaceWithMapView(onPlaceAdded: () => context.go('/')),
               ),
               GoRoute(
                 path: ':id',

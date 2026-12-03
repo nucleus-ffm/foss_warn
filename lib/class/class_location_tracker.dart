@@ -220,8 +220,9 @@ class LocationTracker {
   Future<void> removeCurrentLocationSubscription() async {
     List<Place> places = await ref.refresh(cachedPlacesProvider.future);
 
-    Place? currentLocationPlace = places
-        .firstWhereOrNull((places) => places.isForCurrentLocation ?? false);
+    Place? currentLocationPlace = places.firstWhereOrNull(
+      (places) => places.isForCurrentLocation ?? false,
+    );
 
     // if we already subscribed for a place, remove this subscription first
     if (currentLocationPlace != null) {
@@ -269,8 +270,11 @@ class LocationTracker {
         // remove old subscription
         await removeCurrentLocationSubscription();
         LatLng center = LatLng(position.latitude, position.longitude);
-        BoundingBox boundingBox =
-            BoundingBox.buildAroundCenterPoint(center, 5, 4);
+        BoundingBox boundingBox = BoundingBox.buildAroundCenterPoint(
+          center,
+          5,
+          4,
+        );
         bool usePolling =
             ref.read(userPreferencesProvider).alertService == AlertService.poll;
         // subscribe for new location

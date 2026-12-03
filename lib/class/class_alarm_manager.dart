@@ -138,9 +138,9 @@ Future<void> backgroundLocationUpdateCallback() async {
 
     var locationTracker = container.read(locationTrackerProvider);
     // location access will timeout after 1 min, so we grant the entire call 1,5m as timeout
-    await locationTracker
-        .subscribeForCurrentLocation()
-        .timeout(const Duration(minutes: 1, seconds: 30));
+    await locationTracker.subscribeForCurrentLocation().timeout(
+      const Duration(minutes: 1, seconds: 30),
+    );
   } catch (e, stack) {
     final DateTime endTime = DateTime.now();
     ErrorLogger.writeLog(

@@ -25,9 +25,7 @@ class DeletePlaceDialog extends ConsumerWidget {
       title: Text(localizations.delete_place_headline),
       content: Column(
         mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(localizations.delete_place_confirmation),
-        ],
+        children: [Text(localizations.delete_place_confirmation)],
       ),
       actions: <Widget>[
         ElevatedButton(

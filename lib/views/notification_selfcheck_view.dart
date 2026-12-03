@@ -30,12 +30,7 @@ class NotificationSelfCheckView extends ConsumerStatefulWidget {
 }
 
 /// enum to handle the state of the self check tests
-enum SelfCheckState {
-  passed,
-  notPassed,
-  actionSuggested,
-  unknown,
-}
+enum SelfCheckState { passed, notPassed, actionSuggested, unknown }
 
 class _NotificationSelfCheckState
     extends ConsumerState<NotificationSelfCheckView> {
@@ -63,8 +58,9 @@ class _NotificationSelfCheckState
   /// request the Notification permission
   Future<void> requestNotificationPermission() async {
     bool permissionRequest = await Permission.notification.request().isGranted;
-    notificationPermissionState =
-        permissionRequest ? SelfCheckState.passed : SelfCheckState.notPassed;
+    notificationPermissionState = permissionRequest
+        ? SelfCheckState.passed
+        : SelfCheckState.notPassed;
     setState(() {});
   }
 
@@ -72,8 +68,8 @@ class _NotificationSelfCheckState
   /// Stores the list in the distributorList var
   Future<SelfCheckState> checkUnifiedPushDistributor() async {
     var unifiedPushHandler = ref.read(unifiedPushHandlerProvider);
-    List<Map<String, String>> list =
-        await unifiedPushHandler.getListOfDistributors();
+    List<Map<String, String>> list = await unifiedPushHandler
+        .getListOfDistributors();
     distributorList = list;
     if (list.isNotEmpty) {
       return SelfCheckState.passed;
@@ -102,9 +98,13 @@ class _NotificationSelfCheckState
     }
     StringBuffer result = StringBuffer();
     for (Map<String, String> distributor in distributorList!) {
-      result.writeAll(
-        [distributor["name"], " (", distributor["distributor"], ")", "\n "],
-      );
+      result.writeAll([
+        distributor["name"],
+        " (",
+        distributor["distributor"],
+        ")",
+        "\n ",
+      ]);
     }
     return result.toString();
   }
@@ -147,7 +147,7 @@ class _NotificationSelfCheckState
   /// removes the subscription afterwards again
   /// this test requires, that all other tests are passed
   Future<({SelfCheckState subscriptionState, SelfCheckState notificationState})>
-      testSubscriptionAndNotification() async {
+  testSubscriptionAndNotification() async {
     if (notificationPermissionState != SelfCheckState.passed ||
         // check if serverOk state is not either passed or action suggested
         !(isServerOkState == SelfCheckState.passed ||
@@ -158,13 +158,14 @@ class _NotificationSelfCheckState
       // one of the other checks failed, we will not try to subscribe
       return (
         subscriptionState: SelfCheckState.notPassed,
-        notificationState: SelfCheckState.unknown
+        notificationState: SelfCheckState.unknown,
       );
     }
 
     // enable debug notifications to get the successfully subscribed notification
-    bool debugNotificationPreviousState =
-        ref.read(userPreferencesProvider).showDebugNotification;
+    bool debugNotificationPreviousState = ref
+        .read(userPreferencesProvider)
+        .showDebugNotification;
     ref.read(userPreferencesProvider.notifier).setShowDebugNotification(true);
 
     String testAlertPlaceName = "Test subscription";
@@ -187,25 +188,25 @@ class _NotificationSelfCheckState
       // do not set the switch to true
       return (
         subscriptionState: SelfCheckState.notPassed,
-        notificationState: SelfCheckState.unknown
+        notificationState: SelfCheckState.unknown,
       );
     } on SocketException {
       // do not set the switch to true
       return (
         subscriptionState: SelfCheckState.notPassed,
-        notificationState: SelfCheckState.unknown
+        notificationState: SelfCheckState.unknown,
       );
     } on UnifiedPushRegistrationTimeoutError {
       // do not set the switch to true
       return (
         subscriptionState: SelfCheckState.notPassed,
-        notificationState: SelfCheckState.unknown
+        notificationState: SelfCheckState.unknown,
       );
     } on UnifiedPushRegistrationError {
       // do not set the switch to true
       return (
         subscriptionState: SelfCheckState.notPassed,
-        notificationState: SelfCheckState.unknown
+        notificationState: SelfCheckState.unknown,
       );
     } finally {
       ref
@@ -216,8 +217,8 @@ class _NotificationSelfCheckState
     try {
       bool successfullyNotification =
           await NotificationService.isNotificationActive(
-        confirmationId.hashCode,
-      );
+            confirmationId.hashCode,
+          );
       notificationState = successfullyNotification
           ? SelfCheckState.passed
           : SelfCheckState.notPassed;
@@ -235,16 +236,14 @@ class _NotificationSelfCheckState
     if (place != null) {
       ref.read(appStateProvider.notifier).setReSubscriptionInProgress(true);
       try {
-        await api.unregisterArea(
-          subscriptionId: place.subscriptionId!,
-        );
+        await api.unregisterArea(subscriptionId: place.subscriptionId!);
         await places.remove(place);
         debugPrint("[NotificationSelfCheck] Place successfully removed");
       } on UnregisterAreaError {
         debugPrint("[NotificationSelfCheck] UnregisterAreaError");
         return (
           subscriptionState: SelfCheckState.notPassed,
-          notificationState: SelfCheckState.unknown
+          notificationState: SelfCheckState.unknown,
         );
       } finally {
         ref.read(appStateProvider.notifier).setReSubscriptionInProgress(false);
@@ -253,7 +252,7 @@ class _NotificationSelfCheckState
 
     return (
       subscriptionState: SelfCheckState.passed,
-      notificationState: notificationState
+      notificationState: notificationState,
     );
   }
 
@@ -348,8 +347,10 @@ class _NotificationSelfCheckState
           title,
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
-        subtitle:
-            Text(subtitle, style: TextStyle(fontSize: 14, color: textColor)),
+        subtitle: Text(
+          subtitle,
+          style: TextStyle(fontSize: 14, color: textColor),
+        ),
         trailing: Icon(icon, color: textColor),
         onTap: onTap != null ? () => onTap() : null,
         tileColor: color,
@@ -398,8 +399,8 @@ class _NotificationSelfCheckState
               state: distributorState,
               subtitlePassed: localizations
                   .notification_self_check_installed_distributors_subtitle_passed(
-                formatUnifiedPushDistributorList(),
-              ),
+                    formatUnifiedPushDistributorList(),
+                  ),
               subtitleNotPassed: localizations
                   .notification_self_check_installed_distributors_subtitle_not_passed,
               subtitleUnknown: localizations
@@ -411,8 +412,8 @@ class _NotificationSelfCheckState
                   .notification_self_check_selected_distributor_title,
               subtitlePassed: localizations
                   .notification_self_check_selected_distributor_subtitle_passed(
-                selectedDistributor ?? "none",
-              ),
+                    selectedDistributor ?? "none",
+                  ),
               subtitleNotPassed: localizations
                   .notification_self_check_selected_distributor_subtitle_not_passed,
               subtitleUnknown: localizations
@@ -426,8 +427,8 @@ class _NotificationSelfCheckState
               state: endpointState,
               subtitlePassed: localizations
                   .notification_self_check_current_endpoint_subtitle_passed(
-                endpoint ?? "none",
-              ),
+                    endpoint ?? "none",
+                  ),
               subtitleNotPassed: localizations
                   .notification_self_check_current_endpoint_subtitle_not_passed,
               subtitleUnknown: localizations

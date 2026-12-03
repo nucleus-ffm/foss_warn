@@ -27,23 +27,22 @@ class NotificationPreferences {
   }
 
   Map<String, dynamic> toJson() => {
-        'notificationLevel': globalNotificationLevel.toJson(),
-        'disabled': disabled,
-        'categoryNotificationLevel': _categoryNotificationLevelToJson(),
-      };
+    'notificationLevel': globalNotificationLevel.toJson(),
+    'disabled': disabled,
+    'categoryNotificationLevel': _categoryNotificationLevelToJson(),
+  };
 
   NotificationPreferences copyWith({
     Severity? globalNotificationLevel,
     bool? disabled,
     Map<Category, Severity>? categoryNotificationLevel,
-  }) =>
-      NotificationPreferences(
-        globalNotificationLevel:
-            globalNotificationLevel ?? this.globalNotificationLevel,
-        disabled: disabled ?? this.disabled,
-        categoryNotificationLevel:
-            categoryNotificationLevel ?? this.categoryNotificationLevel,
-      );
+  }) => NotificationPreferences(
+    globalNotificationLevel:
+        globalNotificationLevel ?? this.globalNotificationLevel,
+    disabled: disabled ?? this.disabled,
+    categoryNotificationLevel:
+        categoryNotificationLevel ?? this.categoryNotificationLevel,
+  );
 
   Map<String, String> _categoryNotificationLevelToJson() {
     Map<String, String> result = {};
@@ -105,8 +104,9 @@ class NotificationPreferences {
   ) {
     final notificationSettings = userPreferences.notificationSourceSetting;
     // An unknown severity must not silently drop the alert.
-    final effectiveSeverity =
-        alertSeverity == Severity.unknown ? Severity.moderate : alertSeverity;
+    final effectiveSeverity = alertSeverity == Severity.unknown
+        ? Severity.moderate
+        : alertSeverity;
     final alertSeverityIndex = Severity.getIndexFromSeverity(effectiveSeverity);
     final globalNotificationLevel = Severity.getIndexFromSeverity(
       notificationSettings.globalNotificationLevel,

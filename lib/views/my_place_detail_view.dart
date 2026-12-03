@@ -28,9 +28,7 @@ class MyPlaceDetailScreen extends ConsumerWidget {
     //@TODO(Nucleus): Handle error case there is no place with that ID
     var place = ref.read(
       myPlacesProvider.select(
-        (value) => value.firstWhere(
-          (element) => element.id == placeId,
-        ),
+        (value) => value.firstWhere((element) => element.id == placeId),
       ),
     );
 
@@ -52,16 +50,18 @@ class MyPlaceDetailScreen extends ConsumerWidget {
           // the alert contains a reference, so it is an update of an previous alert
           // we search for the alert and add it to the update thread
 
-          oneUpdateThread
-              .add(wm); // add the newest alert as first element of the thread
+          oneUpdateThread.add(
+            wm,
+          ); // add the newest alert as first element of the thread
           for (String id in wm.references!.identifier) {
             // check all warnings for references
             for (var alWm in warnings) {
               debugPrint(alWm.identifier);
               if (alWm.identifier.compareTo(id) == 0) {
                 // check if alert is already in the thread
-                if (!oneUpdateThread
-                    .any((element) => element.identifier == alWm.identifier)) {
+                if (!oneUpdateThread.any(
+                  (element) => element.identifier == alWm.identifier,
+                )) {
                   oneUpdateThread.add(alWm);
                 }
               }

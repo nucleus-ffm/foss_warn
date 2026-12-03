@@ -25,9 +25,7 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
         Row(
           children: [
             Text(subscription.name),
-            const SizedBox(
-              width: 10,
-            ),
+            const SizedBox(width: 10),
             TextButton(
               onPressed: () {
                 mapController.fitCamera(
@@ -46,9 +44,7 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
       );
     }
 
-    return Column(
-      children: result,
-    );
+    return Column(children: result);
   }
 
   @override
@@ -69,17 +65,13 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(localizations.update_dialog_body_v42),
-          const SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 10),
           Text(
             localizations.update_dialog_subscription_v42,
             style: Theme.of(context).textTheme.displayMedium,
           ),
           buildSubscriptionAreaOverview(context),
-          const SizedBox(
-            height: 10,
-          ),
+          const SizedBox(height: 10),
           SizedBox(
             width: mediaQuery.size.width * 0.7,
             height: 200,
@@ -97,9 +89,7 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
               ),
               mapController: mapController,
               widgets: const [],
-              polygonLayers: [
-                ...MapWidget.createSubscriptionsBoundingBox(ref),
-              ],
+              polygonLayers: [...MapWidget.createSubscriptionsBoundingBox(ref)],
               displayAllWarnings: false,
             ),
           ),

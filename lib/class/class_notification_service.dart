@@ -102,7 +102,8 @@ class NotificationService {
     try {
       activeNotifications = await _flutterLocalNotificationsPlugin
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>()
+            AndroidFlutterLocalNotificationsPlugin
+          >()
           ?.getActiveNotifications();
     } on PlatformException {
       // not supported on this platform
@@ -116,8 +117,10 @@ class NotificationService {
         notificationBody += notification.title ?? "";
         notificationBody += " ";
         if (notification.body != null) {
-          notificationBody += notification.body!
-              .substring(0, min(notification.body!.length, 50));
+          notificationBody += notification.body!.substring(
+            0,
+            min(notification.body!.length, 50),
+          );
         }
         notificationBody += "\n";
       }
@@ -135,14 +138,12 @@ class NotificationService {
     const AndroidInitializationSettings initializationSettingsAndroid =
         AndroidInitializationSettings('notification_icon');
     const LinuxInitializationSettings initializationSettingsLinux =
-        LinuxInitializationSettings(
-      defaultActionName: 'open',
-    );
+        LinuxInitializationSettings(defaultActionName: 'open');
     const InitializationSettings initializationSettings =
         InitializationSettings(
-      android: initializationSettingsAndroid,
-      linux: initializationSettingsLinux,
-    );
+          android: initializationSettingsAndroid,
+          linux: initializationSettingsLinux,
+        );
 
     // when App is closed
     // https://pub.dev/packages/flutter_local_notifications#linux-limitations
@@ -167,9 +168,10 @@ class NotificationService {
   /// used in the welcome view. This should later be migrated into a cross
   /// platform solution
   Future<bool?> requestNotificationPermission() async {
-    final androidNotificationPlugin =
-        _flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+    final androidNotificationPlugin = _flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (androidNotificationPlugin != null) {
       // Request notifications permission (Android 13+)
       return await androidNotificationPlugin.requestNotificationsPermission();
@@ -179,9 +181,10 @@ class NotificationService {
   }
 
   Future<bool?> requestAlarmPermission() async {
-    final androidNotificationPlugin =
-        _flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+    final androidNotificationPlugin = _flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (androidNotificationPlugin != null) {
       // Request notifications permission (Android 13+)
       return await androidNotificationPlugin.requestExactAlarmsPermission();
@@ -206,7 +209,8 @@ class NotificationService {
     List<AndroidNotificationChannel>? notificationChannels =
         (await _flutterLocalNotificationsPlugin
             .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin>()
+              AndroidFlutterLocalNotificationsPlugin
+            >()
             ?.getNotificationChannels());
     for (AndroidNotificationChannel channel
         in notificationChannels ?? const []) {
@@ -217,7 +221,8 @@ class NotificationService {
         // remove old channel
         await _flutterLocalNotificationsPlugin
             .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin>()
+              AndroidFlutterLocalNotificationsPlugin
+            >()
             ?.deleteNotificationChannel(channel.id);
         debugPrint("delete old notification channel: ${channel.id}");
       }
@@ -246,40 +251,45 @@ class NotificationService {
       AndroidNotificationChannel(
         NotificationChannel.moderate.channelId,
         NotificationChannel.moderate.getLocalizedName(context),
-        description:
-            NotificationChannel.moderate.getLocalizedDescription(context),
+        description: NotificationChannel.moderate.getLocalizedDescription(
+          context,
+        ),
         groupId: notificationChannelGroupAlerts,
         importance: Importance.max,
       ),
       AndroidNotificationChannel(
         NotificationChannel.severe.channelId,
         NotificationChannel.severe.getLocalizedName(context),
-        description:
-            NotificationChannel.severe.getLocalizedDescription(context),
+        description: NotificationChannel.severe.getLocalizedDescription(
+          context,
+        ),
         groupId: notificationChannelGroupAlerts,
         importance: Importance.max,
       ),
       AndroidNotificationChannel(
         NotificationChannel.extreme.channelId,
         NotificationChannel.extreme.getLocalizedName(context),
-        description:
-            NotificationChannel.extreme.getLocalizedDescription(context),
+        description: NotificationChannel.extreme.getLocalizedDescription(
+          context,
+        ),
         groupId: notificationChannelGroupAlerts,
         importance: Importance.max,
       ),
       AndroidNotificationChannel(
         NotificationChannel.update.channelId,
         NotificationChannel.update.getLocalizedName(context),
-        description:
-            NotificationChannel.update.getLocalizedDescription(context),
+        description: NotificationChannel.update.getLocalizedDescription(
+          context,
+        ),
         groupId: notificationChannelGroupAlerts,
         importance: Importance.low,
       ),
       AndroidNotificationChannel(
         NotificationChannel.summary.channelId,
         NotificationChannel.summary.getLocalizedName(context),
-        description:
-            NotificationChannel.summary.getLocalizedDescription(context),
+        description: NotificationChannel.summary.getLocalizedDescription(
+          context,
+        ),
         groupId: notificationChannelGroupAlerts,
         importance: Importance.low,
       ),
@@ -300,9 +310,10 @@ class NotificationService {
       ),
     ];
 
-    final androidNotificationPlugin =
-        _flutterLocalNotificationsPlugin.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+    final androidNotificationPlugin = _flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (androidNotificationPlugin != null) {
       // init the different notifications channels/groups
       try {
@@ -326,9 +337,7 @@ class NotificationService {
 
         // create all notification channels
         for (var channel in notificationChannels) {
-          await androidNotificationPlugin.createNotificationChannel(
-            channel,
-          );
+          await androidNotificationPlugin.createNotificationChannel(channel);
         }
       } catch (e) {
         debugPrint("Error while creating notification channels: $e");
@@ -354,9 +363,11 @@ class NotificationService {
     await _flutterLocalNotificationsPlugin.cancel(id);
 
     // cancel summery notification if it is the last one
-    final active = await _flutterLocalNotificationsPlugin
+    final active =
+        await _flutterLocalNotificationsPlugin
             .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin>()
+              AndroidFlutterLocalNotificationsPlugin
+            >()
             ?.getActiveNotifications() ??
         const [];
     // only the summary (id 0) is left -> remove it as well

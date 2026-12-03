@@ -19,10 +19,7 @@ import 'package:foss_warn/views/introduction/slides/welcome.dart';
 const int pageSwitchDurationInMilliseconds = 500;
 
 class IntroductionView extends ConsumerStatefulWidget {
-  const IntroductionView({
-    required this.onFinished,
-    super.key,
-  });
+  const IntroductionView({required this.onFinished, super.key});
 
   final VoidCallback onFinished;
 
@@ -104,8 +101,9 @@ class _IntroductionViewState extends ConsumerState<IntroductionView>
     void onPagePrevious() {
       pageController.animateToPage(
         currentPage - 1,
-        duration:
-            const Duration(milliseconds: pageSwitchDurationInMilliseconds),
+        duration: const Duration(
+          milliseconds: pageSwitchDurationInMilliseconds,
+        ),
         curve: Curves.easeInOut,
       );
     }
@@ -113,8 +111,9 @@ class _IntroductionViewState extends ConsumerState<IntroductionView>
     void onPageNext() {
       pageController.animateToPage(
         currentPage + 1,
-        duration:
-            const Duration(milliseconds: pageSwitchDurationInMilliseconds),
+        duration: const Duration(
+          milliseconds: pageSwitchDurationInMilliseconds,
+        ),
         curve: Curves.easeInOut,
       );
     }
@@ -153,8 +152,9 @@ class _IntroductionViewState extends ConsumerState<IntroductionView>
                       visible: !Platform.isAndroid && currentPage >= 1.0,
                       child: TextButton(
                         onPressed: onPagePrevious,
-                        child:
-                            Text(localisation.welcome_view_navigation_previous),
+                        child: Text(
+                          localisation.welcome_view_navigation_previous,
+                        ),
                       ),
                     ),
                     Expanded(
@@ -171,7 +171,8 @@ class _IntroductionViewState extends ConsumerState<IntroductionView>
                       maintainAnimation: true,
                       maintainState: true,
                       // TODO(PureTryOut): check for screen sizes instead
-                      visible: !Platform.isAndroid &&
+                      visible:
+                          !Platform.isAndroid &&
                           currentPage < introductionPages.length - 1,
                       child: TextButton(
                         onPressed: onPageNext,
@@ -197,10 +198,7 @@ class _IntroductionViewState extends ConsumerState<IntroductionView>
 }
 
 class _PageProgressDots extends StatelessWidget {
-  const _PageProgressDots({
-    required this.pageCount,
-    required this.currentPage,
-  });
+  const _PageProgressDots({required this.pageCount, required this.currentPage});
 
   final int pageCount;
   final int currentPage;

@@ -72,7 +72,8 @@ class _FontSizeDialogState extends ConsumerState<SelectAlertServiceDialog> {
                 selected: userPreferences.alertService == AlertService.push,
                 onTap: () async {
                   // ask for confirmation
-                  final confirmed = await showDialog<bool>(
+                  final confirmed =
+                      await showDialog<bool>(
                         context: context,
                         builder: (_) => GenericDialog(
                           title: localizations.alert_service_dialog_title,
@@ -108,7 +109,8 @@ class _FontSizeDialogState extends ConsumerState<SelectAlertServiceDialog> {
                 selected: userPreferences.alertService == AlertService.poll,
                 onTap: () async {
                   // ask for confirmation
-                  final confirmed = await showDialog<bool>(
+                  final confirmed =
+                      await showDialog<bool>(
                         context: context,
                         builder: (_) => GenericDialog(
                           title: localizations.alert_service_dialog_title,
@@ -124,8 +126,9 @@ class _FontSizeDialogState extends ConsumerState<SelectAlertServiceDialog> {
                   var unifiedPushHandler = ref.read(unifiedPushHandlerProvider);
                   unifiedPushHandler.unregisterDistributor();
                   // @TODO(Nucleus): Calling onUnregistered shouldn't be necessary, but it currently is
-                  unifiedPushHandler
-                      .onUnregistered(constants.unifiedPushInstance);
+                  unifiedPushHandler.onUnregistered(
+                    constants.unifiedPushInstance,
+                  );
                   if (!context.mounted) return;
                   await removeAllPlaces(ref, context);
                   navigator.pop();
@@ -136,8 +139,9 @@ class _FontSizeDialogState extends ConsumerState<SelectAlertServiceDialog> {
                   localizations.alert_service_push_and_poll,
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-                subtitle:
-                    Text(localizations.alert_service_push_and_poll_description),
+                subtitle: Text(
+                  localizations.alert_service_push_and_poll_description,
+                ),
                 leading: const Padding(
                   padding: EdgeInsets.all(8.0),
                   child: Icon(Icons.health_and_safety_rounded),
@@ -147,7 +151,8 @@ class _FontSizeDialogState extends ConsumerState<SelectAlertServiceDialog> {
                     userPreferences.alertService == AlertService.pushAndPoll,
                 onTap: () async {
                   // ask for confirmation
-                  final confirmed = await showDialog<bool>(
+                  final confirmed =
+                      await showDialog<bool>(
                         context: context,
                         builder: (_) => GenericDialog(
                           title: localizations.alert_service_dialog_title,
@@ -161,8 +166,9 @@ class _FontSizeDialogState extends ConsumerState<SelectAlertServiceDialog> {
                   var unifiedPushHandler = ref.read(unifiedPushHandlerProvider);
                   if (!context.mounted) return;
                   unifiedPushHandler.setupUnifiedPush(context, ref);
-                  userPreferencesService
-                      .setAlertService(AlertService.pushAndPoll);
+                  userPreferencesService.setAlertService(
+                    AlertService.pushAndPoll,
+                  );
                   if (!context.mounted) return;
                   await removeAllPlaces(ref, context);
                   navigator.pop();
@@ -183,7 +189,8 @@ class _FontSizeDialogState extends ConsumerState<SelectAlertServiceDialog> {
                 selected: userPreferences.alertService == AlertService.nothing,
                 onTap: () async {
                   // ask for confirmation
-                  final confirmed = await showDialog<bool>(
+                  final confirmed =
+                      await showDialog<bool>(
                         context: context,
                         builder: (_) => GenericDialog(
                           title: localizations.alert_service_dialog_title,

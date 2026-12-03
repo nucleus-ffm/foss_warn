@@ -24,9 +24,7 @@ Future<void> main() async {
     await NotificationService().init();
   }
 
-  runApp(
-    const ProviderScope(child: FOSSWarn()),
-  );
+  runApp(const ProviderScope(child: FOSSWarn()));
 }
 
 class FOSSWarn extends ConsumerWidget {
@@ -37,16 +35,19 @@ class FOSSWarn extends ConsumerWidget {
     var routes = ref.read(routesProvider);
 
     var themeMode = ref.watch(
-      userPreferencesProvider
-          .select((preferences) => preferences.selectedThemeMode),
+      userPreferencesProvider.select(
+        (preferences) => preferences.selectedThemeMode,
+      ),
     );
     var selectedLightTheme = ref.watch(
-      userPreferencesProvider
-          .select((preferences) => preferences.selectedLightTheme),
+      userPreferencesProvider.select(
+        (preferences) => preferences.selectedLightTheme,
+      ),
     );
     var selectedDarkTheme = ref.watch(
-      userPreferencesProvider
-          .select((preferences) => preferences.selectedDarkTheme),
+      userPreferencesProvider.select(
+        (preferences) => preferences.selectedDarkTheme,
+      ),
     );
 
     // add English as first entry to the supported locals to force English as

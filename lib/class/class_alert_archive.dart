@@ -26,9 +26,9 @@ class AlertArchiveStore {
     required File file,
     required int Function() retentionMonths,
     DateTime Function()? clock,
-  })  : _file = file,
-        _retentionMonths = retentionMonths,
-        _clock = clock ?? DateTime.now;
+  }) : _file = file,
+       _retentionMonths = retentionMonths,
+       _clock = clock ?? DateTime.now;
 
   final File _file;
 
@@ -207,8 +207,9 @@ class AlertArchiveStore {
       if (!await _file.exists()) {
         return;
       }
-      final backup =
-          File("${_file.path}.corrupt-${_clock().millisecondsSinceEpoch}");
+      final backup = File(
+        "${_file.path}.corrupt-${_clock().millisecondsSinceEpoch}",
+      );
       await _file.rename(backup.path);
     } catch (e) {
       await _log("backup corrupt archive", e.toString());
@@ -260,8 +261,9 @@ List<WarnMessage> _newestFirst(List<WarnMessage> alerts) {
 /// from polling and from the archive view share the same write queue. The
 /// retention setting is read on every access, so changing it takes effect
 /// immediately without the store having to be recreated.
-final alertArchiveStoreProvider =
-    FutureProvider<AlertArchiveStore>((ref) async {
+final alertArchiveStoreProvider = FutureProvider<AlertArchiveStore>((
+  ref,
+) async {
   return AlertArchiveStore(
     file: File(await _archiveFilePath()),
     retentionMonths: () =>

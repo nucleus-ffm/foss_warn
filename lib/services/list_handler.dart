@@ -14,8 +14,9 @@ final cachedPlacesProvider = FutureProvider<List<Place>>((ref) async {
   final preferences = SharedPreferencesState.instance;
 
   if (preferences.containsKey("MyPlacesListAsJson")) {
-    List<dynamic> data =
-        jsonDecode(preferences.getString("MyPlacesListAsJson")!);
+    List<dynamic> data = jsonDecode(
+      preferences.getString("MyPlacesListAsJson")!,
+    );
 
     List<Place> newPlaces = [];
     for (int i = 0; i < data.length; i++) {
@@ -29,25 +30,23 @@ final cachedPlacesProvider = FutureProvider<List<Place>>((ref) async {
 });
 
 final myPlacesProviderAsync =
-    AsyncNotifierProvider<MyPlacesNotifier, List<Place>>(
-  MyPlacesNotifier.new,
-);
+    AsyncNotifierProvider<MyPlacesNotifier, List<Place>>(MyPlacesNotifier.new);
 
 @Deprecated(
   "Should be replaces with 'myPlacesProviderAsync' as StateNotifierProvider is legacy and replaced by AsyncNotifier.",
 )
-final myPlacesProvider = StateNotifierProvider<MyPlacesService, List<Place>>(
-  (ref) {
-    var placesSnapshot = ref.watch(cachedPlacesProvider);
-    return MyPlacesService(
-      placesSnapshot.when(
-        data: (data) => data,
-        error: (error, stackTrace) => [],
-        loading: () => [],
-      ),
-    );
-  },
-);
+final myPlacesProvider = StateNotifierProvider<MyPlacesService, List<Place>>((
+  ref,
+) {
+  var placesSnapshot = ref.watch(cachedPlacesProvider);
+  return MyPlacesService(
+    placesSnapshot.when(
+      data: (data) => data,
+      error: (error, stackTrace) => [],
+      loading: () => [],
+    ),
+  );
+});
 
 @Deprecated(
   "Should be replaces with myPlacesProviderNew as StateNotifierProvider is legacy and replaced by AsyncNotifier.",
@@ -69,8 +68,10 @@ class MyPlacesService extends StateNotifier<List<Place>> {
     // interleave with each other.
     state = places;
 
-    await SharedPreferencesState.instance
-        .setString("MyPlacesListAsJson", jsonEncode(places));
+    await SharedPreferencesState.instance.setString(
+      "MyPlacesListAsJson",
+      jsonEncode(places),
+    );
   }
 
   Future<void> remove(Place place) async {
@@ -98,8 +99,10 @@ class MyPlacesNotifier extends AsyncNotifier<List<Place>> {
 
   Future<void> set(List<Place> places) async {
     state = AsyncData(places);
-    await SharedPreferencesState.instance
-        .setString("MyPlacesListAsJson", jsonEncode(places));
+    await SharedPreferencesState.instance.setString(
+      "MyPlacesListAsJson",
+      jsonEncode(places),
+    );
   }
 
   Future<void> remove(Place place) async {
@@ -121,11 +124,7 @@ extension UpdateListEntry<T> on List<T> {
 
     // Catch element not found case. This should not happen, but just to be sure
     if (index == -1) return [...this, element];
-    return [
-      ...sublist(0, index),
-      element,
-      ...sublist(index + 1),
-    ];
+    return [...sublist(0, index), element, ...sublist(index + 1)];
   }
 }
 

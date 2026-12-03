@@ -27,9 +27,7 @@ Widget Function(BuildContext) selectUnifiedPushDistributorDialog(
       children: [
         Padding(
           padding: const EdgeInsets.all(12.0),
-          child: Text(
-            localizations.select_unified_push_distributor_subtitle,
-          ),
+          child: Text(localizations.select_unified_push_distributor_subtitle),
         ),
         ...distributors.map<Widget>(
           (d) => Padding(

@@ -29,8 +29,9 @@ class _ChangeUnifiedPushDistributorDialogState
     );
     // register distributor if one is selected, otherwise do nothing
     if (d["distributor"] != null) {
-      UnifiedPushHandler unifiedPushHandler =
-          ref.watch(unifiedPushHandlerProvider);
+      UnifiedPushHandler unifiedPushHandler = ref.watch(
+        unifiedPushHandlerProvider,
+      );
 
       try {
         await unifiedPushHandler.changeDistributor(d["distributor"]!, ref);
@@ -126,16 +127,17 @@ class _ChangeUnifiedPushDistributorDialogState
 
     return FutureBuilder<List<Map<String, String>>>(
       future: unifiedPushHandler.getListOfDistributors(),
-      builder: (
-        BuildContext context,
-        AsyncSnapshot<List<Map<String, String>>> snapshot,
-      ) {
-        if (!snapshot.hasData) {
-          return const CircularProgressIndicator();
-        } else {
-          return buildSelection(snapshot.data!, localizations);
-        }
-      },
+      builder:
+          (
+            BuildContext context,
+            AsyncSnapshot<List<Map<String, String>>> snapshot,
+          ) {
+            if (!snapshot.hasData) {
+              return const CircularProgressIndicator();
+            } else {
+              return buildSelection(snapshot.data!, localizations);
+            }
+          },
     );
   }
 }

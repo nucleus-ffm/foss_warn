@@ -23,10 +23,7 @@ import '../widgets/dialogs/notification_troubleshoot_dialog.dart';
 import '../widgets/dialogs/system_information_dialog.dart';
 
 class DevSettings extends ConsumerStatefulWidget {
-  const DevSettings({
-    required this.onShowLogFilePressed,
-    super.key,
-  });
+  const DevSettings({required this.onShowLogFilePressed, super.key});
 
   final VoidCallback onShowLogFilePressed;
 
@@ -35,8 +32,12 @@ class DevSettings extends ConsumerStatefulWidget {
 }
 
 class _DevSettingsState extends ConsumerState<DevSettings> {
-  final EdgeInsets _settingsTileListPadding =
-      const EdgeInsets.fromLTRB(25, 2, 25, 2);
+  final EdgeInsets _settingsTileListPadding = const EdgeInsets.fromLTRB(
+    25,
+    2,
+    25,
+    2,
+  );
   final TextEditingController maxSizeOfSubscriptionBoundingBox =
       TextEditingController();
 
@@ -49,8 +50,9 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
   @override
   void initState() {
     var userPreferences = ref.read(userPreferencesProvider);
-    maxSizeOfSubscriptionBoundingBox.text =
-        userPreferences.maxSizeOfSubscriptionBoundingBox.toString();
+    maxSizeOfSubscriptionBoundingBox.text = userPreferences
+        .maxSizeOfSubscriptionBoundingBox
+        .toString();
 
     super.initState();
   }
@@ -67,9 +69,7 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
     var warningService = ref.read(processedAlertsProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(localizations.dev_settings_headline),
-      ),
+      appBar: AppBar(title: Text(localizations.dev_settings_headline)),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.only(top: 0, bottom: 20),
@@ -99,9 +99,7 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
               ),
               ListTile(
                 contentPadding: _settingsTileListPadding,
-                title: Text(
-                  localizations.dev_settings_remove_cached_alerts,
-                ),
+                title: Text(localizations.dev_settings_remove_cached_alerts),
                 onTap: () {
                   warningService.deleteAllAlerts();
 
@@ -146,8 +144,9 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
               ),
               ListTile(
                 contentPadding: _settingsTileListPadding,
-                title:
-                    Text(localizations.dev_settings_show_error_messages_title),
+                title: Text(
+                  localizations.dev_settings_show_error_messages_title,
+                ),
                 subtitle: Text(
                   localizations.dev_settings_show_error_messages_subtitle,
                 ),
@@ -161,8 +160,9 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
               ),
               ListTile(
                 contentPadding: _settingsTileListPadding,
-                title:
-                    Text(localizations.dev_settings_open_log_file_viewer_title),
+                title: Text(
+                  localizations.dev_settings_open_log_file_viewer_title,
+                ),
                 subtitle: Text(
                   localizations.dev_settings_open_log_file_viewer_subtitle,
                 ),
@@ -190,8 +190,8 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
                           setState(() {
                             userPreferencesService
                                 .setMaxSizeOfSubscriptionBoundingBox(
-                              int.parse(value),
-                            );
+                                  int.parse(value),
+                                );
                           });
                         }
                       }
@@ -215,8 +215,9 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
               ),
               ListTile(
                 contentPadding: _settingsTileListPadding,
-                title:
-                    Text(localizations.dev_settings_subscribe_for_test_alert),
+                title: Text(
+                  localizations.dev_settings_subscribe_for_test_alert,
+                ),
                 trailing: Switch(
                   value: userPreferences.subscribeForTestAlerts,
                   onChanged: (value) async {
@@ -262,8 +263,9 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
                             subscriptionId: place.subscriptionId!,
                           );
                           await places.remove(place);
-                          userPreferencesService
-                              .setSubscribeForTestAlerts(value);
+                          userPreferencesService.setSubscribeForTestAlerts(
+                            value,
+                          );
                         } on UnregisterAreaError {
                           // we currently can not unsubscribe - show a snack bar to inform the
                           // user to check their internet connection
@@ -303,8 +305,9 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
               ),
               ListTile(
                 contentPadding: _settingsTileListPadding,
-                title:
-                    Text(localizations.dev_settings_troubleshoot_notifications),
+                title: Text(
+                  localizations.dev_settings_troubleshoot_notifications,
+                ),
                 onTap: () {
                   showDialog(
                     context: context,
@@ -315,8 +318,9 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
               ),
               ListTile(
                 contentPadding: _settingsTileListPadding,
-                title:
-                    Text(localizations.dev_settings_restrict_search_to_cities),
+                title: Text(
+                  localizations.dev_settings_restrict_search_to_cities,
+                ),
                 trailing: Switch(
                   value: userPreferences.restrictSearchToCities,
                   onChanged: (value) async {

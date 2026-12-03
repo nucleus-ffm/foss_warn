@@ -10,8 +10,9 @@ Future<bool> _isBatteryOptimizationEnabled() async {
   const platformMethodChannel = MethodChannel("flutter.native/helper");
 
   try {
-    return await platformMethodChannel
-        .invokeMethod("isBatteryOptimizationEnabled");
+    return await platformMethodChannel.invokeMethod(
+      "isBatteryOptimizationEnabled",
+    );
   } on PlatformException {
     return false;
   }
@@ -60,8 +61,9 @@ class _IntroductionBatteryOptimizationSlideState
     Future<void> onShowBatteryOptimizationDialogPressed() async {
       const platformMethodChannel = MethodChannel("flutter.native/helper");
 
-      await platformMethodChannel
-          .invokeMethod("showIgnoreBatteryOptimizationDialog");
+      await platformMethodChannel.invokeMethod(
+        "showIgnoreBatteryOptimizationDialog",
+      );
     }
 
     return IntroductionBaseSlide(

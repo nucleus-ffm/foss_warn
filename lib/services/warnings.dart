@@ -47,8 +47,8 @@ Future<void> _archiveAlert(Ref ref, WarnMessage alert) async {
 /// belongs in [alertsProvider], which is what the views render.
 final processedAlertsProvider =
     StateNotifierProvider<WarningService, List<WarnMessage>>(
-  WarningService.new,
-);
+      WarningService.new,
+    );
 
 /// Fetches alerts for all subscriptions and reconciles them with the store.
 ///
@@ -86,19 +86,16 @@ final alertsFutureProvider = FutureProvider<void>((ref) async {
     }
 
     try {
-      return await alertApi.getAlerts(
-        place: place,
-        appState: appState,
-      );
+      return await alertApi.getAlerts(place: place, appState: appState);
     } on InvalidSubscriptionError {
       // set expired to true
       // reload places list to check if the user deleted the place
       // in the meantime
       var currentPlaces = ref.read(myPlacesProvider);
       if (!currentPlaces.contains(place)) return [];
-      await ref.read(myPlacesProvider.notifier).set(
-            currentPlaces.updateEntry(place.copyWith(isExpired: true)),
-          );
+      await ref
+          .read(myPlacesProvider.notifier)
+          .set(currentPlaces.updateEntry(place.copyWith(isExpired: true)));
       return [];
     }
   }
@@ -106,14 +103,15 @@ final alertsFutureProvider = FutureProvider<void>((ref) async {
   try {
     List<List<({String alertId, String placeId})>> alertsForPlaces =
         await Future.wait([
-      for (var place in places) ...[
-        getAlertForOnePlace(place, ref.read(appStateProvider)),
-      ],
-    ]);
+          for (var place in places) ...[
+            getAlertForOnePlace(place, ref.read(appStateProvider)),
+          ],
+        ]);
 
     // Combine alerts for the individual places into a single list
-    retrievedAlerts =
-        alertsForPlaces.reduce((value, element) => value + element);
+    retrievedAlerts = alertsForPlaces.reduce(
+      (value, element) => value + element,
+    );
   } catch (e) {
     debugPrint("[warnings] Tried to get alerts forPlaces and failed with $e");
     ref.read(appStateProvider.notifier).setAreWarningsFromCache(true);
@@ -152,9 +150,7 @@ final alertsFutureProvider = FutureProvider<void>((ref) async {
         return null;
       }
     }),
-  ))
-      .whereType<WarnMessage>()
-      .toList();
+  )).whereType<WarnMessage>().toList();
 
   // report a failed detail fetch, but do not keep the error around once a
   // later cycle went through cleanly
@@ -263,10 +259,13 @@ List<WarnMessage> applyUpdateRelations(List<WarnMessage> alerts) {
   return [
     for (final alert in alerts)
       alert.copyWith(
-        isUpdateOfAlreadyNotifiedWarning:
-            _isUpdateOfNotifiedAlert(alert, alertsByIdentifier),
-        hideWarningBecauseThereIsANewerVersion:
-            supersededIdentifiers.contains(alert.identifier),
+        isUpdateOfAlreadyNotifiedWarning: _isUpdateOfNotifiedAlert(
+          alert,
+          alertsByIdentifier,
+        ),
+        hideWarningBecauseThereIsANewerVersion: supersededIdentifiers.contains(
+          alert.identifier,
+        ),
       ),
   ];
 }
@@ -303,8 +302,9 @@ List<WarnMessage> sortAlerts(
   switch (sortWarningsBy) {
     case SortingCategories.severity:
       sortedWarnings.sort(
-        (a, b) => Severity.getIndexFromSeverity(_severityOf(a))
-            .compareTo(Severity.getIndexFromSeverity(_severityOf(b))),
+        (a, b) => Severity.getIndexFromSeverity(
+          _severityOf(a),
+        ).compareTo(Severity.getIndexFromSeverity(_severityOf(b))),
       );
     case SortingCategories.data:
       sortedWarnings.sort((a, b) => b.sent.compareTo(a.sent));
@@ -375,8 +375,9 @@ Future<void> showNotification(
           title: title,
           body: description.substring(0, min(150, description.length)),
           payload: placeName,
-          channel:
-              NotificationChannel.fromSeverity(warning.info.first.severity),
+          channel: NotificationChannel.fromSeverity(
+            warning.info.first.severity,
+          ),
         );
       } else {
         await NotificationService.showNotification(
@@ -400,8 +401,8 @@ Future<void> showNotification(
 /// here would dispose and recreate this notifier on its own write.
 class WarningService extends StateNotifier<List<WarnMessage>> {
   WarningService(Ref ref)
-      : _ref = ref,
-        super(ref.read(userPreferencesProvider).cachedAlerts);
+    : _ref = ref,
+      super(ref.read(userPreferencesProvider).cachedAlerts);
 
   final Ref _ref;
 
@@ -474,10 +475,7 @@ class WarningService extends StateNotifier<List<WarnMessage>> {
   void resetReadAndNotificationStatusForAllWarnings() {
     state = [
       for (var alert in state) ...[
-        alert.copyWith(
-          read: false,
-          notified: false,
-        ),
+        alert.copyWith(read: false, notified: false),
       ],
     ];
     _saveAlertsToDisk();

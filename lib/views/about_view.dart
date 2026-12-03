@@ -6,10 +6,7 @@ import '../services/url_launcher.dart';
 import '../widgets/dialogs/privacy_dialog.dart';
 
 class AboutView extends StatefulWidget {
-  const AboutView({
-    required this.onShowLicensePressed,
-    super.key,
-  });
+  const AboutView({required this.onShowLicensePressed, super.key});
 
   final VoidCallback onShowLicensePressed;
 
@@ -44,9 +41,7 @@ class _AboutViewState extends State<AboutView> {
     var theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(localizations.about_headline),
-      ),
+      appBar: AppBar(title: Text(localizations.about_headline)),
       body: ListView(
         padding: const EdgeInsets.only(top: 10, bottom: 20),
         children: [
@@ -104,10 +99,7 @@ class _AboutViewState extends State<AboutView> {
               localizations.about_author,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
-            subtitle: Text(
-              "Nucleus",
-              style: theme.textTheme.bodyLarge,
-            ),
+            subtitle: Text("Nucleus", style: theme.textTheme.bodyLarge),
             onTap: () => launchUrlInBrowser('https://github.com/nucleus-ffm'),
           ),
           ListTile(
@@ -132,9 +124,7 @@ class _AboutViewState extends State<AboutView> {
               "https://docs.fosswarn.org/",
               style: theme.textTheme.bodyLarge,
             ),
-            onTap: () => launchUrlInBrowser(
-              'https://docs.fosswarn.org/',
-            ),
+            onTap: () => launchUrlInBrowser('https://docs.fosswarn.org/'),
           ),
           ListTile(
             leading: const Icon(Icons.question_mark),
@@ -146,9 +136,7 @@ class _AboutViewState extends State<AboutView> {
               "https://docs.fosswarn.org/faq/",
               style: theme.textTheme.bodyLarge,
             ),
-            onTap: () => launchUrlInBrowser(
-              'https://docs.fosswarn.org/faq/',
-            ),
+            onTap: () => launchUrlInBrowser('https://docs.fosswarn.org/faq/'),
           ),
           ListTile(
             leading: const Icon(Icons.account_balance_outlined),
@@ -160,9 +148,8 @@ class _AboutViewState extends State<AboutView> {
               localizations.about_imprint_subtitle,
               style: theme.textTheme.bodyLarge,
             ),
-            onTap: () => launchUrlInBrowser(
-              'https://docs.fosswarn.org/legal/imprint/',
-            ),
+            onTap: () =>
+                launchUrlInBrowser('https://docs.fosswarn.org/legal/imprint/'),
           ),
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
@@ -229,10 +216,7 @@ class _AboutViewState extends State<AboutView> {
               localizations.about_licence,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
-            subtitle: Text(
-              "GPL v3.0",
-              style: theme.textTheme.bodyLarge,
-            ),
+            subtitle: Text("GPL v3.0", style: theme.textTheme.bodyLarge),
           ),
           ListTile(
             leading: const Icon(Icons.business_center_outlined),
@@ -270,9 +254,8 @@ class _AboutViewState extends State<AboutView> {
               localizations.about_contribute_subtitle,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
-            onTap: () => launchUrlInBrowser(
-              'https://docs.fosswarn.org/contribute/',
-            ),
+            onTap: () =>
+                launchUrlInBrowser('https://docs.fosswarn.org/contribute/'),
           ),
           ListTile(
             leading: const Icon(Icons.code_outlined),

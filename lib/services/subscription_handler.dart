@@ -61,8 +61,8 @@ Future<String> _subscribeForAreaWithPushNotifications({
       LoadingScreen.instance().showResult(
         text: localizations
             .add_my_place_with_map_loading_screen_subscription_error(
-          "Failed to setup UnifiedPush",
-        ),
+              "Failed to setup UnifiedPush",
+            ),
       );
       rethrow;
     }
@@ -123,10 +123,10 @@ Future<String> _subscribeForAreaWithPushNotifications({
     );
     if (!context.mounted) return "";
     LoadingScreen.instance().showResult(
-      text:
-          localizations.add_my_place_with_map_loading_screen_subscription_error(
-        e.toString(),
-      ),
+      text: localizations
+          .add_my_place_with_map_loading_screen_subscription_error(
+            e.toString(),
+          ),
     );
     rethrow;
   } on SocketException catch (e) {
@@ -137,10 +137,10 @@ Future<String> _subscribeForAreaWithPushNotifications({
     );
     if (!context.mounted) return "";
     LoadingScreen.instance().showResult(
-      text:
-          localizations.add_my_place_with_map_loading_screen_subscription_error(
-        e.toString(),
-      ),
+      text: localizations
+          .add_my_place_with_map_loading_screen_subscription_error(
+            e.toString(),
+          ),
     );
     rethrow;
   }
@@ -164,13 +164,9 @@ Future<String> _subscribeForAreaWithPushNotifications({
     places.add(newPlace);
 
     // cancel warning of missing places (ID: 3)
-    NotificationService.cancelOneNotification(
-      3,
-    );
+    NotificationService.cancelOneNotification(3);
   }
-  await Future.delayed(
-    const Duration(seconds: 1),
-  );
+  await Future.delayed(const Duration(seconds: 1));
   LoadingScreen.instance().hide();
   return confirmationId;
 }
@@ -256,9 +252,7 @@ Future<String> _subscribeForAreaWithPushNotificationsBackground({
     places.add(newPlace);
 
     // cancel warning of missing places (ID: 3)
-    NotificationService.cancelOneNotification(
-      3,
-    );
+    NotificationService.cancelOneNotification(3);
   }
   return confirmationId;
 }
@@ -395,32 +389,34 @@ Future<void> resubscribeForAllArea(BuildContext context, WidgetRef ref) async {
         newSubscriptionId = result.subscriptionId;
 
         // replace the old subscription id with the new one
-        await ref.read(myPlacesProvider.notifier).set(
-              ref.read(myPlacesProvider).updateEntry(
-                    place.copyWith(
-                      subscriptionId: newSubscriptionId,
-                    ),
+        await ref
+            .read(myPlacesProvider.notifier)
+            .set(
+              ref
+                  .read(myPlacesProvider)
+                  .updateEntry(
+                    place.copyWith(subscriptionId: newSubscriptionId),
                   ),
             );
       } on RegisterAreaError catch (e) {
         if (!context.mounted) return;
         failure = "Failed to register for area. The server responded with $e";
-        await ref.read(myPlacesProvider.notifier).set(
-              ref.read(myPlacesProvider).updateEntry(
-                    place.copyWith(
-                      isExpired: true,
-                    ),
-                  ),
+        await ref
+            .read(myPlacesProvider.notifier)
+            .set(
+              ref
+                  .read(myPlacesProvider)
+                  .updateEntry(place.copyWith(isExpired: true)),
             );
       } on UnregisterAreaError catch (e) {
         if (!context.mounted) return;
         failure = "Failed to unregister for area. The server responded with $e";
-        await ref.read(myPlacesProvider.notifier).set(
-              ref.read(myPlacesProvider).updateEntry(
-                    place.copyWith(
-                      isExpired: true,
-                    ),
-                  ),
+        await ref
+            .read(myPlacesProvider.notifier)
+            .set(
+              ref
+                  .read(myPlacesProvider)
+                  .updateEntry(place.copyWith(isExpired: true)),
             );
       }
     }
@@ -456,8 +452,12 @@ Future<void> resubscribeForOneAreaInBackground(
       "Info message",
       "Resubscribe for ${place.name} - subscription ID changed from ${place.subscriptionId} to $newSubscriptionId",
     );
-    ref.read(myPlacesProvider.notifier).set(
-          ref.read(myPlacesProvider).updateEntry(
+    ref
+        .read(myPlacesProvider.notifier)
+        .set(
+          ref
+              .read(myPlacesProvider)
+              .updateEntry(
                 place.copyWith(
                   subscriptionId: newSubscriptionId,
                   isExpired: false,
@@ -496,8 +496,12 @@ Future<void> resubscribeForOneAreaInBackgroundFromBackground(
       "Info message",
       "Resubscribe for ${place.name} - subscription ID changed from ${place.subscriptionId} to $newSubscriptionId",
     );
-    await ref.read(myPlacesProvider.notifier).set(
-          ref.read(myPlacesProvider).updateEntry(
+    await ref
+        .read(myPlacesProvider.notifier)
+        .set(
+          ref
+              .read(myPlacesProvider)
+              .updateEntry(
                 place.copyWith(
                   subscriptionId: newSubscriptionId,
                   isExpired: false,
@@ -625,9 +629,7 @@ Future<void> removeSubscription(
     if (place.subscriptionId != null) {
       try {
         appSate.setReSubscriptionInProgress(true);
-        await alertApi.unregisterArea(
-          subscriptionId: place.subscriptionId!,
-        );
+        await alertApi.unregisterArea(subscriptionId: place.subscriptionId!);
         await ref.read(myPlacesProvider.notifier).remove(place);
       } on UnregisterAreaError {
         // we currently can not unsubscribe - show a snack bar to inform the

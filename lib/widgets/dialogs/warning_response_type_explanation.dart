@@ -33,9 +33,7 @@ class _WarningResponseTypeExplanationState
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           const TextSpan(text: '\n'),
-          TextSpan(
-            text: type.getLocalizedExplanation(context),
-          ),
+          TextSpan(text: type.getLocalizedExplanation(context)),
           const TextSpan(text: '\n'),
         ],
       );

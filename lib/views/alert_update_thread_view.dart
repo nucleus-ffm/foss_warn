@@ -37,8 +37,9 @@ class _AlertUpdateThreadViewState extends ConsumerState<AlertUpdateThreadView> {
   @override
   Widget build(BuildContext context) {
     var localization = context.localizations;
-    var alertUpdateThreadViewModel =
-        ref.read(alertUpdateThreadViewModelProvider);
+    var alertUpdateThreadViewModel = ref.read(
+      alertUpdateThreadViewModelProvider,
+    );
     if (alertUpdateThreadViewModel == null) {
       return const Text("Error - no alert update thread found");
     }
@@ -62,13 +63,9 @@ class _AlertUpdateThreadViewState extends ConsumerState<AlertUpdateThreadView> {
               warnMessage: latestAlert,
               isMyPlaceWarning: true,
             ),
-            const SizedBox(
-              height: 10,
-            ),
+            const SizedBox(height: 10),
             Text(localization.alert_update_thread_previous_updates),
-            const SizedBox(
-              height: 10,
-            ),
+            const SizedBox(height: 10),
             ...previousNowUpdatedAlerts.map(
               (element) => WarningWidget(
                 onAlertPressed: widget.onAlertPressed,
