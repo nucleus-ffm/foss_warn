@@ -231,6 +231,7 @@ class _SettingsState extends ConsumerState<Settings> {
                 ),
               ),
               trailing: IconButton(
+                tooltip: localizations.help_button_tooltip,
                 onPressed: () => launchUrlInBrowser(
                   'https://docs.fosswarn.org/features/location_tracking/',
                 ),
@@ -291,6 +292,7 @@ class _SettingsState extends ConsumerState<Settings> {
                 ),
               ),
               trailing: IconButton(
+                tooltip: localizations.help_button_tooltip,
                 onPressed: () => launchUrlInBrowser(
                   'https://docs.fosswarn.org/features/alert_server/',
                 ),

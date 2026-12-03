@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/extensions/context.dart';
@@ -15,7 +16,6 @@ class _SortByDialogState extends ConsumerState<SortByDialog> {
   @override
   Widget build(BuildContext context) {
     var localizations = context.localizations;
-    var theme = Theme.of(context);
     var navigator = Navigator.of(context);
 
     var userPreferences = ref.watch(userPreferencesProvider);
@@ -24,54 +24,69 @@ class _SortByDialogState extends ConsumerState<SortByDialog> {
     return SimpleDialog(
       title: Text(localizations.sorting_headline),
       children: [
-        ListTile(
-          title: Text(localizations.sorting_by_date),
-          leading: const Padding(
-            padding: EdgeInsets.all(8.0),
-            child: Icon(Icons.date_range),
-          ),
-          selectedColor: theme.colorScheme.primary,
-          selected: userPreferences.sortWarningsBy == SortingCategories.data
-              ? true
-              : false,
+        _buildSortTile(
+          title: localizations.sorting_by_date,
+          icon: Icons.date_range,
+          selected: userPreferences.sortWarningsBy == SortingCategories.data,
           onTap: () {
             userPreferencesService.setSortWarningsBy(SortingCategories.data);
+            _announceSelection(localizations.sorting_by_date);
             navigator.pop();
           },
         ),
-        ListTile(
-          title: Text(localizations.sorting_by_warning_level),
-          leading: const Padding(
-            padding: EdgeInsets.all(8.0),
-            child: Icon(Icons.warning),
-          ),
-          selectedColor: theme.colorScheme.primary,
-          selected: userPreferences.sortWarningsBy == SortingCategories.severity
-              ? true
-              : false,
+        _buildSortTile(
+          title: localizations.sorting_by_warning_level,
+          icon: Icons.warning,
+          selected:
+              userPreferences.sortWarningsBy == SortingCategories.severity,
           onTap: () {
             userPreferencesService.setSortWarningsBy(
               SortingCategories.severity,
             );
+            _announceSelection(localizations.sorting_by_warning_level);
             navigator.pop();
           },
         ),
-        ListTile(
-          title: Text(localizations.sorting_by_source),
-          leading: const Padding(
-            padding: EdgeInsets.all(8.0),
-            child: Icon(Icons.source),
-          ),
-          selectedColor: theme.colorScheme.primary,
-          selected: userPreferences.sortWarningsBy == SortingCategories.source
-              ? true
-              : false,
+        _buildSortTile(
+          title: localizations.sorting_by_source,
+          icon: Icons.source,
+          selected: userPreferences.sortWarningsBy == SortingCategories.source,
           onTap: () {
             userPreferencesService.setSortWarningsBy(SortingCategories.source);
+            _announceSelection(localizations.sorting_by_source);
             navigator.pop();
           },
         ),
       ],
+    );
+  }
+
+  /// Build one sort option. The currently selected option gets a distinct
+  /// background color (>= 3:1 contrast) and a `selected` semantic trait so
+  /// screen readers announce it as a choice (WCAG 1.4.3 / 1.3.1 / 4.1.2).
+  Widget _buildSortTile({
+    required String title,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    var theme = Theme.of(context);
+    return ListTile(
+      title: Text(title),
+      leading: Padding(padding: const EdgeInsets.all(8.0), child: Icon(icon)),
+      selected: selected,
+      selectedColor: theme.colorScheme.primary,
+      selectedTileColor: theme.colorScheme.primaryContainer,
+      onTap: onTap,
+    );
+  }
+
+  /// announce the new sort order to screen readers (WCAG 4.1.3)
+  void _announceSelection(String title) {
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      title,
+      Directionality.of(context),
     );
   }
 }

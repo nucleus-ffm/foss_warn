@@ -62,6 +62,7 @@ class MyPlaceWidget extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   IconButton(
+                    tooltip: localizations.my_place_widget_show_details_tooltip,
                     onPressed: () {
                       showDialog(
                         context: context,
