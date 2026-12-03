@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_error_logger.dart';
@@ -35,10 +35,9 @@ final unifiedPushHandlerProvider = Provider(
 
 class UnifiedPushHandler {
   const UnifiedPushHandler({
-    required UserPreferencesService preferencesService,
-    required UserPreferences userPreferences,
-  }) : _preferencesService = preferencesService,
-       _userPreferences = userPreferences;
+    required this._preferencesService,
+    required this._userPreferences,
+  });
 
   final UserPreferencesService _preferencesService;
   final UserPreferences _userPreferences;

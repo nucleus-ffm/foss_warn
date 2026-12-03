@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:foss_warn/extensions/context.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../enums/notification_channel.dart';
 import 'class_error_logger.dart';
