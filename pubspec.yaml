@@ -60,7 +60,7 @@ dependency_overrides:
     git:
       url: https://github.com/nucleus-ffm/flutter-geolocator.git
       path: geolocator_android
-      ref: aeda0c922350bc38e67ea06303cb8670782d43d5
+      ref: ff89253847e5fd9c1c0468239cf9394d9f439a3e
 
 dev_dependencies:
   flutter_test:
