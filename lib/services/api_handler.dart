@@ -1,5 +1,5 @@
+import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart';
 import 'package:foss_warn/class/class_bounding_box.dart';
-import 'package:vector_map_tiles/vector_map_tiles.dart';
 
 import '../class/class_app_state.dart';
 import '../class/class_fpas_place.dart';

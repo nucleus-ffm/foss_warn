@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_app_state.dart';
 import 'package:foss_warn/class/class_bounding_box.dart';
@@ -11,9 +12,7 @@ import 'package:foss_warn/class/class_warn_message.dart';
 import 'package:foss_warn/constants.dart' as constants;
 import 'package:foss_warn/services/api_handler.dart';
 import 'package:http/http.dart' as http;
-import 'package:vector_map_tiles/vector_map_tiles.dart';
 import 'package:xml2json/xml2json.dart';
-import 'package:vector_tile_renderer/vector_tile_renderer.dart' as vector_title;
 
 import '../../class/class_fpas_place.dart';
 
@@ -398,8 +397,7 @@ class FPASApi implements AlertAPI {
     );
     return StyleReader(
       uri: url.toString(),
-      // ignore: undefined_identifier
-      logger: const vector_title.Logger.console(),
+      logger: const Logger.console(),
     ).read();
   }
 }

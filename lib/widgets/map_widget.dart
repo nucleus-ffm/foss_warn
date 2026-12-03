@@ -1,5 +1,8 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_geojson2/flutter_map_geojson2.dart';
+import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_error_logger.dart';
 import 'package:foss_warn/class/class_location_tracker.dart';
@@ -9,8 +12,7 @@ import 'package:foss_warn/extensions/context.dart';
 import 'package:foss_warn/widgets/map_alert_sheet.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
-
-import 'package:vector_map_tiles/vector_map_tiles.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../class/class_area.dart';
 import '../class/class_fpas_place.dart';
@@ -20,6 +22,7 @@ import '../services/list_handler.dart';
 
 class MapWidget extends ConsumerStatefulWidget {
   final List<PolygonLayer>? polygonLayers;
+  final List<GeoJsonLayer>? geoJsonLayers;
   final List<MarkerLayer>? markerLayers;
   final List<TileLayer>? tileLayers;
   final List<Widget>? widgets;
@@ -32,6 +35,7 @@ class MapWidget extends ConsumerStatefulWidget {
   const MapWidget({
     super.key,
     this.polygonLayers,
+    this.geoJsonLayers,
     this.markerLayers,
     this.widgets,
     this.tileLayers,
@@ -43,19 +47,14 @@ class MapWidget extends ConsumerStatefulWidget {
   });
 
   /// create polygon layer for my places alerts
-  static List<PolygonLayer> createPolygonLayer(
+  static List<GeoJsonLayer> createPolygonLayer(
     List<WarnMessage> warnings,
     WidgetRef ref,
   ) {
-    List<PolygonLayer> result = [];
+    List<GeoJsonLayer> result = [];
     for (var warning in warnings) {
-      result.add(
-        PolygonLayer(
-          polygons: Area.createListOfPolygonsForAreas(
-            warning.info.first.area,
-            ref,
-          ),
-        ),
+      result.addAll(
+        Area.createListOfPolygonsForAreas(warning.info.first.area, ref),
       );
     }
     return result;
@@ -166,10 +165,16 @@ class _MapWidgetState extends ConsumerState<MapWidget> {
         ),
         onLongPress: (tagPosition, latLng) => _onMapTapped(tagPosition, latLng),
       ),
+
       children: [
         TileLayer(
           urlTemplate: UserPreferences.osmTileServerURL,
           userAgentPackageName: constants.httpUserAgent,
+          tileProvider: NetworkTileProvider(
+            cachingProvider: BuiltInMapCachingProvider.getOrCreateInstance(
+              maxCacheSize: 1_000_000_000, // 1 GB is the default
+            ),
+          ),
           tileBuilder: (BuildContext context, Widget tileWidget, TileImage tile) {
             // there is not build in dark mode with the tiles form osm.org therefore we
             // have to manipulate the incoming tiles with some color magic
@@ -193,22 +198,58 @@ class _MapWidgetState extends ConsumerState<MapWidget> {
                       tileProviders: _style!.providers,
                       theme: _style!.theme,
                       sprites: _style!.sprites,
-                      maximumZoom: 22,
-                      tileOffset: TileOffset.mapbox,
-                      layerMode: VectorTileLayerMode.vector,
-                      fileCacheTtl: const Duration(minutes: 20),
+                      tileOffset: TileOffset.maplibre,
                     )
                   : const SizedBox()
             : const SizedBox(),
+        ...?widget.geoJsonLayers,
         ...widget.polygonLayers ?? [],
         ...widget.markerLayers ?? [],
         ...widget.widgets ?? [],
         currentLocationMakerLayer ?? const SizedBox(),
         // allow to hide the attribution text for widgets
         widget.smallAttribution
-            ? const SimpleAttributionWidget(source: Text('OSM'))
-            : const SimpleAttributionWidget(
-                source: Text('OpenStreetMap contributors'),
+            ? SimpleAttributionLayer(
+                builder: (context) => Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'OSM',
+                        style: TextStyle(
+                          decoration: TextDecoration.underline,
+                          decorationColor: DefaultTextStyle.of(
+                            context,
+                          ).style.color,
+                        ),
+                        recognizer: TapGestureRecognizer()
+                          ..onTap = () => launchUrl(
+                            Uri.parse('https://openstreetmap.org/copyright'),
+                          ),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : SimpleAttributionLayer(
+                builder: (context) => Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'OpenStreetMap contributors',
+                        style: TextStyle(
+                          decoration: TextDecoration.underline,
+                          decorationColor: DefaultTextStyle.of(
+                            context,
+                          ).style.color,
+                        ),
+                        recognizer: TapGestureRecognizer()
+                          ..onTap = () => launchUrl(
+                            Uri.parse('https://openstreetmap.org/copyright'),
+                          ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
         !widget.smallAttribution
             ? Positioned(

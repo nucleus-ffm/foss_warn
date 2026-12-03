@@ -1,7 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter_map/flutter_map.dart';
-import 'package:flutter_map_geojson/flutter_map_geojson.dart';
+import 'package:flutter_map_geojson2/flutter_map_geojson2.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_app_state.dart';
 import 'package:latlong2/latlong.dart';
@@ -198,13 +197,94 @@ class Area {
   }
 
   /// create a list with all latLon for all geoJsonFeatures
-  static List<LatLng> getListWithAllPolygons(List<Area> areas, WidgetRef ref) {
-    List<LatLng> result = [];
+  static List<LatLng> getListWithAllPolygons(List<Area> areas) {
+    final result = <LatLng>[];
 
-    List<Polygon> polygons = createListOfPolygonsForAreas(areas, ref);
+    void addRing(dynamic ring) {
+      if (ring is! List) return;
 
-    for (Polygon i in polygons) {
-      result.addAll(i.points);
+      for (final coordinate in ring) {
+        if (coordinate is List &&
+            coordinate.length >= 2 &&
+            coordinate[0] is num &&
+            coordinate[1] is num) {
+          // stored as [longitude, latitude].
+          result.add(
+            LatLng(
+              (coordinate[1] as num).toDouble(),
+              (coordinate[0] as num).toDouble(),
+            ),
+          );
+        }
+      }
+    }
+
+    void addPolygonCoordinates(dynamic coordinates) {
+      if (coordinates is List && coordinates.isNotEmpty) {
+        addRing(coordinates.first);
+      }
+    }
+
+    void addGeometry(dynamic rawGeometry) {
+      if (rawGeometry is! Map) return;
+
+      final geometry = Map<String, dynamic>.from(rawGeometry);
+      switch (geometry['type']) {
+        case 'Polygon':
+          addPolygonCoordinates(geometry['coordinates']);
+
+        case 'MultiPolygon':
+          final polygons = geometry['coordinates'];
+          if (polygons is List) {
+            for (final polygon in polygons) {
+              addPolygonCoordinates(polygon);
+            }
+          }
+
+        case 'GeometryCollection':
+          final geometries = geometry['geometries'];
+          if (geometries is List) {
+            for (final child in geometries) {
+              addGeometry(child);
+            }
+          }
+      }
+    }
+
+    void addFeature(dynamic rawFeature) {
+      if (rawFeature is! Map) return;
+
+      final feature = Map<String, dynamic>.from(rawFeature);
+      addGeometry(feature['geometry']);
+    }
+
+    for (final area in areas) {
+      try {
+        final decoded = jsonDecode(area.geoJson);
+
+        if (decoded is! Map) continue;
+
+        final geoJson = Map<String, dynamic>.from(decoded);
+        if (geoJson['type'] == 'FeatureCollection') {
+          final features = geoJson['features'];
+          if (features is List) {
+            for (final feature in features) {
+              addFeature(feature);
+            }
+          }
+        } else if (geoJson['type'] == 'Feature') {
+          addFeature(geoJson);
+        } else {
+          // for the case that the geometry is at root
+          addGeometry(geoJson);
+        }
+      } catch (e) {
+        ErrorLogger.writeLog(
+          "class_area.dart",
+          "getListWithAllPolygons",
+          "Failed to decode json: $e",
+        );
+      }
     }
 
     return result;
@@ -213,22 +293,22 @@ class Area {
   /// create a list of polygons from a list of areas
   //  default color: 0xFFB01917
   //  default borderColor: 0xFFFB8C00
-  static List<Polygon> createListOfPolygonsForAreas(
+  static List<GeoJsonLayer> createListOfPolygonsForAreas(
     List<Area> areas,
     WidgetRef ref,
   ) {
-    List<Polygon> result = [];
     try {
-      GeoJsonParser myGeoJson = GeoJsonParser(
-        defaultPolygonFillColor: const Color(0xFFB01917).withValues(alpha: 0.2),
-        defaultPolygonBorderColor: const Color(0xFFFB8C00),
-        defaultPolylineStroke: 1,
-      );
-      for (Area area in areas) {
-        myGeoJson.parseGeoJsonAsString(area.geoJson);
-      }
-      result.addAll(myGeoJson.polygons);
-      return result;
+      return areas.map((area) {
+        final data = jsonDecode(area.geoJson) as Map<String, dynamic>;
+        return GeoJsonLayer.memory(
+          data,
+          styleDefaults: const GeoJsonStyleDefaults(
+            fillColor: Color(0x33B01917),
+            strokeColor: Color(0xFFFB8C00),
+            strokeWidth: 1,
+          ),
+        );
+      }).toList();
     } catch (e) {
       ErrorLogger.writeLog(
         "MapWidget",

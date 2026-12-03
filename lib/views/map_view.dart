@@ -117,10 +117,12 @@ class _MapViewState extends ConsumerState<MapView> {
         ),
         mapController: mapController,
         widgets: [buildFilterButtons()],
-        polygonLayers: [
+        geoJsonLayers: [
           ...filterChips["map_view_filter_chip_my_alerts"]!
               ? MapWidget.createPolygonLayer(alerts, ref)
               : [],
+        ],
+        polygonLayers: [
           ...filterChips["map_view_filter_chip_subscriptions"]!
               ? MapWidget.createSubscriptionsBoundingBox(ref)
               : [],

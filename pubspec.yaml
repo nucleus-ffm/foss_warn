@@ -31,10 +31,9 @@ dependencies:
   package_info_plus: ^10.2.2
 
   # used by the map
-  # flutter_map is capped at ^7 because vector_map_tiles 8 depends on flutter_map ^7
-  flutter_map: ^7.0.2
-  flutter_map_geojson: ^1.0.8
-  vector_map_tiles: ^8.0.0
+  flutter_map: ^8.4.0
+  flutter_map_geojson2: ^1.0.2
+  flutter_map_vector_tiles: ^2.12.0
   latlong2: ^0.9.1
 
   #icons_launcher: ^2.1.6
@@ -61,7 +60,7 @@ dependency_overrides:
     git:
       url: https://github.com/nucleus-ffm/flutter-geolocator.git
       path: geolocator_android
-      ref: aeda0c922350bc38e67ea06303cb8670782d43d5
+      ref: ff89253847e5fd9c1c0468239cf9394d9f439a3e
   # webcrypto 0.5.x (still required by webpush_encryption 1.0.0, which
   # unifiedpush_linux pulls in) unconditionally applies the `kotlin-android`
   # plugin, which breaks the build under AGP 9's built-in Kotlin. webpush_encryption

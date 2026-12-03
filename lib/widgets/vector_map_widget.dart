@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_geojson2/flutter_map_geojson2.dart';
+import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:vector_map_tiles/vector_map_tiles.dart';
-import 'package:vector_tile_renderer/vector_tile_renderer.dart' hide TileLayer;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../class/class_area.dart';
 import '../class/class_warn_message.dart';
@@ -27,31 +29,21 @@ class VectorMapWidget extends StatefulWidget {
   State<VectorMapWidget> createState() => _VectorMapWidgetState();
 
   /// create polygon layer for my places alerts
-  static List<PolygonLayer> createPolygonLayer(
+  static List<GeoJsonLayer> createPolygonLayer(
     List<WarnMessage> warnings,
     WidgetRef ref,
   ) {
-    List<PolygonLayer> result = [];
+    List<GeoJsonLayer> result = [];
     for (WarnMessage wm in warnings) {
-      result.add(
-        PolygonLayer(
-          polygons: Area.createListOfPolygonsForAreas(wm.info.first.area, ref),
-        ),
-      );
+      result.addAll(Area.createListOfPolygonsForAreas(wm.info.first.area, ref));
     }
-
     return result;
   }
 
-  static List<PolygonLayer> createPolygonsForMapWarning(WidgetRef ref) {
-    List<PolygonLayer> result = [];
+  static List<GeoJsonLayer> createPolygonsForMapWarning(WidgetRef ref) {
+    List<GeoJsonLayer> result = [];
     for (WarnMessage wm in mapWarningsList) {
-      result.add(
-        PolygonLayer(
-          polygonCulling: true,
-          polygons: Area.createListOfPolygonsForAreas(wm.info.first.area, ref),
-        ),
-      );
+      result.addAll(Area.createListOfPolygonsForAreas(wm.info.first.area, ref));
     }
     return result;
   }
@@ -64,10 +56,9 @@ class _VectorMapWidgetState extends State<VectorMapWidget> {
   //   Mapbox - mapbox://styles/mapbox/streets-v12?access_token={key}
   //   Maptiler - https://api.maptiler.com/maps/outdoor/style.json?key={key}
   //   Stadia Maps - https://tiles.stadiamaps.com/styles/outdoors.json?api_key={key}
-  Future<Style> _readStyle() => StyleReader(
+  Future<Style> _readStyle() => const StyleReader(
     uri: 'https://tileserver.gnome.org/styles/basic-preview/style.json',
-    // ignore: undefined_identifier
-    logger: const Logger.console(),
+    logger: Logger.console(),
   ).read();
 
   @override
@@ -115,15 +106,31 @@ class _VectorMapWidgetState extends State<VectorMapWidget> {
           tileProviders: _style!.providers,
           theme: _style!.theme,
           sprites: _style!.sprites,
-          maximumZoom: 22,
-          tileOffset: TileOffset.mapbox,
-          layerMode: VectorTileLayerMode.vector,
+          tileOffset: TileOffset.maplibre,
         ),
         ...widget.polygonLayers ?? [],
         ...widget.markerLayers ?? [],
         ...widget.widgets ?? [],
-        const SimpleAttributionWidget(
-          source: Text('OpenStreetMap contributors'),
+        SimpleAttributionLayer(
+          builder: (context) => Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: 'OpenStreetMap contributors',
+                  style: TextStyle(
+                    decoration: TextDecoration.underline,
+                    decorationColor: DefaultTextStyle.of(
+                      context,
+                    ).style.color,
+                  ),
+                  recognizer: TapGestureRecognizer()
+                    ..onTap = () => launchUrl(
+                      Uri.parse('https://openstreetmap.org/copyright'),
+                    ),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );
