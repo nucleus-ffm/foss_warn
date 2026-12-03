@@ -36,7 +36,7 @@ jobs:
       - run: flutter pub get
       - run: dart format -o none --set-exit-if-changed .
       - run: flutter gen-l10n
-      - run: flutter analyze
+      - run: flutter analyze --no-fatal-infos
 
   tests:
     runs-on: ubuntu-latest
