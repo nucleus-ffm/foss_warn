@@ -98,6 +98,16 @@ class _MyPlacesState extends ConsumerState<MyPlacesView>
                       localizations.all_warnings_no_places_chosen_text,
                       textAlign: TextAlign.center,
                     ),
+                    const SizedBox(height: 20),
+                    // guide the user to the add-place flow directly
+                    // instead of only showing a hint text
+                    FilledButton.icon(
+                      onPressed: widget.onAddPlacePressed,
+                      icon: const Icon(Icons.add),
+                      label: Text(
+                        localizations.my_places_view_add_new_place_button,
+                      ),
+                    ),
                   ],
                 ),
               ),

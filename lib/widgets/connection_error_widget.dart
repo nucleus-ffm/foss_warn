@@ -71,27 +71,33 @@ class ConnectionError extends ConsumerWidget {
               Flexible(
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        localizations.connection_error_app_error,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: theme.colorScheme.onErrorContainer,
+                  child: Semantics(
+                    container: true,
+                    excludeSemantics: true,
+                    label:
+                        "${localizations.connection_error_app_error}. ${localizations.connection_error_app_error_action}",
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          localizations.connection_error_app_error,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: theme.colorScheme.onErrorContainer,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        localizations.connection_error_app_error_action,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: theme.colorScheme.onErrorContainer,
-                          fontStyle: FontStyle.italic,
+                        Text(
+                          localizations.connection_error_app_error_action,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: theme.colorScheme.onErrorContainer,
+                            fontStyle: FontStyle.italic,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -122,28 +128,34 @@ class ConnectionError extends ConsumerWidget {
               Flexible(
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        localizations.connection_error_subscription_expired,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: theme.colorScheme.onErrorContainer,
+                  child: Semantics(
+                    container: true,
+                    excludeSemantics: true,
+                    label:
+                        "${localizations.connection_error_subscription_expired}. ${localizations.connection_error_subscription_expired_action}",
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          localizations.connection_error_subscription_expired,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: theme.colorScheme.onErrorContainer,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        localizations
-                            .connection_error_subscription_expired_action,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: theme.colorScheme.onErrorContainer,
-                          fontStyle: FontStyle.italic,
+                        Text(
+                          localizations
+                              .connection_error_subscription_expired_action,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: theme.colorScheme.onErrorContainer,
+                            fontStyle: FontStyle.italic,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -173,28 +185,34 @@ class ConnectionError extends ConsumerWidget {
               Flexible(
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        localizations
-                            .connection_error_push_notification_setup_error,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: theme.colorScheme.onError,
+                  child: Semantics(
+                    container: true,
+                    excludeSemantics: true,
+                    label:
+                        "${localizations.connection_error_push_notification_setup_error}. ${localizations.connection_error_push_notification_setup_error_action}",
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          localizations
+                              .connection_error_push_notification_setup_error,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: theme.colorScheme.onError,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        localizations
-                            .connection_error_push_notification_setup_error_action,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontStyle: FontStyle.italic,
-                          color: theme.colorScheme.onError,
+                        Text(
+                          localizations
+                              .connection_error_push_notification_setup_error_action,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontStyle: FontStyle.italic,
+                            color: theme.colorScheme.onError,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
