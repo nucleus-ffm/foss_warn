@@ -31,7 +31,6 @@
         android:label="FOSS Warn"
         android:icon="@mipmap/ic_launcher"
         android:name="${applicationName}"
-        android:extractNativeLibs="true"
        >
        <activity
             android:name=".MainActivity"

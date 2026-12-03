@@ -19,6 +19,23 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// Migration for AGP 9 built-in Kotlin + Kotlin Gradle plugin 2.5.0 (aligned via
+// the `kotlin-android` plugin declared in settings.gradle): the bundled Kotlin
+// compiler no longer accepts languageVersion 2.0. unifiedpush_android 3.5.1
+// still pins KOTLIN_2_0, so raise the language version for library modules to a
+// supported level. Remove this block once the plugin has been updated upstream.
+gradle.projectsEvaluated {
+    subprojects { project ->
+        if (project.plugins.hasPlugin("com.android.library")) {
+            def kotlinExtension = project.extensions.findByName("kotlin")
+            if (kotlinExtension != null) {
+                kotlinExtension.compilerOptions.languageVersion.set(
+                        org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_2)
+            }
+        }
+    }
+}
+
 tasks.register("clean", Delete) {
     delete rootProject.layout.buildDirectory
 }

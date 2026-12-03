@@ -4,37 +4,37 @@ publish_to: 'none'
 version: 1.1.1+45
 
 environment:
-  sdk: ">=3.6.2 <4.0.0"
-  flutter: ">=3.41.9"
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.44.0"
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  http: ^1.1.0
+  http: ^1.6.0
   flutter_local_notifications: ^17.2.4
-  shared_preferences: ^2.5.3
-  shared_preferences_android: ^2.4.10
+  shared_preferences: ^2.5.6
+  shared_preferences_android: ^2.5.5
   rxdart: ^0.28.0
-  url_launcher: ^6.3.1
-  share_plus: ^13.3.0
+  url_launcher: ^6.3.3
+  share_plus: ^13.3.1
   intl: any # for localizations
-  unifiedpush: ^6.2.0
-  unifiedpush_linux: ^1.0.0
-  unifiedpush_android: ^3.4.1
-  unifiedpush_storage_shared_preferences: ^1.0.0
-  unifiedpush_platform_interface: ^4.0.0
-  xml2json: ^6.2.5
-  uuid: ^4.4.2
-  android_alarm_manager_plus: ^5.0.0
-  package_info_plus: ^10.2.1
+  unifiedpush: ^6.2.1
+  unifiedpush_linux: ^1.0.0 # bumped to 1.1.0 needs dbus 0.8, geolocator pins dbus 0.7
+  unifiedpush_android: ^3.5.1
+  unifiedpush_storage_shared_preferences: ^1.0.1
+  unifiedpush_platform_interface: ^4.1.0
+  xml2json: ^6.2.9
+  uuid: ^4.6.0
+  android_alarm_manager_plus: ^5.1.2
+  package_info_plus: ^10.2.2
 
   # used by the map
   flutter_map: ^7.0.2
-  flutter_map_geojson: ^1.0.5
+  flutter_map_geojson: ^1.0.8
   vector_map_tiles: ^8.0.0
-  latlong2: ^0.9.0
+  latlong2: ^0.9.1
 
   #icons_launcher: ^2.1.6
 
@@ -42,10 +42,10 @@ dependencies:
   vector_tile_renderer: any
   flutter_riverpod: ^2.6.1
   go_router: ^14.8.1
-  permission_handler: ^12.0.1
+  permission_handler: ^12.0.3
   permission_handler_android: ^13.0.1
-  permission_handler_platform_interface: ^4.3.0
-  geolocator: ^14.0.3
+  permission_handler_platform_interface: ^4.5.0
+  geolocator: ^14.1.2
 
 # geolocator_android depends on com.google.android.gms:play-services-location,
 # which is non-free and makes F-Droid refuse to build the app. Excluding the
@@ -60,14 +60,20 @@ dependency_overrides:
     git:
       url: https://github.com/nucleus-ffm/flutter-geolocator.git
       path: geolocator_android
-      ref: ff89253847e5fd9c1c0468239cf9394d9f439a3e
+      ref: aeda0c922350bc38e67ea06303cb8670782d43d5
+  # webcrypto 0.5.x (still required by webpush_encryption 1.0.0, which
+  # unifiedpush_linux pulls in) unconditionally applies the `kotlin-android`
+  # plugin, which breaks the build under AGP 9's built-in Kotlin. webpush_encryption
+  # 1.0.1 depends on webcrypto ^0.6.0, whose Android plugin was removed in favor
+  # of native assets, so pin the newer pair here.
+  webpush_encryption: ^1.0.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
   # used to swap in an in-memory preferences store in tests
-  shared_preferences_platform_interface: ^2.4.1
+  shared_preferences_platform_interface: ^2.4.2
 
 icons_launcher:
   image_path: "assets/app_icon/app_icon.png"

@@ -1,6 +1,5 @@
 plugins {
     id "com.android.application"
-    id "kotlin-android"
     id "dev.flutter.flutter-gradle-plugin"
 }
 
@@ -29,9 +28,21 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
+// `kotlin-android` is intentionally NOT declared here: this project runs in
+// AGP 9's legacy-KGP compatibility mode (android.builtInKotlin=false, because
+// plugins like unifiedpush_android still apply KGP), where the Flutter Gradle
+// plugin applies the Kotlin plugin automatically. Keep jvmTarget aligned with
+// compileOptions (Java 21) here; this block must stay at top level — the DSL
+// inside `android {}` belongs to AGP's built-in Kotlin mode (=true) only.
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+    }
+}
+
 android {
     namespace = "de.nucleus.foss_warn"
-    compileSdk 36
+    compileSdk 37
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_21
@@ -39,14 +50,6 @@ android {
 
         // for flutter_local_notification: Flag to enable support for the new language APIs
         coreLibraryDesugaringEnabled = true
-    }
-
-    kotlin {
-        jvmToolchain(21)
-    }
-
-    sourceSets {
-        main.java.srcDirs += "src/main/kotlin"
     }
 
     defaultConfig {
@@ -90,6 +93,37 @@ android {
     }
 }
 
+// Compress native libs in the APK and extract them at install time in case we build a fat APK.
+// Keep the AGP default of uncompressed, page-aligned .so for split builds
+def abiCodes = ["x86_64": 1, "armeabi-v7a": 2, "arm64-v8a": 3]
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        // Keep native libraries compressed for universal APKs.
+        if (!project.hasProperty("split-per-abi")) {
+            variant.packaging.jniLibs.useLegacyPackaging.set(true)
+        }
+
+        // Give each ABI split a distinct version code.
+        // See https://developer.android.com/build/configure-apk-splits#configure-APK-versions
+        variant.outputs.each { output ->
+            def abiFilter = output.filters.find { filter ->
+                filter.filterType ==
+                        com.android.build.api.variant.FilterConfiguration.FilterType.ABI
+            }
+
+            if (abiFilter != null) {
+                def abiVersionCode = abiCodes[abiFilter.identifier]
+                if (abiVersionCode != null) {
+                    output.versionCode.set(
+                            output.versionCode.get() * 10 + abiVersionCode
+                    )
+                }
+            }
+        }
+    }
+}
+
 flutter {
     source = "../.."
 }
@@ -97,19 +131,4 @@ flutter {
 dependencies {
     // for flutter_local_notification plugin
     coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.0.4"
-}
-
-// The following code creates a mapping that assigns a unique numeric value for each ABI
-// and overrides the output version code.
-//
-// See https://developer.android.com/build/configure-apk-splits#configure-APK-versions
-ext.abiCodes = ["x86_64": 1, "armeabi-v7a": 2, "arm64-v8a": 3]
-import com.android.build.OutputFile
-android.applicationVariants.all { variant ->
-    variant.outputs.each { output ->
-        def abiVersionCode = project.ext.abiCodes.get(output.getFilter(OutputFile.ABI))
-        if (abiVersionCode != null) {
-            output.versionCodeOverride = variant.versionCode * 10 + abiVersionCode
-        }
-    }
 }
