@@ -649,7 +649,6 @@ class _Map extends StatelessWidget {
     CameraFit createInitCameraFit() {
       List<LatLng> polygonPoints = Area.getListWithAllPolygons(
         alert.info.first.area,
-        ref,
       );
 
       if (polygonPoints.isNotEmpty) {
@@ -672,15 +671,10 @@ class _Map extends StatelessWidget {
         smallAttribution: true,
         mapController: mapController,
         initialCameraFit: createInitCameraFit(),
-        polygonLayers: [
-          //@todo can be null
-          PolygonLayer(
-            polygons: Area.createListOfPolygonsForAreas(
-              alert.info.first.area,
-              ref,
-            ),
-          ),
-        ],
+        geoJsonLayers: Area.createListOfPolygonsForAreas(
+          alert.info.first.area,
+          ref,
+        ),
         widgets: [
           Align(
             alignment: Alignment.bottomLeft,
