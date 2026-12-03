@@ -12,14 +12,13 @@ class Place {
 
   Place({
     required this.id,
-    required String name,
+    required this._name,
     required this.boundingBox,
     this.subscriptionId,
     String? eTag,
     bool? isExpired,
     bool? isForCurrentLocation,
-  }) : _name = name,
-       eTag = eTag ?? "",
+  }) : eTag = eTag ?? "",
        isExpired = isExpired ?? false,
        isForCurrentLocation = isForCurrentLocation ?? false;
 

@@ -17,7 +17,7 @@ import 'alert_api/fpas.dart';
 import 'api_handler.dart';
 
 /// handles the incoming push notifications
-void handleIncomingNotification(var rawPayload, WidgetRef ref) {
+void handleIncomingNotification(String rawPayload, WidgetRef ref) {
   // @TODO(Nucleus): This is not the perfect solution as we can not check for already read alerts or if the alert is just an update. It would be preferable if we could fetch all alerts like we did before. Currently, this results in a "concurrent modification during iteration" error if the app is launched by a notification.
 
   var userPreferences = ref.read(userPreferencesProvider);
@@ -94,7 +94,7 @@ Future<void> newAlertNotification(
       ).firstWhereOrNull((element) => element == alert);
 
       await showNotification(
-        [if (alertToNotify != null) alertToNotify],
+        [?alertToNotify],
         places,
         userPreferences,
         alertsService,

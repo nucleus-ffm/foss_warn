@@ -34,7 +34,7 @@ enum ResponseType {
   unknown;
 
   String toJson() => name;
-  static ResponseType fromJson(var json) {
+  static ResponseType fromJson(Object? json) {
     try {
       if (json is String) {
         return values.byName(json.toLowerCase());
@@ -45,12 +45,9 @@ enum ResponseType {
     }
   }
 
-  static List<ResponseType> fromJsonList(var json) {
+  static List<ResponseType> fromJsonList(Object json) {
     List<ResponseType> result = [];
     try {
-      if (json == null) {
-        return [];
-      }
       if (json is List) {
         for (var entry in json) {
           result.add(ResponseType.fromJson(entry));

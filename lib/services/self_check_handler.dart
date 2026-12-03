@@ -39,7 +39,7 @@ final pollingProvider = StreamProvider.autoDispose(
 /// Provider to periodically check in the background the push  notification setup
 /// detect errors
 final selfCheckProvider = Provider<void>((ref) {
-  ref.listen(pollingProvider, (_, __) {
+  ref.listen(pollingProvider, (_, _) {
     var appStateService = ref.read(appStateProvider.notifier);
     appStateService.setPushNotificationSetupError(
       backgroundSelfCheck(ref.read(userPreferencesProvider)),

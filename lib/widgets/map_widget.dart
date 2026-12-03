@@ -104,7 +104,7 @@ class _MapWidgetState extends ConsumerState<MapWidget> {
   /// Action that run when the users presses somewhere on the map. If the
   /// displayAllAlerts mode is enable, this fetches all alerts and display a
   /// modalBottomSheet with the alert information
-  Future<void> _onMapTapped(tagPosition, latLng) async {
+  Future<void> _onMapTapped(TapPosition tagPosition, LatLng latLng) async {
     if (widget.displayAllWarnings) {
       await showModalBottomSheet(
         context: context,

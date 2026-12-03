@@ -12,15 +12,13 @@ import '../class/class_area.dart';
 
 class WarningWidget extends ConsumerWidget {
   const WarningWidget({
-    required WarnMessage warnMessage,
-    required bool isMyPlaceWarning,
+    required this._warnMessage,
+    required this._isMyPlaceWarning,
     required this.onAlertPressed,
     required this.onAlertUpdateThreadPressed,
-    List<WarnMessage>? updateThread,
+    this._updateThread,
     super.key,
-  }) : _warnMessage = warnMessage,
-       _updateThread = updateThread,
-       _isMyPlaceWarning = isMyPlaceWarning;
+  });
 
   final void Function(String id, String subscriptionId) onAlertPressed;
   final void Function() onAlertUpdateThreadPressed;

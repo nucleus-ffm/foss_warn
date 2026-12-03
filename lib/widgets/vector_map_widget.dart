@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -120,9 +119,7 @@ class _VectorMapWidgetState extends State<VectorMapWidget> {
                   text: 'OpenStreetMap contributors',
                   style: TextStyle(
                     decoration: TextDecoration.underline,
-                    decorationColor: DefaultTextStyle.of(
-                      context,
-                    ).style.color,
+                    decorationColor: DefaultTextStyle.of(context).style.color,
                   ),
                   recognizer: TapGestureRecognizer()
                     ..onTap = () => launchUrl(
