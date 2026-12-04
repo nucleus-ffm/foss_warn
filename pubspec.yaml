@@ -1,7 +1,7 @@
 name: foss_warn
 description: A FOSS client for the FOSS Public Alert Server
 publish_to: 'none'
-version: 1.1.1+45
+version: 1.2.0+46
 
 environment:
   sdk: ">=3.13.0 <4.0.0"

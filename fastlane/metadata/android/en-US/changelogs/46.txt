@@ -1,0 +1,6 @@
+- New alert archive
+- Updated dependencies and framework
+- Improved accessibility
+- Support for VAPID key rotation
+- Updated translations
+- New website for the project
