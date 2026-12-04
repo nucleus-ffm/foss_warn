@@ -103,6 +103,19 @@ class _MyPlacesState extends ConsumerState<MyPlacesView>
               ),
             ],
           ),
+          // decorative curved arrow that points at the add-place button,
+          // it is intentionally not interactive
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: CustomPaint(
+                  painter: _CurvedArrowToAddButtonPainter(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
         Positioned(
           bottom: 10,
@@ -116,4 +129,69 @@ class _MyPlacesState extends ConsumerState<MyPlacesView>
       ],
     );
   }
+}
+
+/// Draws a decorative curved arrow that points at the add-place button in the
+/// bottom right corner, guiding the user from the empty-state text to the
+/// floating action button.
+class _CurvedArrowToAddButtonPainter extends CustomPainter {
+  const _CurvedArrowToAddButtonPainter({required this.color});
+
+  /// the colour of the arrow
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // the FAB is positioned at bottom:10, right:10 and has a default size of
+    // 56x56, so its centre sits at these coordinates
+    final fabCenter = Offset(size.width - 10 - 28, size.height - 10 - 28);
+    const fabRadius = 28.0;
+    // how far the arrow head stops before the button
+    const headPadding = 10.0;
+
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    // start below the empty-state text, run straight down and then turn right
+    // into the button, ending at its left side with some padding
+    final start = Offset(size.width * 0.35, size.height * 0.55);
+    final end = Offset(
+      fabCenter.dx - fabRadius - headPadding,
+      fabCenter.dy,
+    );
+
+    final curve = Path()
+      ..moveTo(start.dx, start.dy)
+      ..cubicTo(
+        start.dx, end.dy, // keep the curve vertical on the way down
+        end.dx, end.dy, // then pull it right towards the button
+        end.dx, end.dy,
+      );
+    canvas.drawPath(curve, stroke);
+
+    // arrow head pointing right at the button, still ending before it
+    const direction = Offset(1, 0);
+    const normal = Offset(0, -1);
+    const headLength = 22.0;
+
+    final tip = end;
+    final back = tip - direction * headLength;
+    final wing1 = back + normal * headLength * 0.6;
+    final wing2 = back - normal * headLength * 0.6;
+
+    final head = Path()
+      ..moveTo(tip.dx, tip.dy)
+      ..lineTo(wing1.dx, wing1.dy)
+      ..moveTo(tip.dx, tip.dy)
+      ..lineTo(wing2.dx, wing2.dy);
+    canvas.drawPath(head, stroke);
+  }
+
+  @override
+  bool shouldRepaint(_CurvedArrowToAddButtonPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
