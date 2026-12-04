@@ -326,6 +326,7 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
                   decoration: InputDecoration(
                     fillColor: theme.colorScheme.secondaryContainer,
                     suffixIcon: IconButton(
+                      tooltip: localizations.add_new_place_clear_search,
                       icon: const Icon(Icons.clear),
                       onPressed: () {
                         textEditingController.clear();

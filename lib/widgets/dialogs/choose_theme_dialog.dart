@@ -107,43 +107,94 @@ class _ChooseThemeDialogState extends ConsumerState<ChooseThemeDialog> {
     return result;
   }
 
+  /// localized name of an accent color theme, used as tooltip and
+  /// semantics label for the color buttons (WCAG 1.1.1 / 2.4.4)
+  String selectNameForTheme(ThemeData theme) {
+    var localizations = context.localizations;
+    var mediaQuery = MediaQuery.of(context);
+
+    bool isLight =
+        ref.read(userPreferencesProvider).selectedThemeMode ==
+            ThemeMode.light ||
+        (ref.read(userPreferencesProvider).selectedThemeMode ==
+                ThemeMode.system &&
+            mediaQuery.platformBrightness == Brightness.light);
+    final List<String> themeNames = isLight
+        ? [
+            localizations.choose_theme_dialog_theme_green,
+            localizations.choose_theme_dialog_theme_orange,
+            localizations.choose_theme_dialog_theme_purple,
+            localizations.choose_theme_dialog_theme_blue,
+            localizations.choose_theme_dialog_theme_yellow,
+            localizations.choose_theme_dialog_theme_indigo,
+          ]
+        : [
+            localizations.choose_theme_dialog_theme_green,
+            localizations.choose_theme_dialog_theme_orange,
+            localizations.choose_theme_dialog_theme_purple,
+            localizations.choose_theme_dialog_theme_yellow,
+            localizations.choose_theme_dialog_theme_blue,
+            localizations.choose_theme_dialog_theme_grey,
+          ];
+    final index = isLight
+        ? availableLightThemes.indexOf(theme)
+        : availableDarkThemes.indexOf(theme);
+    if (index >= 0 && index < themeNames.length) {
+      return themeNames[index];
+    }
+    return "";
+  }
+
   Widget generateColorButton(ThemeData theme) {
     var mediaQuery = MediaQuery.of(context);
 
     var userPreferences = ref.watch(userPreferencesProvider);
     var userPreferencesService = ref.read(userPreferencesProvider.notifier);
 
-    return Container(
-      width: 90,
-      padding: const EdgeInsets.all(1),
-      child: TextButton(
-        onPressed: () {
-          setState(() {
-            if (userPreferences.selectedThemeMode == ThemeMode.light ||
-                (userPreferences.selectedThemeMode == ThemeMode.system &&
-                    mediaQuery.platformBrightness == Brightness.light)) {
-              userPreferencesService.setLightTheme(theme);
-            } else {
-              userPreferencesService.setDarkTheme(theme);
-            }
-          });
-        },
-        style: TextButton.styleFrom(
-          minimumSize: const Size(80, 80),
-          backgroundColor: theme.colorScheme.primary,
-          shape: CircleBorder(
-            side: BorderSide(
-              // change border color if theme is currently selected
-              color:
-                  (userPreferences.selectedLightTheme == theme ||
-                      userPreferences.selectedDarkTheme == theme)
-                  ? Colors.green
-                  : Colors.transparent,
-              width: 5,
+    var isLight =
+        userPreferences.selectedThemeMode == ThemeMode.light ||
+        (userPreferences.selectedThemeMode == ThemeMode.system &&
+            mediaQuery.platformBrightness == Brightness.light);
+    bool isSelected =
+        (isLight && userPreferences.selectedLightTheme == theme) ||
+        (!isLight && userPreferences.selectedDarkTheme == theme);
+    String themeName = selectNameForTheme(theme);
+
+    return Tooltip(
+      message: themeName,
+      child: Semantics(
+        label: themeName,
+        button: true,
+        selected: isSelected,
+        child: Container(
+          width: 90,
+          padding: const EdgeInsets.all(1),
+          child: TextButton(
+            onPressed: () {
+              setState(() {
+                if (userPreferences.selectedThemeMode == ThemeMode.light ||
+                    (userPreferences.selectedThemeMode == ThemeMode.system &&
+                        mediaQuery.platformBrightness == Brightness.light)) {
+                  userPreferencesService.setLightTheme(theme);
+                } else {
+                  userPreferencesService.setDarkTheme(theme);
+                }
+              });
+            },
+            style: TextButton.styleFrom(
+              minimumSize: const Size(80, 80),
+              backgroundColor: theme.colorScheme.primary,
+              shape: CircleBorder(
+                side: BorderSide(
+                  // change border color if theme is currently selected
+                  color: isSelected ? Colors.green : Colors.transparent,
+                  width: 5,
+                ),
+              ),
             ),
+            child: const SizedBox(),
           ),
         ),
-        child: const SizedBox(),
       ),
     );
   }
