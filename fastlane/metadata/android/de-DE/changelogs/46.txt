@@ -1,0 +1,6 @@
+- Neues Alarmarchiv
+- Aktualisierte Abhängigkeiten und Framework
+- Verbesserte Barrierefreiheit
+- Unterstützung für die VAPID-Schlüsselrotation
+- Aktualisierte Übersetzungen
+- Neue Website für das Projekt
