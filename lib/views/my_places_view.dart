@@ -146,6 +146,8 @@ class _CurvedArrowToAddButtonPainter extends CustomPainter {
     // 56x56, so its centre sits at these coordinates
     final fabCenter = Offset(size.width - 10 - 28, size.height - 10 - 28);
     const fabRadius = 28.0;
+    // how far the arrow head stops before the button
+    const headPadding = 10.0;
 
     final stroke = Paint()
       ..color = color
@@ -154,31 +156,29 @@ class _CurvedArrowToAddButtonPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    // start below the empty-state text and sweep the arrow towards the button
+    // start below the empty-state text, run straight down and then turn right
+    // into the button, ending at its left side with some padding
+    final start = Offset(size.width * 0.35, size.height * 0.55);
+    final end = Offset(
+      fabCenter.dx - fabRadius - headPadding,
+      fabCenter.dy,
+    );
+
     final curve = Path()
-      ..moveTo(size.width * 0.35, size.height * 0.58)
+      ..moveTo(start.dx, start.dy)
       ..cubicTo(
-        size.width * 0.45,
-        size.height * 0.7,
-        size.width * 0.8,
-        size.height * 0.66,
-        fabCenter.dx,
-        fabCenter.dy,
+        start.dx, end.dy, // keep the curve vertical on the way down
+        end.dx, end.dy, // then pull it right towards the button
+        end.dx, end.dy,
       );
     canvas.drawPath(curve, stroke);
 
-    // the arrow head sits at the FAB's edge, pointing into the button:
-    // compute the approach direction from the last segment of the curve
-    final approach = (fabCenter - Offset(size.width * 0.8, size.height * 0.66));
-    final length = approach.distance;
-    if (length <= 0) {
-      return;
-    }
-    final direction = approach / length;
-    final normal = Offset(-direction.dy, direction.dx);
-
-    final tip = fabCenter - direction * fabRadius;
+    // arrow head pointing right at the button, still ending before it
+    const direction = Offset(1, 0);
+    const normal = Offset(0, -1);
     const headLength = 22.0;
+
+    final tip = end;
     final back = tip - direction * headLength;
     final wing1 = back + normal * headLength * 0.6;
     final wing2 = back - normal * headLength * 0.6;
