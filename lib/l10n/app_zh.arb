@@ -699,5 +699,17 @@
     "alert_update_thread_latest_version": "最新版警报",
     "alert_update_thread_previous_updates": "这个警报之前的更新",
     "about_release_notes": "发行记录",
-    "about_release_notes_subtitle": "了解此版本的更改内容。"
+    "about_release_notes_subtitle": "了解此版本的更改内容。",
+    "settings_alert_archive_retention_title": "存档保留",
+    "alert_archive_retention_title": "警报信息应该留存多久？",
+    "alert_archive_retention_months": "{months, plural, =1{1 个月} other{{months} 个月}}",
+    "@alert_archive_retention_months": {
+        "placeholders": {
+            "months": {
+                "type": "int"
+            }
+        }
+    },
+    "alert_archive_retention_unlimited": "保留一切",
+    "alert_archive_view_error": "加载警报信息存档时出错。"
 }
