@@ -9,9 +9,11 @@ import 'package:foss_warn/class/class_fpas_place.dart';
 import 'package:foss_warn/class/class_info.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/class/class_warn_message.dart';
+import 'package:foss_warn/enums/alert_service.dart';
 import 'package:foss_warn/enums/category.dart';
 import 'package:foss_warn/enums/certainty.dart';
 import 'package:foss_warn/enums/message_type.dart';
+import 'package:foss_warn/enums/sorting_categories.dart';
 import 'package:foss_warn/enums/response_type.dart';
 import 'package:foss_warn/enums/scope.dart';
 import 'package:foss_warn/enums/severity.dart';
@@ -21,14 +23,17 @@ import 'package:foss_warn/l10n/app_localizations.dart';
 import 'package:foss_warn/services/list_handler.dart';
 import 'package:foss_warn/services/warnings.dart';
 import 'package:foss_warn/views/my_places_view.dart';
+import 'package:foss_warn/widgets/dialogs/alert_archive_retention_dialog.dart';
 import 'package:foss_warn/widgets/dialogs/category_explanation.dart';
 import 'package:foss_warn/widgets/dialogs/choose_theme_dialog.dart';
 import 'package:foss_warn/widgets/dialogs/confirm_no_push_subscription.dart';
 import 'package:foss_warn/widgets/dialogs/delete_place_dialog.dart';
 import 'package:foss_warn/widgets/dialogs/disclaimer_dialog.dart';
+import 'package:foss_warn/widgets/dialogs/font_size_dialog.dart';
 import 'package:foss_warn/widgets/dialogs/message_type_explanation.dart';
 import 'package:foss_warn/widgets/dialogs/no_up_distributor_found_dialog.dart';
 import 'package:foss_warn/widgets/dialogs/privacy_dialog.dart';
+import 'package:foss_warn/widgets/dialogs/select_alert_service.dart';
 import 'package:foss_warn/widgets/dialogs/sort_by_dialog.dart';
 import 'package:foss_warn/widgets/dialogs/warning_response_type_explanation.dart';
 import 'package:foss_warn/widgets/dialogs/warning_severity_explanation.dart';
@@ -297,22 +302,77 @@ void main() {
       await pumpWithLocalizations(tester, const SortByDialog());
 
       // default preference is sorting by severity
-      final severityTile = tester.widget<ListTile>(
-        find.widgetWithText(ListTile, "by warning level (highest first)"),
+      final severityTile = tester.widget<RadioListTile<SortingCategories>>(
+        find.widgetWithText(
+          RadioListTile<SortingCategories>,
+          "by warning level (highest first)",
+        ),
       );
       expect(severityTile.selected, isTrue);
       expect(severityTile.selectedTileColor, isNotNull);
 
       // choosing a new option announces the change (WCAG 4.1.3)
       await tester.tap(
-        find.widgetWithText(ListTile, "By date of issue (latest first)"),
+        find.widgetWithText(
+          RadioListTile<SortingCategories>,
+          "By date of issue (latest first)",
+        ),
       );
       await tester.pumpAndSettle();
       expect(announcements, contains("By date of issue (latest first)"));
     });
   });
 
+  group('selection dialogs use radio list tiles', () {
+    testWidgets('font size dialog marks the current size', (tester) async {
+      await pumpWithLocalizations(tester, const FontSizeDialog());
+
+      final current = tester.widget<RadioListTile<double>>(
+        find.widgetWithText(RadioListTile<double>, "Normal"),
+      );
+      expect(current.selected, isTrue);
+      expect(current.selectedTileColor, isNotNull);
+    });
+
+    testWidgets('archive retention dialog marks the current option', (
+      tester,
+    ) async {
+      await pumpWithLocalizations(tester, const AlertArchiveRetentionDialog());
+
+      final current = tester.widget<RadioListTile<int>>(
+        find.widgetWithText(RadioListTile<int>, "6 months"),
+      );
+      expect(current.selected, isTrue);
+      expect(current.selectedTileColor, isNotNull);
+    });
+
+    testWidgets('alert service dialog marks the current service', (
+      tester,
+    ) async {
+      await pumpWithLocalizations(tester, const SelectAlertServiceDialog());
+
+      final current = tester.widget<RadioListTile<AlertService>>(
+        find.widgetWithText(
+          RadioListTile<AlertService>,
+          "Push notifications (recommended)",
+        ),
+      );
+      expect(current.selected, isTrue);
+      expect(current.selectedTileColor, isNotNull);
+    });
+  });
+
   group('Issue 8: theme color buttons have accessible names', () {
+    testWidgets('selected brightness and color show a check mark', (
+      tester,
+    ) async {
+      await pumpWithLocalizations(tester, const ChooseThemeDialog());
+
+      // one check on the selected brightness button and one on the selected
+      // accent color, so selection is not communicated by color alone.
+      expect(find.byIcon(Icons.check), findsNWidgets(2));
+    });
+
     testWidgets('every accent color button exposes a tooltip and semantics', (
       tester,
     ) async {
