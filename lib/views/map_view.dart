@@ -35,7 +35,7 @@ class _MapViewState extends ConsumerState<MapView> {
       case "map_view_filter_chip_subscriptions":
         return localizations.map_view_filter_chips_subscriptions;
     }
-    return "Error";
+    return localizations.generic_error;
   }
 
   String findTooltipTranslation(String key, bool value) {

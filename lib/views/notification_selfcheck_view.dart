@@ -94,7 +94,9 @@ class _NotificationSelfCheckState
   /// as subtitle to the list tile
   String formatUnifiedPushDistributorList() {
     if (distributorList == null) {
-      return "no distributor found";
+      return context
+          .localizations
+          .change_unified_push_distributor_dialog_body_no_distributor_found;
     }
     StringBuffer result = StringBuffer();
     for (Map<String, String> distributor in distributorList!) {
@@ -168,7 +170,8 @@ class _NotificationSelfCheckState
         .showDebugNotification;
     ref.read(userPreferencesProvider.notifier).setShowDebugNotification(true);
 
-    String testAlertPlaceName = "Test subscription";
+    String testAlertPlaceName =
+        context.localizations.notification_self_check_test_place_name;
     var api = ref.read(alertApiProvider);
     String? confirmationId = "";
     try {
@@ -419,7 +422,7 @@ class _NotificationSelfCheckState
                   .notification_self_check_selected_distributor_title,
               subtitlePassed: localizations
                   .notification_self_check_selected_distributor_subtitle_passed(
-                    selectedDistributor ?? "none",
+                    selectedDistributor ?? localizations.generic_none,
                   ),
               subtitleNotPassed: localizations
                   .notification_self_check_selected_distributor_subtitle_not_passed,
@@ -434,7 +437,7 @@ class _NotificationSelfCheckState
               state: endpointState,
               subtitlePassed: localizations
                   .notification_self_check_current_endpoint_subtitle_passed(
-                    endpoint ?? "none",
+                    endpoint ?? localizations.generic_none,
                   ),
               subtitleNotPassed: localizations
                   .notification_self_check_current_endpoint_subtitle_not_passed,

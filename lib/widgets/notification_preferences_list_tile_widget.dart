@@ -58,7 +58,7 @@ class _NotificationPreferencesListTileWidgetState
       case 3:
         return localizations.notification_settings_notify_by_minor;
       default:
-        return "Error";
+        return localizations.generic_error;
     }
   }
 

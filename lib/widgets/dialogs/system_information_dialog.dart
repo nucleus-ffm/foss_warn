@@ -71,7 +71,10 @@ class _SystemInformationDialogState extends State<SystemInformationDialog> {
             );
           } else {
             debugPrint("Error getting system information: ${snapshot.error}");
-            return const Text("Error", style: TextStyle(color: Colors.red));
+            return Text(
+              localization.generic_error,
+              style: const TextStyle(color: Colors.red),
+            );
           }
         } else {
           return const CircularProgressIndicator();

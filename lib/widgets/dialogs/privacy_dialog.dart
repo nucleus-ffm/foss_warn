@@ -45,9 +45,7 @@ class _PrivacyDialogState extends ConsumerState<PrivacyDialog> {
                       onPressed: () => launchUrlInBrowser(
                         'https://osmfoundation.org/wiki/Privacy_Policy',
                       ),
-                      child: Text(
-                        "${localizations.privacy_link_to_privacy} Openstreetmap.org",
-                      ),
+                      child: Text(localizations.privacy_link_openstreetmap),
                     ),
                   ),
                 ],
@@ -62,7 +60,7 @@ class _PrivacyDialogState extends ConsumerState<PrivacyDialog> {
                         userPreferences.fossPublicAlertServerPrivacyNotice,
                       ),
                       child: Text(
-                        "${localizations.privacy_link_to_privacy} the FOSS Public Alert Server",
+                        localizations.privacy_link_foss_public_alert_server,
                       ),
                     ),
                   ),

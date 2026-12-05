@@ -42,7 +42,7 @@ class _AlertUpdateThreadViewState extends ConsumerState<AlertUpdateThreadView> {
       alertUpdateThreadViewModelProvider,
     );
     if (alertUpdateThreadViewModel == null) {
-      return const Text("Error - no alert update thread found");
+      return Text(localization.alert_update_thread_error);
     }
     var latestAlert = alertUpdateThreadViewModel.latestAlert;
     var previousNowUpdatedAlerts =

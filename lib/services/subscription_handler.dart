@@ -359,6 +359,7 @@ Future<String?> subscribeForAreaInBackground({
 /// this methode can be called after the push notification config has changed,
 /// to update the subscription on the serverside
 Future<void> resubscribeForAllArea(BuildContext context, WidgetRef ref) async {
+  var localizations = context.localizations;
   var alertApi = ref.read(alertApiProvider);
   var places = ref.read(myPlacesProvider);
   var userPreferences = ref.read(userPreferencesProvider);
@@ -368,7 +369,7 @@ Future<void> resubscribeForAllArea(BuildContext context, WidgetRef ref) async {
 
   LoadingScreen.instance().show(
     context: context,
-    text: "Resubscribing for all of your areas. Please wait.",
+    text: localizations.subscription_handler_resubscribing,
   );
   String? failure;
   try {
@@ -400,7 +401,9 @@ Future<void> resubscribeForAllArea(BuildContext context, WidgetRef ref) async {
             );
       } on RegisterAreaError catch (e) {
         if (!context.mounted) return;
-        failure = "Failed to register for area. The server responded with $e";
+        failure = localizations.subscription_handler_register_failed(
+          e.toString(),
+        );
         await ref
             .read(myPlacesProvider.notifier)
             .set(
@@ -410,7 +413,9 @@ Future<void> resubscribeForAllArea(BuildContext context, WidgetRef ref) async {
             );
       } on UnregisterAreaError catch (e) {
         if (!context.mounted) return;
-        failure = "Failed to unregister for area. The server responded with $e";
+        failure = localizations.subscription_handler_unregister_failed(
+          e.toString(),
+        );
         await ref
             .read(myPlacesProvider.notifier)
             .set(

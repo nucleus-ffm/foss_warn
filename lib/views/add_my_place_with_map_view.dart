@@ -514,7 +514,11 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
                                     },
                                   ),
                                 ),
-                                Text("${placeRadius.toInt()} km"),
+                                Text(
+                                  localizations.add_my_place_with_map_radius(
+                                    placeRadius.toInt(),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
