@@ -489,6 +489,8 @@
             }
         }
     },
+    "add_my_place_with_map_radius_slider_label": "Radius of the area",
+    "add_my_place_with_map_radius_slider_hint": "Swipe up or down to change the radius",
     "add_my_place_with_map_loading_screen_searching": "searching…",
     "add_my_place_with_map_loading_screen_search_no_result_found": "No results found. Please try again",
     "choose_theme_dialog_headline": "Select color theme",

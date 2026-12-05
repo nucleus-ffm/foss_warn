@@ -501,22 +501,40 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
                             child: Row(
                               children: [
                                 Expanded(
-                                  child: Slider(
-                                    min: radiusSliderMinValue,
-                                    max: radiusSliderMaxValue,
-                                    value: placeRadius,
-                                    onChanged: (value) {
-                                      setState(() {
-                                        placeRadius = value;
-                                        // calculate the a polygon around the current place
-                                        createPolygon();
-                                      });
-                                    },
+                                  child: Semantics(
+                                    label: localizations
+                                        .add_my_place_with_map_radius_slider_label,
+                                    hint: localizations
+                                        .add_my_place_with_map_radius_slider_hint,
+                                    child: Slider(
+                                      min: radiusSliderMinValue,
+                                      max: radiusSliderMaxValue,
+                                      value: placeRadius,
+                                      // TalkBack would otherwise announce the
+                                      // slider position as a percentage.
+                                      semanticFormatterCallback: (value) =>
+                                          localizations
+                                              .add_my_place_with_map_radius(
+                                                value.toInt(),
+                                              ),
+                                      onChanged: (value) {
+                                        setState(() {
+                                          placeRadius = value;
+                                          // calculate the a polygon around the current place
+                                          createPolygon();
+                                        });
+                                      },
+                                    ),
                                   ),
                                 ),
-                                Text(
-                                  localizations.add_my_place_with_map_radius(
-                                    placeRadius.toInt(),
+                                // The slider already announces the value in km,
+                                // so hide the visible label from screen readers
+                                // to avoid reading it twice.
+                                ExcludeSemantics(
+                                  child: Text(
+                                    localizations.add_my_place_with_map_radius(
+                                      placeRadius.toInt(),
+                                    ),
                                   ),
                                 ),
                               ],
