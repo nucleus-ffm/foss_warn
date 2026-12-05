@@ -501,29 +501,35 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
                             child: Row(
                               children: [
                                 Expanded(
-                                  child: Semantics(
-                                    label: localizations
-                                        .add_my_place_with_map_radius_slider_label,
-                                    hint: localizations
-                                        .add_my_place_with_map_radius_slider_hint,
-                                    child: Slider(
-                                      min: radiusSliderMinValue,
-                                      max: radiusSliderMaxValue,
-                                      value: placeRadius,
-                                      // TalkBack would otherwise announce the
-                                      // slider position as a percentage.
-                                      semanticFormatterCallback: (value) =>
-                                          localizations
-                                              .add_my_place_with_map_radius(
-                                                value.toInt(),
-                                              ),
-                                      onChanged: (value) {
-                                        setState(() {
-                                          placeRadius = value;
-                                          // calculate the a polygon around the current place
-                                          createPolygon();
-                                        });
-                                      },
+                                  // The Slider is its own semantics boundary,
+                                  // so the label has to be merged into the
+                                  // slider node to be announced with the value.
+                                  child: MergeSemantics(
+                                    child: Semantics(
+                                      label: localizations
+                                          .add_my_place_with_map_radius_slider_label,
+                                      child: Slider(
+                                        min: radiusSliderMinValue,
+                                        max: radiusSliderMaxValue,
+                                        value: placeRadius,
+                                        // TalkBack would otherwise announce
+                                        // the slider position as a percentage.
+                                        // The platform announces the correct
+                                        // interaction hint for sliders itself
+                                        // (TalkBack: swipe up/down, Linux: keys).
+                                        semanticFormatterCallback: (value) =>
+                                            localizations
+                                                .add_my_place_with_map_radius(
+                                                  value.toInt(),
+                                                ),
+                                        onChanged: (value) {
+                                          setState(() {
+                                            placeRadius = value;
+                                            // calculate the a polygon around the current place
+                                            createPolygon();
+                                          });
+                                        },
+                                      ),
                                     ),
                                   ),
                                 ),
