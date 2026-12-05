@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/extensions/context.dart';
+import 'selection_list_tile.dart';
 
 class FontSizeDialog extends ConsumerStatefulWidget {
   const FontSizeDialog({super.key});
@@ -14,95 +15,68 @@ class _FontSizeDialogState extends ConsumerState<FontSizeDialog> {
   @override
   Widget build(BuildContext context) {
     var localizations = context.localizations;
-    var theme = Theme.of(context);
     var navigator = Navigator.of(context);
 
     var userPreferences = ref.watch(userPreferencesProvider);
     var userPreferencesService = ref.read(userPreferencesProvider.notifier);
 
-    return SimpleDialog(
-      title: Text(localizations.font_size_headline),
-      children: [
-        SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                title: Text(
-                  localizations.font_size_small,
-                  style: const TextStyle(fontSize: 12),
-                ),
-                leading: const Padding(
-                  padding: EdgeInsets.all(8.0),
-                  child: Icon(Icons.abc),
-                ),
-                selectedColor: theme.colorScheme.primary,
-                selected: userPreferences.warningFontSize == 12.0
-                    ? true
-                    : false,
-                onTap: () {
-                  userPreferencesService.setWarningFontSize(12.0);
-                  navigator.pop();
-                },
+    return RadioGroup<double>(
+      groupValue: userPreferences.warningFontSize,
+      onChanged: (value) {
+        if (value == null) return;
+
+        userPreferencesService.setWarningFontSize(value);
+        navigator.pop();
+      },
+      child: Semantics(
+        container: true,
+        liveRegion: true,
+        label: localizations.font_size_headline,
+        child: SimpleDialog(
+          title: Text(localizations.font_size_headline),
+          children: [
+            SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildFontSizeTile(
+                    value: 12,
+                    title: localizations.font_size_small,
+                    selected: userPreferences.warningFontSize == 12.0,
+                  ),
+                  _buildFontSizeTile(
+                    value: 14,
+                    title: localizations.font_size_normal,
+                    selected: userPreferences.warningFontSize == 14.0,
+                  ),
+                  _buildFontSizeTile(
+                    value: 16,
+                    title: localizations.font_size_big,
+                    selected: userPreferences.warningFontSize == 16.0,
+                  ),
+                  _buildFontSizeTile(
+                    value: 18,
+                    title: localizations.font_size_very_big,
+                    selected: userPreferences.warningFontSize == 18.0,
+                  ),
+                ],
               ),
-              ListTile(
-                title: Text(
-                  localizations.font_size_normal,
-                  style: const TextStyle(fontSize: 14),
-                ),
-                leading: const Padding(
-                  padding: EdgeInsets.all(8.0),
-                  child: Icon(Icons.abc),
-                ),
-                selectedColor: theme.colorScheme.primary,
-                selected: userPreferences.warningFontSize == 14.0
-                    ? true
-                    : false,
-                onTap: () {
-                  userPreferencesService.setWarningFontSize(14.0);
-                  navigator.pop();
-                },
-              ),
-              ListTile(
-                title: Text(
-                  localizations.font_size_big,
-                  style: const TextStyle(fontSize: 16),
-                ),
-                leading: const Padding(
-                  padding: EdgeInsets.all(8.0),
-                  child: Icon(Icons.abc),
-                ),
-                selectedColor: theme.colorScheme.primary,
-                selected: userPreferences.warningFontSize == 16.0
-                    ? true
-                    : false,
-                onTap: () {
-                  userPreferencesService.setWarningFontSize(16.0);
-                  navigator.pop();
-                },
-              ),
-              ListTile(
-                title: Text(
-                  localizations.font_size_very_big,
-                  style: const TextStyle(fontSize: 18),
-                ),
-                leading: const Padding(
-                  padding: EdgeInsets.all(8.0),
-                  child: Icon(Icons.abc),
-                ),
-                selectedColor: theme.colorScheme.secondary,
-                selected: userPreferences.warningFontSize == 18.0
-                    ? true
-                    : false,
-                onTap: () {
-                  userPreferencesService.setWarningFontSize(18.0);
-                  navigator.pop();
-                },
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ],
+      ),
+    );
+  }
+
+  Widget _buildFontSizeTile({
+    required double value,
+    required String title,
+    required bool selected,
+  }) {
+    return SelectionListTile<double>(
+      value: value,
+      title: Text(title, style: TextStyle(fontSize: value)),
+      selected: selected,
     );
   }
 }

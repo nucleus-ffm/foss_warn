@@ -7,6 +7,12 @@ import 'package:foss_warn/l10n/app_localizations.dart';
 
 import '../../services/url_launcher.dart';
 import 'loading_screen.dart';
+import 'selection_list_tile.dart';
+
+typedef _DistributorData = ({
+  List<Map<String, String>> distributors,
+  String? current,
+});
 
 class ChangeUnifiedPushDistributorDialog extends ConsumerStatefulWidget {
   const ChangeUnifiedPushDistributorDialog({super.key});
@@ -65,58 +71,92 @@ class _ChangeUnifiedPushDistributorDialogState
     Navigator.pop(context, d["distributor"]);
   }
 
+  Future<_DistributorData> _loadDistributors(
+    UnifiedPushHandler unifiedPushHandler,
+  ) async {
+    final distributors = await unifiedPushHandler.getListOfDistributors();
+    final current = await unifiedPushHandler.getDistributor();
+    return (distributors: distributors, current: current);
+  }
+
   /// build the selection ListTiles
-  Widget buildSelection(
-    List<Map<String, String>> distributors,
-    AppLocalizations localizations,
-  ) {
-    return SimpleDialog(
-      title: Row(
-        mainAxisSize: MainAxisSize.min,
+  Widget buildSelection(_DistributorData data, AppLocalizations localizations) {
+    final distributors = data.distributors;
+    final current = data.current;
+
+    final body = distributors.isNotEmpty
+        ? localizations.change_unified_push_distributor_dialog_body
+        : localizations
+              .change_unified_push_distributor_dialog_body_no_distributor_found;
+
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label:
+          "${localizations.change_unified_push_distributor_dialog_title}. "
+          "$body",
+      child: SimpleDialog(
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Expanded(
+              child: Text(
+                localizations.change_unified_push_distributor_dialog_title,
+              ),
+            ),
+            IconButton(
+              onPressed: () => launchUrlInBrowser(
+                'https://docs.fosswarn.org/features/push_services/#select-your-push-service',
+              ),
+              icon: const Icon(Icons.help),
+              tooltip: localizations.alert_service_dialog_help_text,
+            ),
+          ],
+        ),
         children: [
-          Expanded(
-            child: Text(
-              localizations.change_unified_push_distributor_dialog_title,
-            ),
-          ),
-          IconButton(
-            onPressed: () => launchUrlInBrowser(
-              'https://docs.fosswarn.org/features/push_services/#select-your-push-service',
-            ),
-            icon: const Icon(Icons.help),
-            tooltip: localizations.alert_service_dialog_help_text,
+          Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: Text(
+                  localizations.change_unified_push_distributor_dialog_body,
+                ),
+              ),
+              if (distributors.isNotEmpty)
+                RadioGroup<String>(
+                  groupValue: current,
+                  onChanged: (value) {
+                    if (value == null) return;
+
+                    final distributor = distributors.firstWhere(
+                      (d) => d["distributor"] == value,
+                      orElse: () => <String, String>{},
+                    );
+                    if (distributor.isNotEmpty) {
+                      onDistributorTapped(distributor);
+                    }
+                  },
+                  child: Column(
+                    children: [
+                      for (final d in distributors)
+                        SelectionListTile<String>(
+                          value: d["distributor"] ?? "",
+                          title: Text("${d["name"]} (${d["distributor"]})"),
+                          icon: Icons.public,
+                          selected: d["distributor"] == current,
+                        ),
+                    ],
+                  ),
+                )
+              else
+                Text(
+                  localizations
+                      .change_unified_push_distributor_dialog_body_no_distributor_found,
+                ),
+            ],
           ),
         ],
       ),
-      children: [
-        Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Text(
-                localizations.change_unified_push_distributor_dialog_body,
-              ),
-            ),
-            ...distributors.isNotEmpty
-                ? distributors.map<Widget>(
-                    (d) => Padding(
-                      padding: const EdgeInsets.all(3.0),
-                      child: ListTile(
-                        title: Text("${d["name"]} (${d["distributor"]})"),
-                        leading: const Icon(Icons.public),
-                        onTap: () => onDistributorTapped(d),
-                      ),
-                    ),
-                  )
-                : [
-                    Text(
-                      localizations
-                          .change_unified_push_distributor_dialog_body_no_distributor_found,
-                    ),
-                  ],
-          ],
-        ),
-      ],
     );
   }
 
@@ -125,13 +165,10 @@ class _ChangeUnifiedPushDistributorDialogState
     var localizations = context.localizations;
     var unifiedPushHandler = ref.read(unifiedPushHandlerProvider);
 
-    return FutureBuilder<List<Map<String, String>>>(
-      future: unifiedPushHandler.getListOfDistributors(),
+    return FutureBuilder<_DistributorData>(
+      future: _loadDistributors(unifiedPushHandler),
       builder:
-          (
-            BuildContext context,
-            AsyncSnapshot<List<Map<String, String>>> snapshot,
-          ) {
+          (BuildContext context, AsyncSnapshot<_DistributorData> snapshot) {
             if (!snapshot.hasData) {
               return const CircularProgressIndicator();
             } else {

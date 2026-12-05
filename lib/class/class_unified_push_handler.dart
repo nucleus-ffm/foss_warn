@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_error_logger.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
+import 'package:foss_warn/extensions/context.dart';
 import 'package:foss_warn/services/api_handler.dart';
 import 'package:foss_warn/services/list_handler.dart';
 import 'package:foss_warn/services/warnings.dart';
@@ -107,7 +108,7 @@ class UnifiedPushHandler {
     if (instance != constants.unifiedPushInstance) return;
     var payload = utf8.decode(message.content);
     debugPrint("Received a notification. Message: $payload");
-    handleIncomingNotification(payload, ref);
+    handleIncomingNotification(payload, ref, context.localizations);
   }
 
   // ------------------------- End callbacks --------------------------------//

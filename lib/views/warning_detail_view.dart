@@ -186,7 +186,9 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
         var routes = ref.read(routesProvider);
         routes.go("/");
       });
-      return const Scaffold(body: Center(child: Text("No alert to display.")));
+      return Scaffold(
+        body: Center(child: Text(localizations.warning_detail_no_alert)),
+      );
     }
 
     List<String> areaDescriptionList = _generateAreaDescriptionList(
@@ -210,7 +212,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
       shareText +=
           "\n\n${localizations.warning_description(alertTextToPlainText(warning.info[0].description))}";
       shareText +=
-          "\n\n${localizations.warning_recommended_action(instructionText.isNotEmpty ? instructionText : "n.a.")}";
+          "\n\n${localizations.warning_recommended_action(instructionText.isNotEmpty ? instructionText : localizations.generic_not_available)}";
       shareText += "\n\n${localizations.warning_source(warning.sender)}";
       shareText += "\n\n-- ${localizations.warning_shared_by_foss_warn} --";
       String shareSubject = warning.info[0].headline;
@@ -259,7 +261,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 10, bottom: 1),
                   child: Text(
-                    "${localizations.warning_effective} ${formatSentDate(warning.info[0].effective ?? "n.a.", context)}",
+                    "${localizations.warning_effective} ${formatSentDate(warning.info[0].effective ?? localizations.generic_not_available, context)}",
                     style: TextStyle(
                       fontSize: userPreferences.warningFontSize,
                       fontWeight: FontWeight.bold,
@@ -271,7 +273,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 1, bottom: 1),
                   child: Text(
-                    "${localizations.warning_onset} ${formatSentDate(warning.info[0].onset ?? "n.a.", context)}",
+                    "${localizations.warning_onset} ${formatSentDate(warning.info[0].onset ?? localizations.generic_not_available, context)}",
                     style: TextStyle(
                       fontSize: userPreferences.warningFontSize,
                       fontWeight: FontWeight.bold,
@@ -283,7 +285,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 1, bottom: 1),
                   child: Text(
-                    "${localizations.warning_expires} ${formatSentDate(warning.info[0].expires ?? "n.a.", context)}",
+                    "${localizations.warning_expires} ${formatSentDate(warning.info[0].expires ?? localizations.generic_not_available, context)}",
                     style: TextStyle(
                       fontSize: userPreferences.warningFontSize,
                       fontWeight: FontWeight.bold,

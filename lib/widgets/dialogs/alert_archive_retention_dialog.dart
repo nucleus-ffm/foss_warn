@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/extensions/context.dart';
+import 'selection_list_tile.dart';
 
 /// Lets the user choose how long alerts stay in the archive.
 class AlertArchiveRetentionDialog extends ConsumerStatefulWidget {
@@ -17,7 +18,6 @@ class _AlertArchiveRetentionDialogState
   @override
   Widget build(BuildContext context) {
     var localizations = context.localizations;
-    var theme = Theme.of(context);
     var navigator = Navigator.of(context);
 
     var userPreferences = ref.watch(userPreferencesProvider);
@@ -41,24 +41,30 @@ class _AlertArchiveRetentionDialogState
       }
     }
 
-    return SimpleDialog(
-      title: Text(localizations.alert_archive_retention_title),
-      children: [
-        for (final months in retentionOptions)
-          ListTile(
-            title: Text(labelFor(months)),
-            leading: const Padding(
-              padding: EdgeInsets.all(8.0),
-              child: Icon(Icons.calendar_today_outlined),
-            ),
-            selectedColor: theme.colorScheme.primary,
-            selected: userPreferences.alertArchiveRetentionMonths == months,
-            onTap: () {
-              userPreferencesService.setAlertArchiveRetentionMonths(months);
-              navigator.pop();
-            },
-          ),
-      ],
+    return RadioGroup<int>(
+      groupValue: userPreferences.alertArchiveRetentionMonths,
+      onChanged: (months) {
+        if (months == null) return;
+
+        userPreferencesService.setAlertArchiveRetentionMonths(months);
+        navigator.pop();
+      },
+      child: Semantics(
+        container: true,
+        liveRegion: true,
+        label: localizations.alert_archive_retention_title,
+        child: SimpleDialog(
+          title: Text(localizations.alert_archive_retention_title),
+          children: [
+            for (final months in retentionOptions)
+              SelectionListTile<int>(
+                value: months,
+                title: Text(labelFor(months)),
+                selected: userPreferences.alertArchiveRetentionMonths == months,
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

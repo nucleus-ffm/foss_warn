@@ -58,7 +58,7 @@ class _NotificationPreferencesListTileWidgetState
       case 3:
         return localizations.notification_settings_notify_by_minor;
       default:
-        return "Error";
+        return localizations.generic_error;
     }
   }
 
@@ -113,52 +113,64 @@ class _NotificationPreferencesListTileWidgetState
                     children: [
                       const Icon(Icons.notifications_active, color: Colors.red),
                       Flexible(
-                        child: Slider(
-                          label: getLabelForWarningSeverity(notificationLevel),
-                          divisions: 3,
-                          min: 0,
-                          max: 3,
-                          value: notificationLevel.toDouble(),
-                          onChanged: (value) {
-                            notificationLevel = value.round();
-                            setState(() {});
-                          },
-                          onChangeEnd: (value) {
-                            // save settings, after change is complete
-                            final notificationLevel =
-                                Severity.values[value.toInt()];
+                        // Merge the label into the slider semantics node so
+                        // TalkBack announces it together with the value.
+                        child: MergeSemantics(
+                          child: Semantics(
+                            label: localizations
+                                .notification_settings_slider_label,
+                            child: Slider(
+                              divisions: 3,
+                              min: 0,
+                              max: 3,
+                              value: notificationLevel.toDouble(),
+                              // TalkBack would otherwise announce the slider
+                              // position as a percentage instead of the
+                              // localized severity name.
+                              semanticFormatterCallback: (value) =>
+                                  getLabelForWarningSeverity(value.round()),
+                              onChanged: (value) {
+                                notificationLevel = value.round();
+                                setState(() {});
+                              },
+                              onChangeEnd: (value) {
+                                // save settings, after change is complete
+                                final notificationLevel =
+                                    Severity.values[value.toInt()];
 
-                            var notificationMap = ref
-                                .read(userPreferencesProvider)
-                                .notificationSourceSetting
-                                .categoryNotificationLevel;
+                                var notificationMap = ref
+                                    .read(userPreferencesProvider)
+                                    .notificationSourceSetting
+                                    .categoryNotificationLevel;
 
-                            if (widget.category != null) {
-                              notificationMap[widget.category!] =
-                                  notificationLevel;
-                              userPreferencesService
-                                  .setNotificationSourceSetting(
-                                    ref
-                                        .read(userPreferencesProvider)
-                                        .notificationSourceSetting
-                                        .copyWith(
-                                          categoryNotificationLevel:
-                                              notificationMap,
-                                        ),
-                                  );
-                            } else {
-                              userPreferencesService
-                                  .setNotificationSourceSetting(
-                                    ref
-                                        .read(userPreferencesProvider)
-                                        .notificationSourceSetting
-                                        .copyWith(
-                                          globalNotificationLevel:
-                                              notificationLevel,
-                                        ),
-                                  );
-                            }
-                          },
+                                if (widget.category != null) {
+                                  notificationMap[widget.category!] =
+                                      notificationLevel;
+                                  userPreferencesService
+                                      .setNotificationSourceSetting(
+                                        ref
+                                            .read(userPreferencesProvider)
+                                            .notificationSourceSetting
+                                            .copyWith(
+                                              categoryNotificationLevel:
+                                                  notificationMap,
+                                            ),
+                                      );
+                                } else {
+                                  userPreferencesService
+                                      .setNotificationSourceSetting(
+                                        ref
+                                            .read(userPreferencesProvider)
+                                            .notificationSourceSetting
+                                            .copyWith(
+                                              globalNotificationLevel:
+                                                  notificationLevel,
+                                            ),
+                                      );
+                                }
+                              },
+                            ),
+                          ),
                         ),
                       ),
                       const Icon(

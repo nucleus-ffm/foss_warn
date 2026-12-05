@@ -175,7 +175,7 @@ class _MapAlertSheetState extends State<MapAlertSheet> {
               "build",
               snapshot.error.toString(),
             );
-            return const Text("Error :(");
+            return Text(context.localizations.generic_error);
           }
         }
         return ConstrainedBox(

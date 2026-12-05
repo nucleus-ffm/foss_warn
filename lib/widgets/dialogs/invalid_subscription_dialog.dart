@@ -109,20 +109,34 @@ class InvalidSubscriptionDialogState
         break;
     }
 
-    return AlertDialog(
-      title: Text(localizations.invalid_subscription_dialog_headline),
-      content: body,
-      actions: <Widget>[
-        TextButton(
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-          child: Text(
-            localizations.main_dialog_close,
-            style: TextStyle(color: Theme.of(context).colorScheme.secondary),
+    final bodyLabel = switch (currentState) {
+      State.readyToResubscribe =>
+        localizations.invalid_subscription_dialog_text,
+      State.error => localizations.invalid_subscription_dialog_error_body,
+      State.successfullyResubscribed =>
+        localizations.invalid_subscription_dialog_successfully_resubscribed,
+    };
+
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label:
+          "${localizations.invalid_subscription_dialog_headline}. $bodyLabel",
+      child: AlertDialog(
+        title: Text(localizations.invalid_subscription_dialog_headline),
+        content: body,
+        actions: <Widget>[
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+            child: Text(
+              localizations.main_dialog_close,
+              style: TextStyle(color: Theme.of(context).colorScheme.secondary),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

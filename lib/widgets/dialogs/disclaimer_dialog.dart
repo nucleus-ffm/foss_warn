@@ -14,20 +14,26 @@ class _DisclaimerDialogState extends State<DisclaimerDialog> {
     var localizations = context.localizations;
     var navigator = Navigator.of(context);
 
-    return AlertDialog(
-      title: Text(localizations.disclaimer_headline),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [Text(localizations.disclaimer_text)],
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label:
+          "${localizations.disclaimer_headline}. ${localizations.disclaimer_text}",
+      child: AlertDialog(
+        title: Text(localizations.disclaimer_headline),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [Text(localizations.disclaimer_text)],
+          ),
         ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => navigator.pop(),
+            child: Text(localizations.main_dialog_understand),
+          ),
+        ],
       ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => navigator.pop(),
-          child: Text(localizations.main_dialog_understand),
-        ),
-      ],
     );
   }
 }

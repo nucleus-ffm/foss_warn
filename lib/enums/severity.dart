@@ -77,24 +77,4 @@ enum Severity {
         return Colors.grey;
     }
   }
-
-  /// translate the severity of a warning message
-  /// @todo: Add translations
-  @Deprecated("")
-  static String translateWarningSeverity(String severity) {
-    switch (severity) {
-      case "minor":
-        return "Gering";
-      case "moderate":
-        return "Moderat";
-      case "extreme":
-        return "Extrem";
-      case "severe":
-        return "Schwer";
-      case "other":
-        return "Sonstiges";
-      default:
-        return severity;
-    }
-  }
 }

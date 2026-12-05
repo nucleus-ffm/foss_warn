@@ -215,7 +215,8 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
               trailing: Switch(
                 value: userPreferences.subscribeForTestAlerts,
                 onChanged: (value) async {
-                  String testAlertPlaceName = "Test Alerts - Point Nemo";
+                  String testAlertPlaceName =
+                      localizations.dev_settings_test_alert_place_name;
                   var api = ref.read(alertApiProvider);
 
                   if (value) {
@@ -322,7 +323,7 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
             ),
             ListTile(
               contentPadding: _settingsTileListPadding,
-              title: const Text("Cancel background tasks"),
+              title: Text(localizations.dev_settings_cancel_background_tasks),
               onTap: () {
                 AlarmManager.cancelBackgroundPollingTask();
                 AlarmManager.cancelBackgroundLocationTask();

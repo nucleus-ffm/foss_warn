@@ -34,7 +34,10 @@ class ErrorLogger {
   }
 
   /// reads the logfile and returns the result als String
-  static Future<String> readLog() async {
+  ///
+  /// [errorMessage] is returned when the logfile can not be read. It is passed
+  /// in by the caller so the displayed message can be localized.
+  static Future<String> readLog({required String errorMessage}) async {
     try {
       final file = await _localFile;
       // Read the file
@@ -43,7 +46,7 @@ class ErrorLogger {
     } catch (e) {
       // If encountering an error, return 0
       debugPrint("Error while reading logfile: ${e.toString()}");
-      return "Error. Can not read logfile. No logfile to display.";
+      return errorMessage;
     }
   }
 

@@ -46,34 +46,49 @@ class _DeletePlaceDialogState extends ConsumerState<MetaInfoForPlaceDialog> {
         ),
         const SizedBox(height: 15),
         Text(
-          "Bounding box max: \n\t\tLng: ${fpasPlace.boundingBox.maxLatLng.longitude}  \n\t\tLat: ${fpasPlace.boundingBox.maxLatLng.latitude}",
-        ), // meta_info_for_place_dialog_bounding_box_max
+          "${localizations.meta_info_for_place_dialog_bounding_box_max}:\n"
+          "\t\t${localizations.meta_info_for_place_dialog_longitude}: "
+          "${fpasPlace.boundingBox.maxLatLng.longitude}\n"
+          "\t\t${localizations.meta_info_for_place_dialog_latitude}: "
+          "${fpasPlace.boundingBox.maxLatLng.latitude}",
+        ),
         const SizedBox(height: 15),
         Text(
-          "Bounding box min:\n\t\tLng: ${fpasPlace.boundingBox.minLatLng.longitude} \n\t\tLat: ${fpasPlace.boundingBox.minLatLng.latitude}",
-        ), // meta_info_for_place_dialog_bounding_box_min
+          "${localizations.meta_info_for_place_dialog_bounding_box_min}:\n"
+          "\t\t${localizations.meta_info_for_place_dialog_longitude}: "
+          "${fpasPlace.boundingBox.minLatLng.longitude}\n"
+          "\t\t${localizations.meta_info_for_place_dialog_latitude}: "
+          "${fpasPlace.boundingBox.minLatLng.latitude}",
+        ),
         const SizedBox(height: 15),
         SelectableText(
-          "SubscriptionID:\n${fpasPlace.subscriptionId}",
-        ), //meta_info_for_place_dialog_subscription_id
+          "${localizations.meta_info_for_place_dialog_subscription_id}:\n"
+          "${fpasPlace.subscriptionId}",
+        ),
       ];
     }
 
-    return AlertDialog(
-      title: Text(
-        "${localizations.meta_info_for_place_dialog_headline} ${widget.myPlace.name}",
-      ),
-      content: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: generateMetaInfo(widget.myPlace),
-      ),
-      actions: <Widget>[
-        ElevatedButton(
-          onPressed: () => navigator.pop(),
-          child: Text(localizations.main_dialog_close),
+    final title =
+        "${localizations.meta_info_for_place_dialog_headline} ${widget.myPlace.name}";
+
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: title,
+      child: AlertDialog(
+        title: Text(title),
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: generateMetaInfo(widget.myPlace),
         ),
-      ],
+        actions: <Widget>[
+          ElevatedButton(
+            onPressed: () => navigator.pop(),
+            child: Text(localizations.main_dialog_close),
+          ),
+        ],
+      ),
     );
   }
 }

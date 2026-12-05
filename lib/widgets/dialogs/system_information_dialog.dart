@@ -22,51 +22,59 @@ class _SystemInformationDialogState extends State<SystemInformationDialog> {
           if (snapshot.hasData) {
             final String data = snapshot.data!;
             debugPrint(data);
-            return AlertDialog(
-              title: Text(localization.system_information_dialog_title),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [Text(data)],
+            return Semantics(
+              container: true,
+              liveRegion: true,
+              label: localization.system_information_dialog_title,
+              child: AlertDialog(
+                title: Text(localization.system_information_dialog_title),
+                content: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [Text(data)],
+                  ),
                 ),
-              ),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () {
-                    Clipboard.setData(ClipboardData(text: data));
-                    final snackBar = SnackBar(
-                      content: Text(
-                        localization.system_information_copy_confirmation,
-                        style: const TextStyle(color: Colors.black),
+                actions: <Widget>[
+                  TextButton(
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: data));
+                      final snackBar = SnackBar(
+                        content: Text(
+                          localization.system_information_copy_confirmation,
+                          style: const TextStyle(color: Colors.black),
+                        ),
+                        backgroundColor: Colors.green[100],
+                      );
+                      Navigator.of(context).pop();
+                      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                    },
+                    child: Text(
+                      localization.system_information_copy_action,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.secondary,
                       ),
-                      backgroundColor: Colors.green[100],
-                    );
-                    Navigator.of(context).pop();
-                    ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                  },
-                  child: Text(
-                    localization.system_information_copy_action,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.secondary,
                     ),
                   ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: Text(
-                    localization.main_dialog_close,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.secondary,
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    child: Text(
+                      localization.main_dialog_close,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.secondary,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             );
           } else {
             debugPrint("Error getting system information: ${snapshot.error}");
-            return const Text("Error", style: TextStyle(color: Colors.red));
+            return Text(
+              localization.generic_error,
+              style: const TextStyle(color: Colors.red),
+            );
           }
         } else {
           return const CircularProgressIndicator();

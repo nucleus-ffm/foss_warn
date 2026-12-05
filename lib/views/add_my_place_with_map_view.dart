@@ -326,6 +326,7 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
                   decoration: InputDecoration(
                     fillColor: theme.colorScheme.secondaryContainer,
                     suffixIcon: IconButton(
+                      tooltip: localizations.add_new_place_clear_search,
                       icon: const Icon(Icons.clear),
                       onPressed: () {
                         textEditingController.clear();
@@ -500,20 +501,48 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
                             child: Row(
                               children: [
                                 Expanded(
-                                  child: Slider(
-                                    min: radiusSliderMinValue,
-                                    max: radiusSliderMaxValue,
-                                    value: placeRadius,
-                                    onChanged: (value) {
-                                      setState(() {
-                                        placeRadius = value;
-                                        // calculate the a polygon around the current place
-                                        createPolygon();
-                                      });
-                                    },
+                                  // The Slider is its own semantics boundary,
+                                  // so the label has to be merged into the
+                                  // slider node to be announced with the value.
+                                  child: MergeSemantics(
+                                    child: Semantics(
+                                      label: localizations
+                                          .add_my_place_with_map_radius_slider_label,
+                                      child: Slider(
+                                        min: radiusSliderMinValue,
+                                        max: radiusSliderMaxValue,
+                                        value: placeRadius,
+                                        // TalkBack would otherwise announce
+                                        // the slider position as a percentage.
+                                        // The platform announces the correct
+                                        // interaction hint for sliders itself
+                                        // (TalkBack: swipe up/down, Linux: keys).
+                                        semanticFormatterCallback: (value) =>
+                                            localizations
+                                                .add_my_place_with_map_radius(
+                                                  value.toInt(),
+                                                ),
+                                        onChanged: (value) {
+                                          setState(() {
+                                            placeRadius = value;
+                                            // calculate the a polygon around the current place
+                                            createPolygon();
+                                          });
+                                        },
+                                      ),
+                                    ),
                                   ),
                                 ),
-                                Text("${placeRadius.toInt()} km"),
+                                // The slider already announces the value in km,
+                                // so hide the visible label from screen readers
+                                // to avoid reading it twice.
+                                ExcludeSemantics(
+                                  child: Text(
+                                    localizations.add_my_place_with_map_radius(
+                                      placeRadius.toInt(),
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
