@@ -84,9 +84,10 @@ class _AboutViewState extends State<AboutView> {
           ),
           const Divider(),
           Semantics(
+            link: true,
+            linkUrl: Uri.parse('https://alerts.kde.org/sources/status'),
             container: true,
-            label:
-                "${localizations.about_official_sources}: alerts.kde.org/sources/status",
+            hint: localizations.about_official_sources_hint,
             child: ListTile(
               leading: const Icon(Icons.open_in_browser_outlined),
               title: Text(
@@ -106,7 +107,7 @@ class _AboutViewState extends State<AboutView> {
           ),
           Semantics(
             container: true,
-            label: "${localizations.about_author}: Nucleus",
+            hint: localizations.about_author_hint,
             child: ListTile(
               leading: const Icon(Icons.perm_identity_outlined),
               title: Text(
@@ -122,7 +123,7 @@ class _AboutViewState extends State<AboutView> {
           ),
           Semantics(
             container: true,
-            label: "${localizations.about_contact}: foss-warn@posteo.de",
+            label: localizations.about_contact_hint,
             child: ListTile(
               leading: const Icon(Icons.mail_outline),
               title: Text(
@@ -141,7 +142,7 @@ class _AboutViewState extends State<AboutView> {
           ),
           Semantics(
             container: true,
-            label: "${localizations.about_docs}: docs.fosswarn.org",
+            hint: localizations.about_docs_hint,
             child: ListTile(
               leading: const Icon(Icons.help),
               title: Text(
@@ -160,7 +161,7 @@ class _AboutViewState extends State<AboutView> {
           ),
           Semantics(
             container: true,
-            label: "${localizations.about_faq}: docs.fosswarn.org/faq",
+            hint: localizations.about_faq_hint,
             child: ListTile(
               leading: const Icon(Icons.question_mark),
               title: Text(
@@ -179,8 +180,7 @@ class _AboutViewState extends State<AboutView> {
           ),
           Semantics(
             container: true,
-            label:
-                "${localizations.about_imprint}: ${localizations.about_imprint_subtitle}",
+            hint: localizations.about_imprint_hint,
             child: ListTile(
               leading: const Icon(Icons.account_balance_outlined),
               title: Text(
@@ -201,8 +201,7 @@ class _AboutViewState extends State<AboutView> {
           ),
           Semantics(
             container: true,
-            label:
-                "${localizations.about_privacy}: ${localizations.about_privacy_subtitle}",
+            hint: localizations.about_privacy_hint,
             child: ListTile(
               leading: const Icon(Icons.privacy_tip_outlined),
               title: Text(
@@ -226,8 +225,7 @@ class _AboutViewState extends State<AboutView> {
           ),
           Semantics(
             container: true,
-            label:
-                "${localizations.about_disclaimer}: ${localizations.about_disclaimer_subtitle}",
+            hint: localizations.about_disclaimer_hint,
             child: ListTile(
               leading: const Icon(Icons.article_outlined),
               title: Text(
@@ -262,8 +260,7 @@ class _AboutViewState extends State<AboutView> {
           ),
           Semantics(
             container: true,
-            label:
-                "${localizations.about_release_notes}: ${localizations.about_release_notes_subtitle}",
+            hint: localizations.about_release_notes_hint,
             child: ListTile(
               leading: const Icon(Icons.new_releases_outlined),
               title: Text(
@@ -292,8 +289,7 @@ class _AboutViewState extends State<AboutView> {
           ),
           Semantics(
             container: true,
-            label:
-                "${localizations.about_other_license}: ${localizations.about_other_license_subtitle}",
+            hint: localizations.about_other_license_hint,
             child: ListTile(
               leading: const Icon(Icons.business_center_outlined),
               title: Text(
@@ -312,8 +308,7 @@ class _AboutViewState extends State<AboutView> {
           ),
           Semantics(
             container: true,
-            label:
-                "${localizations.about_contributors}: ${localizations.about_contributors_subtitle}",
+            hint: localizations.about_contributors_hint,
             child: ListTile(
               leading: const Icon(Icons.group_outlined),
               title: Text(
@@ -334,8 +329,7 @@ class _AboutViewState extends State<AboutView> {
           ),
           Semantics(
             container: true,
-            label:
-                "${localizations.about_contribute}: ${localizations.about_contribute_subtitle}",
+            hint: localizations.about_contribute_hint,
             child: ListTile(
               leading: const Icon(Icons.support),
               title: Text(
@@ -355,8 +349,7 @@ class _AboutViewState extends State<AboutView> {
           ),
           Semantics(
             container: true,
-            label:
-                "${localizations.about_sourcecode}: ${localizations.about_sourcecode_subtitle}",
+            hint: localizations.about_sourcecode_hint,
             child: ListTile(
               leading: const Icon(Icons.code_outlined),
               title: Text(

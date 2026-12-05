@@ -158,18 +158,18 @@ class _CurvedArrowToAddButtonPainter extends CustomPainter {
 
     // start below the empty-state text, run straight down and then turn right
     // into the button, ending at its left side with some padding
-    final start = Offset(size.width * 0.35, size.height * 0.55);
-    final end = Offset(
-      fabCenter.dx - fabRadius - headPadding,
-      fabCenter.dy,
-    );
+    final start = Offset(size.width * 0.45, size.height * 0.58);
+    final end = Offset(fabCenter.dx - fabRadius - headPadding, fabCenter.dy);
 
     final curve = Path()
       ..moveTo(start.dx, start.dy)
       ..cubicTo(
-        start.dx, end.dy, // keep the curve vertical on the way down
-        end.dx, end.dy, // then pull it right towards the button
-        end.dx, end.dy,
+        start.dx,
+        end.dy, // keep the curve vertical on the way down
+        end.dx,
+        end.dy, // then pull it right towards the button
+        end.dx,
+        end.dy,
       );
     canvas.drawPath(curve, stroke);
 

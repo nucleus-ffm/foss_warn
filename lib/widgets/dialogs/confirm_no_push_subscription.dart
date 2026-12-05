@@ -34,17 +34,6 @@ class _ConfirmNoPushDialogState extends ConsumerState<ConfirmNoPushDialog> {
         localizations.confirm_no_push_subscription_body_nothing,
     };
 
-    // announce the purpose of the dialog to screen readers once it is shown,
-    // otherwise only an (unlabelled) "dialog" is announced
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      SemanticsService.sendAnnouncement(
-        View.of(context),
-        "${localizations.confirm_no_push_subscription_headline}. $body",
-        Directionality.of(context),
-      );
-    });
-
     return Semantics(
       container: true,
       liveRegion: true,

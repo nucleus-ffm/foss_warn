@@ -224,9 +224,6 @@ class _PageProgressDots extends StatelessWidget {
                 height: 10.0,
                 width: 10.0,
                 decoration: BoxDecoration(
-                  // use theme colors instead of a fixed color bleached by
-                  // opacity so both dots keep a contrast of >= 3:1 against
-                  // the background (WCAG 1.4.11)
                   color: currentPage == index
                       ? Theme.of(context).colorScheme.primary
                       : Theme.of(context).colorScheme.outline,
