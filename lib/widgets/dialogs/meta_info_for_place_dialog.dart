@@ -59,21 +59,27 @@ class _DeletePlaceDialogState extends ConsumerState<MetaInfoForPlaceDialog> {
       ];
     }
 
-    return AlertDialog(
-      title: Text(
-        "${localizations.meta_info_for_place_dialog_headline} ${widget.myPlace.name}",
-      ),
-      content: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: generateMetaInfo(widget.myPlace),
-      ),
-      actions: <Widget>[
-        ElevatedButton(
-          onPressed: () => navigator.pop(),
-          child: Text(localizations.main_dialog_close),
+    final title =
+        "${localizations.meta_info_for_place_dialog_headline} ${widget.myPlace.name}";
+
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: title,
+      child: AlertDialog(
+        title: Text(title),
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: generateMetaInfo(widget.myPlace),
         ),
-      ],
+        actions: <Widget>[
+          ElevatedButton(
+            onPressed: () => navigator.pop(),
+            child: Text(localizations.main_dialog_close),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -21,43 +21,51 @@ class _SortByDialogState extends ConsumerState<SortByDialog> {
     var userPreferences = ref.watch(userPreferencesProvider);
     var userPreferencesService = ref.read(userPreferencesProvider.notifier);
 
-    return SimpleDialog(
-      title: Text(localizations.sorting_headline),
-      children: [
-        _buildSortTile(
-          title: localizations.sorting_by_date,
-          icon: Icons.date_range,
-          selected: userPreferences.sortWarningsBy == SortingCategories.data,
-          onTap: () {
-            userPreferencesService.setSortWarningsBy(SortingCategories.data);
-            _announceSelection(localizations.sorting_by_date);
-            navigator.pop();
-          },
-        ),
-        _buildSortTile(
-          title: localizations.sorting_by_warning_level,
-          icon: Icons.warning,
-          selected:
-              userPreferences.sortWarningsBy == SortingCategories.severity,
-          onTap: () {
-            userPreferencesService.setSortWarningsBy(
-              SortingCategories.severity,
-            );
-            _announceSelection(localizations.sorting_by_warning_level);
-            navigator.pop();
-          },
-        ),
-        _buildSortTile(
-          title: localizations.sorting_by_source,
-          icon: Icons.source,
-          selected: userPreferences.sortWarningsBy == SortingCategories.source,
-          onTap: () {
-            userPreferencesService.setSortWarningsBy(SortingCategories.source);
-            _announceSelection(localizations.sorting_by_source);
-            navigator.pop();
-          },
-        ),
-      ],
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: localizations.sorting_headline,
+      child: SimpleDialog(
+        title: Text(localizations.sorting_headline),
+        children: [
+          _buildSortTile(
+            title: localizations.sorting_by_date,
+            icon: Icons.date_range,
+            selected: userPreferences.sortWarningsBy == SortingCategories.data,
+            onTap: () {
+              userPreferencesService.setSortWarningsBy(SortingCategories.data);
+              _announceSelection(localizations.sorting_by_date);
+              navigator.pop();
+            },
+          ),
+          _buildSortTile(
+            title: localizations.sorting_by_warning_level,
+            icon: Icons.warning,
+            selected:
+                userPreferences.sortWarningsBy == SortingCategories.severity,
+            onTap: () {
+              userPreferencesService.setSortWarningsBy(
+                SortingCategories.severity,
+              );
+              _announceSelection(localizations.sorting_by_warning_level);
+              navigator.pop();
+            },
+          ),
+          _buildSortTile(
+            title: localizations.sorting_by_source,
+            icon: Icons.source,
+            selected:
+                userPreferences.sortWarningsBy == SortingCategories.source,
+            onTap: () {
+              userPreferencesService.setSortWarningsBy(
+                SortingCategories.source,
+              );
+              _announceSelection(localizations.sorting_by_source);
+              navigator.pop();
+            },
+          ),
+        ],
+      ),
     );
   }
 

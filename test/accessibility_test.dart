@@ -4,12 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foss_warn/class/class_app_state.dart';
 import 'package:foss_warn/class/class_area.dart';
+import 'package:foss_warn/class/class_bounding_box.dart';
+import 'package:foss_warn/class/class_fpas_place.dart';
 import 'package:foss_warn/class/class_info.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/class/class_warn_message.dart';
 import 'package:foss_warn/enums/category.dart';
 import 'package:foss_warn/enums/certainty.dart';
 import 'package:foss_warn/enums/message_type.dart';
+import 'package:foss_warn/enums/response_type.dart';
 import 'package:foss_warn/enums/scope.dart';
 import 'package:foss_warn/enums/severity.dart';
 import 'package:foss_warn/enums/status.dart';
@@ -18,9 +21,18 @@ import 'package:foss_warn/l10n/app_localizations.dart';
 import 'package:foss_warn/services/list_handler.dart';
 import 'package:foss_warn/services/warnings.dart';
 import 'package:foss_warn/views/my_places_view.dart';
+import 'package:foss_warn/widgets/dialogs/category_explanation.dart';
 import 'package:foss_warn/widgets/dialogs/choose_theme_dialog.dart';
 import 'package:foss_warn/widgets/dialogs/confirm_no_push_subscription.dart';
+import 'package:foss_warn/widgets/dialogs/delete_place_dialog.dart';
+import 'package:foss_warn/widgets/dialogs/disclaimer_dialog.dart';
+import 'package:foss_warn/widgets/dialogs/message_type_explanation.dart';
+import 'package:foss_warn/widgets/dialogs/no_up_distributor_found_dialog.dart';
+import 'package:foss_warn/widgets/dialogs/privacy_dialog.dart';
 import 'package:foss_warn/widgets/dialogs/sort_by_dialog.dart';
+import 'package:foss_warn/widgets/dialogs/warning_response_type_explanation.dart';
+import 'package:foss_warn/widgets/dialogs/warning_severity_explanation.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:foss_warn/widgets/connection_error_widget.dart';
 import 'package:foss_warn/widgets/warning_widget.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -237,8 +249,9 @@ void main() {
   });
 
   group('Issue 1: add-place confirmation popup is announced', () {
-    testWidgets('the dialog announces its headline and body', (tester) async {
-      final announcements = captureAnnouncements(tester);
+    testWidgets('the dialog exposes its headline and body as one label', (
+      tester,
+    ) async {
       await pumpWithLocalizations(
         tester,
         Scaffold(
@@ -261,10 +274,16 @@ void main() {
         find.text("No push-notification configured - continue?"),
         findsOneWidget,
       );
-      // when the dialog opens it announces its purpose (WCAG 4.1.3)
+      // The dialog is a live region with a combined title + body label, so
+      // screen readers announce what the dialog is about (WCAG 4.1.2/4.1.3).
       expect(
-        announcements,
-        contains(contains("No push-notification configured - continue?")),
+        find.bySemanticsLabel(
+          RegExp(
+            "^No push-notification configured - continue\\?\\. "
+            "FOSSWarn could not register for push notifications",
+          ),
+        ),
+        findsOneWidget,
       );
     });
   });
@@ -310,6 +329,90 @@ void main() {
         expect(find.byTooltip(name), findsOneWidget, reason: "missing $name");
         expect(find.bySemanticsLabel(name), findsAtLeastNWidgets(1));
       }
+    });
+  });
+
+  group('dialogs expose an accessible name', () {
+    testWidgets('disclaimer dialog', (tester) async {
+      await pumpWithLocalizations(tester, const DisclaimerDialog());
+      expect(find.bySemanticsLabel(RegExp("^Disclaimer\\.")), findsOneWidget);
+    });
+
+    testWidgets('category explanation dialog', (tester) async {
+      await pumpWithLocalizations(tester, const CategoryExplanation());
+      expect(
+        find.bySemanticsLabel(RegExp("^Explanation\\. Health: ")),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('warning level explanation dialog', (tester) async {
+      await pumpWithLocalizations(tester, const MessageTypeExplanation());
+      expect(
+        find.bySemanticsLabel(RegExp("^Warning levels\\. Attention: ")),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('severity explanation dialog', (tester) async {
+      await pumpWithLocalizations(tester, const WarningSeverityExplanation());
+      expect(find.bySemanticsLabel(RegExp("^Severity\\.")), findsOneWidget);
+    });
+
+    testWidgets('response type explanation dialog', (tester) async {
+      await pumpWithLocalizations(
+        tester,
+        const WarningResponseTypeExplanation(
+          responseTypes: [ResponseType.shelter],
+        ),
+      );
+      expect(
+        find.bySemanticsLabel(RegExp("^Response type\\. Shelter: ")),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('missing distributor dialog', (tester) async {
+      await pumpWithLocalizations(tester, const NoUPDistributorFoundDialog());
+      expect(
+        find.bySemanticsLabel(RegExp("^No push distributor found\\. ")),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('privacy dialog', (tester) async {
+      await pumpWithLocalizations(tester, const PrivacyDialog());
+      expect(
+        find.bySemanticsLabel(RegExp("^Privacy\\. FOSS Warn does not send")),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('delete place dialog', (tester) async {
+      final place = Place(
+        id: "place-1",
+        name: "Kreis Musterstadt",
+        boundingBox: BoundingBox(
+          minLatLng: const LatLng(50.0, 8.0),
+          maxLatLng: const LatLng(51.0, 9.0),
+        ),
+      );
+
+      await pumpWithLocalizations(tester, DeletePlaceDialog(myPlace: place));
+      expect(
+        find.bySemanticsLabel(RegExp("^Delete place\\?\\. ")),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('theme dialog', (tester) async {
+      await pumpWithLocalizations(tester, const ChooseThemeDialog());
+      expect(
+        find.bySemanticsLabel(
+          RegExp("^Select color theme\\. Choose accent color"),
+        ),
+        findsOneWidget,
+      );
     });
   });
 

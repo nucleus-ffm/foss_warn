@@ -41,24 +41,29 @@ class _AlertArchiveRetentionDialogState
       }
     }
 
-    return SimpleDialog(
-      title: Text(localizations.alert_archive_retention_title),
-      children: [
-        for (final months in retentionOptions)
-          ListTile(
-            title: Text(labelFor(months)),
-            leading: const Padding(
-              padding: EdgeInsets.all(8.0),
-              child: Icon(Icons.calendar_today_outlined),
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: localizations.alert_archive_retention_title,
+      child: SimpleDialog(
+        title: Text(localizations.alert_archive_retention_title),
+        children: [
+          for (final months in retentionOptions)
+            ListTile(
+              title: Text(labelFor(months)),
+              leading: const Padding(
+                padding: EdgeInsets.all(8.0),
+                child: Icon(Icons.calendar_today_outlined),
+              ),
+              selectedColor: theme.colorScheme.primary,
+              selected: userPreferences.alertArchiveRetentionMonths == months,
+              onTap: () {
+                userPreferencesService.setAlertArchiveRetentionMonths(months);
+                navigator.pop();
+              },
             ),
-            selectedColor: theme.colorScheme.primary,
-            selected: userPreferences.alertArchiveRetentionMonths == months,
-            onTap: () {
-              userPreferencesService.setAlertArchiveRetentionMonths(months);
-              navigator.pop();
-            },
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

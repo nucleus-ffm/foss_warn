@@ -20,89 +20,94 @@ class _FontSizeDialogState extends ConsumerState<FontSizeDialog> {
     var userPreferences = ref.watch(userPreferencesProvider);
     var userPreferencesService = ref.read(userPreferencesProvider.notifier);
 
-    return SimpleDialog(
-      title: Text(localizations.font_size_headline),
-      children: [
-        SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                title: Text(
-                  localizations.font_size_small,
-                  style: const TextStyle(fontSize: 12),
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: localizations.font_size_headline,
+      child: SimpleDialog(
+        title: Text(localizations.font_size_headline),
+        children: [
+          SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  title: Text(
+                    localizations.font_size_small,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  leading: const Padding(
+                    padding: EdgeInsets.all(8.0),
+                    child: Icon(Icons.abc),
+                  ),
+                  selectedColor: theme.colorScheme.primary,
+                  selected: userPreferences.warningFontSize == 12.0
+                      ? true
+                      : false,
+                  onTap: () {
+                    userPreferencesService.setWarningFontSize(12.0);
+                    navigator.pop();
+                  },
                 ),
-                leading: const Padding(
-                  padding: EdgeInsets.all(8.0),
-                  child: Icon(Icons.abc),
+                ListTile(
+                  title: Text(
+                    localizations.font_size_normal,
+                    style: const TextStyle(fontSize: 14),
+                  ),
+                  leading: const Padding(
+                    padding: EdgeInsets.all(8.0),
+                    child: Icon(Icons.abc),
+                  ),
+                  selectedColor: theme.colorScheme.primary,
+                  selected: userPreferences.warningFontSize == 14.0
+                      ? true
+                      : false,
+                  onTap: () {
+                    userPreferencesService.setWarningFontSize(14.0);
+                    navigator.pop();
+                  },
                 ),
-                selectedColor: theme.colorScheme.primary,
-                selected: userPreferences.warningFontSize == 12.0
-                    ? true
-                    : false,
-                onTap: () {
-                  userPreferencesService.setWarningFontSize(12.0);
-                  navigator.pop();
-                },
-              ),
-              ListTile(
-                title: Text(
-                  localizations.font_size_normal,
-                  style: const TextStyle(fontSize: 14),
+                ListTile(
+                  title: Text(
+                    localizations.font_size_big,
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                  leading: const Padding(
+                    padding: EdgeInsets.all(8.0),
+                    child: Icon(Icons.abc),
+                  ),
+                  selectedColor: theme.colorScheme.primary,
+                  selected: userPreferences.warningFontSize == 16.0
+                      ? true
+                      : false,
+                  onTap: () {
+                    userPreferencesService.setWarningFontSize(16.0);
+                    navigator.pop();
+                  },
                 ),
-                leading: const Padding(
-                  padding: EdgeInsets.all(8.0),
-                  child: Icon(Icons.abc),
+                ListTile(
+                  title: Text(
+                    localizations.font_size_very_big,
+                    style: const TextStyle(fontSize: 18),
+                  ),
+                  leading: const Padding(
+                    padding: EdgeInsets.all(8.0),
+                    child: Icon(Icons.abc),
+                  ),
+                  selectedColor: theme.colorScheme.secondary,
+                  selected: userPreferences.warningFontSize == 18.0
+                      ? true
+                      : false,
+                  onTap: () {
+                    userPreferencesService.setWarningFontSize(18.0);
+                    navigator.pop();
+                  },
                 ),
-                selectedColor: theme.colorScheme.primary,
-                selected: userPreferences.warningFontSize == 14.0
-                    ? true
-                    : false,
-                onTap: () {
-                  userPreferencesService.setWarningFontSize(14.0);
-                  navigator.pop();
-                },
-              ),
-              ListTile(
-                title: Text(
-                  localizations.font_size_big,
-                  style: const TextStyle(fontSize: 16),
-                ),
-                leading: const Padding(
-                  padding: EdgeInsets.all(8.0),
-                  child: Icon(Icons.abc),
-                ),
-                selectedColor: theme.colorScheme.primary,
-                selected: userPreferences.warningFontSize == 16.0
-                    ? true
-                    : false,
-                onTap: () {
-                  userPreferencesService.setWarningFontSize(16.0);
-                  navigator.pop();
-                },
-              ),
-              ListTile(
-                title: Text(
-                  localizations.font_size_very_big,
-                  style: const TextStyle(fontSize: 18),
-                ),
-                leading: const Padding(
-                  padding: EdgeInsets.all(8.0),
-                  child: Icon(Icons.abc),
-                ),
-                selectedColor: theme.colorScheme.secondary,
-                selected: userPreferences.warningFontSize == 18.0
-                    ? true
-                    : false,
-                onTap: () {
-                  userPreferencesService.setWarningFontSize(18.0);
-                  navigator.pop();
-                },
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

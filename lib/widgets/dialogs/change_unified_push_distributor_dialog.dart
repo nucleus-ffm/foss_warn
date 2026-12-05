@@ -70,53 +70,65 @@ class _ChangeUnifiedPushDistributorDialogState
     List<Map<String, String>> distributors,
     AppLocalizations localizations,
   ) {
-    return SimpleDialog(
-      title: Row(
-        mainAxisSize: MainAxisSize.min,
+    final body = distributors.isNotEmpty
+        ? localizations.change_unified_push_distributor_dialog_body
+        : localizations
+              .change_unified_push_distributor_dialog_body_no_distributor_found;
+
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label:
+          "${localizations.change_unified_push_distributor_dialog_title}. "
+          "$body",
+      child: SimpleDialog(
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Expanded(
+              child: Text(
+                localizations.change_unified_push_distributor_dialog_title,
+              ),
+            ),
+            IconButton(
+              onPressed: () => launchUrlInBrowser(
+                'https://docs.fosswarn.org/features/push_services/#select-your-push-service',
+              ),
+              icon: const Icon(Icons.help),
+              tooltip: localizations.alert_service_dialog_help_text,
+            ),
+          ],
+        ),
         children: [
-          Expanded(
-            child: Text(
-              localizations.change_unified_push_distributor_dialog_title,
-            ),
-          ),
-          IconButton(
-            onPressed: () => launchUrlInBrowser(
-              'https://docs.fosswarn.org/features/push_services/#select-your-push-service',
-            ),
-            icon: const Icon(Icons.help),
-            tooltip: localizations.alert_service_dialog_help_text,
+          Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: Text(
+                  localizations.change_unified_push_distributor_dialog_body,
+                ),
+              ),
+              ...distributors.isNotEmpty
+                  ? distributors.map<Widget>(
+                      (d) => Padding(
+                        padding: const EdgeInsets.all(3.0),
+                        child: ListTile(
+                          title: Text("${d["name"]} (${d["distributor"]})"),
+                          leading: const Icon(Icons.public),
+                          onTap: () => onDistributorTapped(d),
+                        ),
+                      ),
+                    )
+                  : [
+                      Text(
+                        localizations
+                            .change_unified_push_distributor_dialog_body_no_distributor_found,
+                      ),
+                    ],
+            ],
           ),
         ],
       ),
-      children: [
-        Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Text(
-                localizations.change_unified_push_distributor_dialog_body,
-              ),
-            ),
-            ...distributors.isNotEmpty
-                ? distributors.map<Widget>(
-                    (d) => Padding(
-                      padding: const EdgeInsets.all(3.0),
-                      child: ListTile(
-                        title: Text("${d["name"]} (${d["distributor"]})"),
-                        leading: const Icon(Icons.public),
-                        onTap: () => onDistributorTapped(d),
-                      ),
-                    ),
-                  )
-                : [
-                    Text(
-                      localizations
-                          .change_unified_push_distributor_dialog_body_no_distributor_found,
-                    ),
-                  ],
-          ],
-        ),
-      ],
     );
   }
 

@@ -615,6 +615,10 @@
         }
     },
     "troubleshoot_notification_reset_push_setup": "Reset push setup",
+    "troubleshoot_notification_register_for_push": "Register",
+    "@troubleshoot_notification_register_for_push": {
+        "description": "Button to register for push notifications"
+    },
     "troubleshoot_notification_unregister_for_push": "Unregister",
     "troubleshoot_notification_resubscribe": "Re-subscribe for places with new push config",
     "no_up_distributor_found_dialog_title": "No push distributor found",

@@ -40,91 +40,107 @@ class _ErrorDialogState extends ConsumerState<ErrorDialog> {
         if (snapshot.connectionState == ConnectionState.done) {
           if (snapshot.hasData) {
             final String log = snapshot.data!;
-            return AlertDialog(
-              title: Text(localization.error_dialog_headline),
-              content: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    localization.error_dialog_description,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  Text(localization.error_dialog_privacy),
-                  const SizedBox(height: 5),
-                  Text(
-                    localization.error_dialog_instruction_headline,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  Text(localization.error_dialog_instruction_body),
-                  const Padding(padding: EdgeInsets.all(8.0), child: Divider()),
-                  Expanded(
-                    child: Scrollbar(
-                      controller: _horizontal,
-                      thumbVisibility: true,
-                      trackVisibility: true,
-                      notificationPredicate: (notify) => notify.depth == 1,
-                      child: SingleChildScrollView(
-                        controller: _vertical,
-                        scrollDirection: Axis.vertical,
+            return Semantics(
+              container: true,
+              liveRegion: true,
+              label:
+                  "${localization.error_dialog_headline}. "
+                  "${localization.error_dialog_description}",
+              child: AlertDialog(
+                title: Text(localization.error_dialog_headline),
+                content: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      localization.error_dialog_description,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(localization.error_dialog_privacy),
+                    const SizedBox(height: 5),
+                    Text(
+                      localization.error_dialog_instruction_headline,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(localization.error_dialog_instruction_body),
+                    const Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: Divider(),
+                    ),
+                    Expanded(
+                      child: Scrollbar(
+                        controller: _horizontal,
+                        thumbVisibility: true,
+                        trackVisibility: true,
+                        notificationPredicate: (notify) => notify.depth == 1,
                         child: SingleChildScrollView(
-                          controller: _horizontal,
-                          scrollDirection: Axis.horizontal,
-                          child: Text(log),
+                          controller: _vertical,
+                          scrollDirection: Axis.vertical,
+                          child: SingleChildScrollView(
+                            controller: _horizontal,
+                            scrollDirection: Axis.horizontal,
+                            child: Text(log),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Row(
-                    children: [
-                      Checkbox(
-                        value: !appState.error,
-                        onChanged: (value) {
-                          setState(() {
-                            var appStateService = ref.read(
-                              appStateProvider.notifier,
-                            );
-                            appStateService.setError(!(value ?? true));
-                          });
-                        },
+                    MergeSemantics(
+                      child: Row(
+                        children: [
+                          Checkbox(
+                            value: !appState.error,
+                            onChanged: (value) {
+                              setState(() {
+                                var appStateService = ref.read(
+                                  appStateProvider.notifier,
+                                );
+                                appStateService.setError(!(value ?? true));
+                              });
+                            },
+                          ),
+                          Expanded(
+                            child: Text(
+                              localization.error_dialog_hide_error_bar,
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(localization.error_dialog_hide_error_bar),
-                    ],
+                    ),
+                  ],
+                ),
+                actions: <Widget>[
+                  TextButton(
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: log));
+                      final snackBar = SnackBar(
+                        content: Text(
+                          localization.error_dialog_copy_success,
+                          style: const TextStyle(color: Colors.black),
+                        ),
+                        backgroundColor: Colors.green[100],
+                      );
+                      Navigator.of(context).pop();
+                      ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                    },
+                    child: Text(
+                      localization.error_dialog_copy,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.secondary,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    child: Text(
+                      localization.main_dialog_close,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.secondary,
+                      ),
+                    ),
                   ),
                 ],
               ),
-              actions: <Widget>[
-                TextButton(
-                  onPressed: () {
-                    Clipboard.setData(ClipboardData(text: log));
-                    final snackBar = SnackBar(
-                      content: Text(
-                        localization.error_dialog_copy_success,
-                        style: const TextStyle(color: Colors.black),
-                      ),
-                      backgroundColor: Colors.green[100],
-                    );
-                    Navigator.of(context).pop();
-                    ScaffoldMessenger.of(context).showSnackBar(snackBar);
-                  },
-                  child: Text(
-                    localization.error_dialog_copy,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.secondary,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: Text(
-                    localization.main_dialog_close,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.secondary,
-                    ),
-                  ),
-                ),
-              ],
             );
           } else {
             debugPrint("Error getting system information: ${snapshot.error}");
