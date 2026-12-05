@@ -16,6 +16,8 @@ allprojects {
 rootProject.layout.buildDirectory = "../build"
 subprojects {
     project.layout.buildDirectory = "${rootProject.layout.buildDirectory.asFile.get()}/${project.name}"
+}
+subprojects {
     project.evaluationDependsOn(":app")
 }
 
