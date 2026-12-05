@@ -5,6 +5,7 @@ import 'package:foss_warn/routes.dart';
 import 'package:foss_warn/l10n/app_localizations.dart';
 import 'package:foss_warn/services/legacy_handler.dart';
 
+import 'class/class_error_logger.dart';
 import 'class/class_notification_service.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -21,7 +22,21 @@ Future<void> main() async {
   if (!showWelcomeScreen) {
     // do not ask for notification permission before the user finished the
     // welcome dialog
-    await NotificationService().init();
+    try {
+      await NotificationService().init();
+    } catch (e, stackTrace) {
+      // A failed notification setup must not prevent the app from starting.
+      debugPrint("Error while initializing notifications: $e");
+      try {
+        await ErrorLogger.writeLog(
+          "main.dart",
+          "Error while initializing notifications",
+          "$e\n$stackTrace",
+        );
+      } catch (_) {
+        // Logging failures must not block startup either.
+      }
+    }
   }
 
   runApp(const ProviderScope(child: FOSSWarn()));
