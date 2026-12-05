@@ -32,6 +32,7 @@ import 'package:foss_warn/widgets/dialogs/privacy_dialog.dart';
 import 'package:foss_warn/widgets/dialogs/sort_by_dialog.dart';
 import 'package:foss_warn/widgets/dialogs/warning_response_type_explanation.dart';
 import 'package:foss_warn/widgets/dialogs/warning_severity_explanation.dart';
+import 'package:foss_warn/widgets/notification_preferences_list_tile_widget.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:foss_warn/widgets/connection_error_widget.dart';
 import 'package:foss_warn/widgets/warning_widget.dart';
@@ -413,6 +414,30 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+  });
+
+  group('notification severity slider', () {
+    testWidgets('announces the localized severity instead of a percentage', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpWithLocalizations(
+        tester,
+        const Scaffold(
+          body: NotificationPreferencesListTileWidget(name: "Weather"),
+        ),
+      );
+
+      final slider = find.byType(Slider);
+      expect(slider, findsOneWidget);
+
+      final data = tester.getSemantics(slider).getSemanticsData();
+      expect(data.label, "Minimum severity to notify");
+      expect(data.value, "Minor Messages");
+      expect(data.value, isNot(contains("%")));
+      expect(data.flagsCollection.isSlider, isTrue);
+      handle.dispose();
     });
   });
 

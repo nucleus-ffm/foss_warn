@@ -367,6 +367,7 @@
     "warning_widget_unread": "Unread",
     "legacy_warning_dialog_title": "Version updated to",
     "legacy_warning_dialog_text": "FOSS Warn has been upgraded to its latest iteration, introducing several changes. One of them is a map view, which displays the area of an alert on a map.\nAs part of this update, FOSSWarn utilizes an updated list of places. Therefore, you have to migrate from old places to new ones. The process should automatically work if you press the `start auto migration` button. It will remove the old places and will try to add the same place from the new list. Some places may not be available anymore as the old list contains some nonvalid places. Please check if all your selected places are migrated successfully and add missing places manually.\n\nWe apologize for any inconvenience.",
+    "notification_settings_slider_label": "Minimum severity to notify",
     "notification_settings_slidervalue_extreme": "extreme",
     "notification_settings_slidervalue_moderate": "moderate",
     "notification_settings_slidervalue_severe": "severe",
