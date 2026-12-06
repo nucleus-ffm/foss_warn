@@ -32,8 +32,10 @@ bool backgroundSelfCheck(UserPreferences userPreferences) {
   return false;
 }
 
-final pollingProvider = StreamProvider.autoDispose(
-  (ref) => Stream.periodic(const Duration(seconds: 30)),
+// Each event has to carry a different value, otherwise Riverpod filters the
+// identical states and only the first tick would trigger a self check.
+final pollingProvider = StreamProvider.autoDispose<int>(
+  (ref) => Stream.periodic(const Duration(seconds: 30), (tick) => tick),
 );
 
 /// Provider to periodically check in the background the push  notification setup
