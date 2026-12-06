@@ -262,10 +262,22 @@ List<WarnMessage> _newestFirst(List<WarnMessage> alerts) {
 final alertArchiveStoreProvider = FutureProvider<AlertArchiveStore>((
   ref,
 ) async {
+  // Keep the retention in a local variable instead of reading it through the
+  // provider Ref later. The Ref is disposed with the container, but an archive
+  // write started before that can still be in flight.
+  var retentionMonths = ref
+      .read(userPreferencesProvider)
+      .alertArchiveRetentionMonths;
+  ref.listen(
+    userPreferencesProvider.select(
+      (preferences) => preferences.alertArchiveRetentionMonths,
+    ),
+    (_, next) => retentionMonths = next,
+  );
+
   return AlertArchiveStore(
     file: File(await _archiveFilePath()),
-    retentionMonths: () =>
-        ref.read(userPreferencesProvider).alertArchiveRetentionMonths,
+    retentionMonths: () => retentionMonths,
   );
 });
 

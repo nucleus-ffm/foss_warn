@@ -12,24 +12,29 @@ import '../class/class_warn_message.dart';
 ///
 /// This resolves once and is not refreshed afterwards, so it is only good for
 /// the initial load. The current places are in [myPlacesProvider].
-final cachedPlacesProvider = FutureProvider<List<Place>>((ref) async {
-  final preferences = SharedPreferencesState.instance;
+final cachedPlacesProvider = FutureProvider<List<Place>>(
+  (ref) async {
+    final preferences = SharedPreferencesState.instance;
 
-  if (preferences.containsKey("MyPlacesListAsJson")) {
-    List<dynamic> data = jsonDecode(
-      preferences.getString("MyPlacesListAsJson")!,
-    );
+    if (preferences.containsKey("MyPlacesListAsJson")) {
+      List<dynamic> data = jsonDecode(
+        preferences.getString("MyPlacesListAsJson")!,
+      );
 
-    List<Place> newPlaces = [];
-    for (int i = 0; i < data.length; i++) {
-      newPlaces.add(Place.fromJson(data[i]));
+      List<Place> newPlaces = [];
+      for (int i = 0; i < data.length; i++) {
+        newPlaces.add(Place.fromJson(data[i]));
+      }
+
+      return newPlaces;
     }
 
-    return newPlaces;
-  }
-
-  return [];
-});
+    return [];
+  },
+  // Reading the local list is not a transient operation. Retrying a broken
+  // payload would only delay the error and keep the app in the loading state.
+  retry: (_, _) => null,
+);
 
 final myPlacesProviderAsync =
     AsyncNotifierProvider<MyPlacesNotifier, List<Place>>(MyPlacesNotifier.new);

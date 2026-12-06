@@ -58,142 +58,161 @@ final processedAlertsProvider =
 /// will be retrieved from cache instead. The result of the fetch lands in
 /// [processedAlertsProvider]; this provider returns nothing and only exists so
 /// the UI can watch its [AsyncValue] for the loading and error state.
-final alertsFutureProvider = FutureProvider<void>((ref) async {
-  var alertApi = ref.read(alertApiProvider);
-  List<Place> places = ref.read(myPlacesProvider);
-  if (places.isEmpty && !ref.read(cachedPlacesProvider).hasValue) {
-    // make sure that we can wait until we get some places back
-    // as fallback and for the background process
-    await ref.read(cachedPlacesProvider.future);
-    places = ref.read(myPlacesProvider);
-  }
+final alertsFutureProvider = FutureProvider<void>(
+  (ref) async {
+    var alertApi = ref.read(alertApiProvider);
+    List<Place> places = ref.read(myPlacesProvider);
+    if (places.isEmpty && !ref.read(cachedPlacesProvider).hasValue) {
+      // make sure that we can wait until we get some places back
+      // as fallback and for the background process
+      await ref.read(cachedPlacesProvider.future);
+      places = ref.read(myPlacesProvider);
+    }
 
-  if (places.isEmpty) {
-    // nothing to fetch, so nothing can be out of date either
-    ref.read(appStateProvider.notifier).setAreWarningsFromCache(false);
-    return;
-  }
+    if (places.isEmpty) {
+      // nothing to fetch, so nothing can be out of date either
+      ref.read(appStateProvider.notifier).setAreWarningsFromCache(false);
+      return;
+    }
 
-  // Fetch all available alerts
-  List<AlertApiResult> retrievedAlerts;
+    // Fetch all available alerts
+    List<AlertApiResult> retrievedAlerts;
 
-  /// fetch alerts for one place and catch invalid subscriptions errors
-  Future<List<AlertApiResult>> getAlertForOnePlace(
-    Place place,
-    AppState appState,
-  ) async {
-    if (place.isExpired) {
-      // the places has expired, We can not fetch for alerts until we resubscribed again
-      return [];
+    /// fetch alerts for one place and catch invalid subscriptions errors
+    Future<List<AlertApiResult>> getAlertForOnePlace(
+      Place place,
+      AppState appState,
+    ) async {
+      if (place.isExpired) {
+        // the places has expired, We can not fetch for alerts until we resubscribed again
+        return [];
+      }
+
+      try {
+        return await alertApi.getAlerts(place: place, appState: appState);
+      } on InvalidSubscriptionError {
+        // set expired to true
+        // reload places list to check if the user deleted the place
+        // in the meantime
+        var currentPlaces = ref.read(myPlacesProvider);
+        if (!currentPlaces.contains(place)) return [];
+        await ref
+            .read(myPlacesProvider.notifier)
+            .set(currentPlaces.updateEntry(place.copyWith(isExpired: true)));
+        return [];
+      }
     }
 
     try {
-      return await alertApi.getAlerts(place: place, appState: appState);
-    } on InvalidSubscriptionError {
-      // set expired to true
-      // reload places list to check if the user deleted the place
-      // in the meantime
-      var currentPlaces = ref.read(myPlacesProvider);
-      if (!currentPlaces.contains(place)) return [];
-      await ref
-          .read(myPlacesProvider.notifier)
-          .set(currentPlaces.updateEntry(place.copyWith(isExpired: true)));
-      return [];
+      List<List<({String alertId, String placeId})>> alertsForPlaces =
+          await Future.wait([
+            for (var place in places) ...[
+              getAlertForOnePlace(place, ref.read(appStateProvider)),
+            ],
+          ]);
+
+      // Combine alerts for the individual places into a single list
+      retrievedAlerts = alertsForPlaces.reduce(
+        (value, element) => value + element,
+      );
+    } catch (e) {
+      debugPrint("[warnings] Tried to get alerts forPlaces and failed with $e");
+      ref.read(appStateProvider.notifier).setAreWarningsFromCache(true);
+      throw AlertRetrievalError();
     }
-  }
 
-  try {
-    List<List<({String alertId, String placeId})>> alertsForPlaces =
-        await Future.wait([
-          for (var place in places) ...[
-            getAlertForOnePlace(place, ref.read(appStateProvider)),
-          ],
-        ]);
+    var previouslyCachedAlerts = ref.read(processedAlertsProvider);
 
-    // Combine alerts for the individual places into a single list
-    retrievedAlerts = alertsForPlaces.reduce(
-      (value, element) => value + element,
-    );
-  } catch (e) {
-    debugPrint("[warnings] Tried to get alerts forPlaces and failed with $e");
-    ref.read(appStateProvider.notifier).setAreWarningsFromCache(true);
-    throw AlertRetrievalError();
-  }
-
-  var previouslyCachedAlerts = ref.read(processedAlertsProvider);
-
-  // Determine which alerts we don't already know about
-  var newAlerts = <AlertApiResult>[];
-  for (AlertApiResult alert in retrievedAlerts) {
-    if (!previouslyCachedAlerts.any(
-      (oldAlert) =>
-          oldAlert.fpasId == alert.alertId && oldAlert.placeId == alert.placeId,
-    )) {
-      newAlerts.add(alert);
-    }
-  }
-
-  // Only get detail for new results
-  // fetch all alerts in parallel and skip failed alerts
-  final List<WarnMessage> newAlertsDetails = (await Future.wait(
-    newAlerts.map((alert) async {
-      try {
-        return await alertApi.getAlertDetail(
-          alertId: alert.alertId,
-          placeId: alert.placeId,
-        );
-      } catch (e) {
-        ErrorLogger.writeLog(
-          "warnings.dart",
-          "Get alert detail (${alert.alertId}) failed",
-          e.toString(),
-        );
-
-        return null;
+    // Determine which alerts we don't already know about
+    var newAlerts = <AlertApiResult>[];
+    for (AlertApiResult alert in retrievedAlerts) {
+      if (!previouslyCachedAlerts.any(
+        (oldAlert) =>
+            oldAlert.fpasId == alert.alertId &&
+            oldAlert.placeId == alert.placeId,
+      )) {
+        newAlerts.add(alert);
       }
-    }),
-  )).whereType<WarnMessage>().toList();
-
-  // report a failed detail fetch, but do not keep the error around once a
-  // later cycle went through cleanly
-  ref
-      .read(appStateProvider.notifier)
-      .setError(newAlertsDetails.length != newAlerts.length);
-
-  // add new alert to the processed alerts
-  for (WarnMessage alert in newAlertsDetails) {
-    ref.read(processedAlertsProvider.notifier).updateAlert(alert);
-    if (ref.read(userPreferencesProvider).alertArchive) {
-      // archiving is best-effort: the store serializes all writes internally
-      // (dedup + atomic replace), so several alerts arriving at once are safe.
-      // Errors are swallowed on purpose - a failing archive must never break
-      // the live alert pipeline.
-      unawaited(_archiveAlert(ref, alert));
     }
-  }
 
-  var cachedAlerts = ref.read(processedAlertsProvider);
-  for (WarnMessage alert in cachedAlerts) {
-    if (!retrievedAlerts.any(
-          (apiResult) =>
-              alert.fpasId == apiResult.alertId &&
-              alert.placeId == apiResult.placeId,
-        ) &&
-        alert.placeId != constants.noPlaceId) {
-      // the alert is not in the server response anymore, remove cached alert
-      ref.read(processedAlertsProvider.notifier).deleteAlert(alert);
+    // Only get detail for new results
+    // fetch all alerts in parallel and skip failed alerts
+    final List<WarnMessage> newAlertsDetails = (await Future.wait(
+      newAlerts.map((alert) async {
+        try {
+          return await alertApi.getAlertDetail(
+            alertId: alert.alertId,
+            placeId: alert.placeId,
+          );
+        } catch (e) {
+          ErrorLogger.writeLog(
+            "warnings.dart",
+            "Get alert detail (${alert.alertId}) failed",
+            e.toString(),
+          );
+
+          return null;
+        }
+      }),
+    )).whereType<WarnMessage>().toList();
+
+    // report a failed detail fetch, but do not keep the error around once a
+    // later cycle went through cleanly
+    ref
+        .read(appStateProvider.notifier)
+        .setError(newAlertsDetails.length != newAlerts.length);
+
+    // add new alert to the processed alerts
+    for (WarnMessage alert in newAlertsDetails) {
+      ref.read(processedAlertsProvider.notifier).updateAlert(alert);
+      if (ref.read(userPreferencesProvider).alertArchive) {
+        // archiving is best-effort: the store serializes all writes internally
+        // (dedup + atomic replace), so several alerts arriving at once are safe.
+        // Errors are swallowed on purpose - a failing archive must never break
+        // the live alert pipeline.
+        unawaited(_archiveAlert(ref, alert));
+      }
     }
-  }
 
-  // we have once fetched alerts, we do not need to display the loading scree again.
-  var appStateService = ref.read(appStateProvider.notifier);
-  appStateService.setIsFirstFetch(false);
-  // reset no internet flag
-  ref.read(appStateProvider.notifier).setAreWarningsFromCache(false);
-});
+    var cachedAlerts = ref.read(processedAlertsProvider);
+    for (WarnMessage alert in cachedAlerts) {
+      if (!retrievedAlerts.any(
+            (apiResult) =>
+                alert.fpasId == apiResult.alertId &&
+                alert.placeId == apiResult.placeId,
+          ) &&
+          alert.placeId != constants.noPlaceId) {
+        // the alert is not in the server response anymore, remove cached alert
+        ref.read(processedAlertsProvider.notifier).deleteAlert(alert);
+      }
+    }
 
-final alertPollingProvider = StreamProvider.autoDispose(
-  (ref) => Stream.periodic(const Duration(seconds: 5)),
+    // we have once fetched alerts, we do not need to display the loading scree again.
+    var appStateService = ref.read(appStateProvider.notifier);
+    appStateService.setIsFirstFetch(false);
+    // reset no internet flag
+    ref.read(appStateProvider.notifier).setAreWarningsFromCache(false);
+  },
+  // The polling loop already refetches every few seconds. Riverpod's default
+  // automatic retry would stack another ten attempts on top of that and
+  // amplify requests while the server is unreachable.
+  retry: (_, _) => null,
+);
+
+/// How often the alerts are polled while the app is in the foreground.
+/// Used for testing
+final alertPollingIntervalProvider = Provider<Duration>(
+  (ref) => const Duration(seconds: 5),
+);
+
+/// Emits a new value once per [alertPollingIntervalProvider] to trigger a
+/// fetch of the alerts.
+///
+/// Every event must carry a different value otherwise it is not considered a
+/// state change and nothing is updated.
+final alertPollingProvider = StreamProvider.autoDispose<int>(
+  (ref) =>
+      Stream.periodic(ref.watch(alertPollingIntervalProvider), (tick) => tick),
 );
 
 /// Provides the complete list of alerts for subscribed places, ready to be
