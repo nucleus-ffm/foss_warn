@@ -96,10 +96,15 @@ Future<void> backgroundPollingCallback() async {
       "Background update has failed at $endTime after ${endTime.difference(startTime)} in isolate $isolateId dues to $e \n $stack",
     );
   } finally {
-    container.dispose();
     final DateTime endTime = DateTime.now();
+    // Read this before disposing the container: reading a provider from a
+    // disposed container throws.
+    final showDebugNotification = container
+        .read(userPreferencesProvider)
+        .showDebugNotification;
+    container.dispose();
     //@TODO(Nucleus): Introduce a new debug flag for that
-    if (container.read(userPreferencesProvider).showDebugNotification) {
+    if (showDebugNotification) {
       await ErrorLogger.writeLog(
         "alarm_manager.dart",
         "Background update info",
