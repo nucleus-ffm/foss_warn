@@ -290,6 +290,20 @@ class Area {
     return result;
   }
 
+  /// GeoJsonLayer.memory only accepts a Feature or FeatureCollection as root.
+  /// Older cached alerts can contain a bare geometry at the root, so wrap it
+  /// into a Feature before handing it to the layer.
+  static Map<String, dynamic> _normalizeGeoJson(Map<String, dynamic> data) {
+    const supportedRootTypes = {'Feature', 'FeatureCollection'};
+    if (supportedRootTypes.contains(data['type'])) return data;
+
+    return <String, dynamic>{
+      'type': 'Feature',
+      'geometry': data,
+      'properties': <String, dynamic>{},
+    };
+  }
+
   /// create a list of polygons from a list of areas
   //  default color: 0xFFB01917
   //  default borderColor: 0xFFFB8C00
@@ -301,7 +315,7 @@ class Area {
       return areas.map((area) {
         final data = jsonDecode(area.geoJson) as Map<String, dynamic>;
         return GeoJsonLayer.memory(
-          data,
+          _normalizeGeoJson(data),
           styleDefaults: const GeoJsonStyleDefaults(
             fillColor: Color(0x33B01917),
             strokeColor: Color(0xFFFB8C00),
