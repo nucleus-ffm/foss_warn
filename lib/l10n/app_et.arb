@@ -700,5 +700,17 @@
     "notification_channel_group_other_name": "Muud teavitused",
     "notification_channel_group_other_description": "Sisaldab kõiki muid teavituskanaleid",
     "about_release_notes": "Muudatuste logi",
-    "about_release_notes_subtitle": "Uuri, mis on selle versiooniga muutunud."
+    "about_release_notes_subtitle": "Uuri, mis on selle versiooniga muutunud.",
+    "alert_archive_retention_unlimited": "Säilita kõik",
+    "alert_archive_retention_months": "{months, plural, =1{1 kuu} other{{months} kuud}}",
+    "@alert_archive_retention_months": {
+        "placeholders": {
+            "months": {
+                "type": "int"
+            }
+        }
+    },
+    "settings_alert_archive_retention_title": "Arhiivi säilitamise aeg",
+    "alert_archive_retention_title": "Kui kaua peaksid ohu- ja häireteated säilima arhiivis?",
+    "alert_archive_view_error": "Viga ohu- ja häireteadete arhiivi laadimisel."
 }
