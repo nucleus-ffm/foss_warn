@@ -48,7 +48,9 @@ class _LogFileViewerState extends State<LogFileViewer> {
           children: [
             Text(localization.error_log_viewer_headline),
             FutureBuilder<String>(
-              future: ErrorLogger.readLog(),
+              future: ErrorLogger.readLog(
+                errorMessage: localization.error_log_read_failed,
+              ),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.done) {
                   if (snapshot.hasData) {
@@ -120,7 +122,9 @@ class _LogFileViewerState extends State<LogFileViewer> {
                                 onPressed: () {
                                   setState(() {});
                                 },
-                                child: const Text("Refresh"),
+                                child: Text(
+                                  localization.error_log_viewer_refresh,
+                                ),
                               ),
                             ],
                           ),
@@ -131,9 +135,9 @@ class _LogFileViewerState extends State<LogFileViewer> {
                     debugPrint(
                       "Error getting system information: ${snapshot.error}",
                     );
-                    return const Text(
-                      "Error",
-                      style: TextStyle(color: Colors.red),
+                    return Text(
+                      localization.generic_error,
+                      style: const TextStyle(color: Colors.red),
                     );
                   }
                 } else {

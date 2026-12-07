@@ -46,63 +46,78 @@ class LoadingScreen {
 
     final overlay = OverlayEntry(
       builder: (context) {
-        return Material(
-          color: Colors.black.withAlpha(150),
-          child: Center(
-            child: Container(
-              constraints: BoxConstraints(
-                maxWidth: size.width * .8,
-                maxHeight: size.width * .8,
-                minWidth: size.width * .5,
-              ),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.tertiaryContainer,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: StreamBuilder(
-                    stream: textController.stream,
-                    builder: (context, snapshot) {
-                      if (snapshot.hasData) {
-                        if (_resultState) {
-                          return Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const SizedBox(height: 10),
-                              const Icon(Icons.error_outline),
-                              const SizedBox(height: 10),
-                              Text(
-                                snapshot.requireData.toString(),
-                                style: Theme.of(context).textTheme.bodyMedium,
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  hide();
-                                },
-                                child: Text(localization.main_dialog_close),
-                              ),
-                            ],
-                          );
+        return BlockSemantics(
+          child: Material(
+            color: Colors.black.withAlpha(150),
+            child: Center(
+              child: Container(
+                constraints: BoxConstraints(
+                  maxWidth: size.width * .8,
+                  maxHeight: size.width * .8,
+                  minWidth: size.width * .5,
+                ),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.tertiaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: StreamBuilder(
+                      stream: textController.stream,
+                      builder: (context, snapshot) {
+                        if (snapshot.hasData) {
+                          if (_resultState) {
+                            return Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const SizedBox(height: 10),
+                                const Icon(Icons.error_outline),
+                                const SizedBox(height: 10),
+                                Semantics(
+                                  liveRegion: true,
+                                  child: Text(
+                                    snapshot.requireData.toString(),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium,
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    hide();
+                                  },
+                                  child: Text(localization.main_dialog_close),
+                                ),
+                              ],
+                            );
+                          } else {
+                            return Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const SizedBox(height: 10),
+                                CircularProgressIndicator(
+                                  semanticsLabel:
+                                      localization.loading_screen_loading,
+                                ),
+                                const SizedBox(height: 10),
+                                Semantics(
+                                  liveRegion: true,
+                                  child: Text(
+                                    snapshot.requireData.toString(),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium,
+                                  ),
+                                ),
+                              ],
+                            );
+                          }
                         } else {
-                          return Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const SizedBox(height: 10),
-                              const CircularProgressIndicator(),
-                              const SizedBox(height: 10),
-                              Text(
-                                snapshot.requireData.toString(),
-                                style: Theme.of(context).textTheme.bodyMedium,
-                              ),
-                            ],
-                          );
+                          return Container();
                         }
-                      } else {
-                        return Container();
-                      }
-                    },
+                      },
+                    ),
                   ),
                 ),
               ),

@@ -25,125 +25,135 @@ class _NotificationTroubleshootDialogState
     var navigator = Navigator.of(context);
     var userPreferences = ref.watch(userPreferencesProvider);
 
-    return AlertDialog(
-      title: Text(localizations.troubleshoot_notification_title),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              localizations.troubleshoot_notification_register_state(
-                userPreferences.unifiedPushRegistered,
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: localizations.troubleshoot_notification_title,
+      child: AlertDialog(
+        title: Text(localizations.troubleshoot_notification_title),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                localizations.troubleshoot_notification_register_state(
+                  userPreferences.unifiedPushRegistered,
+                ),
               ),
-            ),
-            Text(
-              localizations.troubleshoot_notification_current_endpoint(
-                userPreferences.unifiedPushEndpoint,
+              Text(
+                localizations.troubleshoot_notification_current_endpoint(
+                  userPreferences.unifiedPushEndpoint,
+                ),
               ),
-            ),
-            Text(
-              localizations.troubleshoot_notification_current_vapid_key(
-                userPreferences.webPushVapidKey,
+              Text(
+                localizations.troubleshoot_notification_current_vapid_key(
+                  userPreferences.webPushVapidKey,
+                ),
               ),
-            ),
-            Text(
-              localizations.troubleshoot_notification_current_public_key(
-                (userPreferences.webPushPublicKey),
+              Text(
+                localizations.troubleshoot_notification_current_public_key(
+                  (userPreferences.webPushPublicKey),
+                ),
               ),
-            ),
-            Text(
-              localizations.troubleshoot_notification_current_auth_key(
-                (userPreferences.webPushAuthKey),
+              Text(
+                localizations.troubleshoot_notification_current_auth_key(
+                  (userPreferences.webPushAuthKey),
+                ),
               ),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                var unifiedPushHandler = ref.read(unifiedPushHandlerProvider);
-                // @TODO(Nucleus): Calling onUnregistered shouldn't be necessary, but it currently is
-                await unifiedPushHandler.unregisterDistributor();
-                unifiedPushHandler.onUnregistered(
-                  constants.unifiedPushInstance,
-                );
-              },
-              child: Text(
-                localizations.troubleshoot_notification_unregister_for_push,
+              ElevatedButton(
+                onPressed: () async {
+                  var unifiedPushHandler = ref.read(unifiedPushHandlerProvider);
+                  // @TODO(Nucleus): Calling onUnregistered shouldn't be necessary, but it currently is
+                  await unifiedPushHandler.unregisterDistributor();
+                  unifiedPushHandler.onUnregistered(
+                    constants.unifiedPushInstance,
+                  );
+                },
+                child: Text(
+                  localizations.troubleshoot_notification_unregister_for_push,
+                ),
               ),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                var unifiedPushHandler = ref.read(unifiedPushHandlerProvider);
-                unifiedPushHandler.setupUnifiedPush(context, ref);
-              },
-              child: const Text("register"),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                var unifiedPushHandler = ref.read(unifiedPushHandlerProvider);
-                unifiedPushHandler.unregisterDistributor();
-                unifiedPushHandler.onUnregistered(
-                  constants.unifiedPushInstance,
-                );
-                if (!context.mounted) return;
-                unifiedPushHandler.setupUnifiedPush(context, ref);
-              },
-              child: Text(
-                localizations.troubleshoot_notification_reset_push_setup,
+              ElevatedButton(
+                onPressed: () async {
+                  var unifiedPushHandler = ref.read(unifiedPushHandlerProvider);
+                  unifiedPushHandler.setupUnifiedPush(context, ref);
+                },
+                child: Text(
+                  localizations.troubleshoot_notification_register_for_push,
+                ),
               ),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                LoadingScreen.instance().show(
-                  context: context,
-                  text: localizations.loading_screen_loading,
-                );
-                await resubscribeForAllArea(context, ref);
-              },
-              child: Text(localizations.troubleshoot_notification_resubscribe),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                const Icon(Icons.open_in_browser),
-                Flexible(
-                  fit: FlexFit.loose,
-                  child: TextButton(
-                    onPressed: () => launchUrlInBrowser(
-                      'https://docs.fosswarn.org/features/push_services/',
-                    ),
-                    child: Text(
-                      localizations
-                          .no_up_distributor_found_up_explanation_button,
+              ElevatedButton(
+                onPressed: () async {
+                  var unifiedPushHandler = ref.read(unifiedPushHandlerProvider);
+                  unifiedPushHandler.unregisterDistributor();
+                  unifiedPushHandler.onUnregistered(
+                    constants.unifiedPushInstance,
+                  );
+                  if (!context.mounted) return;
+                  unifiedPushHandler.setupUnifiedPush(context, ref);
+                },
+                child: Text(
+                  localizations.troubleshoot_notification_reset_push_setup,
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () async {
+                  LoadingScreen.instance().show(
+                    context: context,
+                    text: localizations.loading_screen_loading,
+                  );
+                  await resubscribeForAllArea(context, ref);
+                },
+                child: Text(
+                  localizations.troubleshoot_notification_resubscribe,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  const Icon(Icons.open_in_browser),
+                  Flexible(
+                    fit: FlexFit.loose,
+                    child: TextButton(
+                      onPressed: () => launchUrlInBrowser(
+                        'https://docs.fosswarn.org/features/push_services/',
+                      ),
+                      child: Text(
+                        localizations
+                            .no_up_distributor_found_up_explanation_button,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            Row(
-              children: [
-                const Icon(Icons.open_in_browser),
-                Flexible(
-                  fit: FlexFit.loose,
-                  child: TextButton(
-                    onPressed: () => launchUrlInBrowser(
-                      'https://f-droid.org/de/packages/io.heckel.ntfy/',
-                    ),
-                    child: Text(
-                      localizations.no_up_distributor_found_direct_link_to_ntfy,
+                ],
+              ),
+              Row(
+                children: [
+                  const Icon(Icons.open_in_browser),
+                  Flexible(
+                    fit: FlexFit.loose,
+                    child: TextButton(
+                      onPressed: () => launchUrlInBrowser(
+                        'https://f-droid.org/de/packages/io.heckel.ntfy/',
+                      ),
+                      child: Text(
+                        localizations
+                            .no_up_distributor_found_direct_link_to_ntfy,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => navigator.pop(),
+            child: Text(localizations.main_dialog_close),
+          ),
+        ],
       ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => navigator.pop(),
-          child: Text(localizations.main_dialog_close),
-        ),
-      ],
     );
   }
 }

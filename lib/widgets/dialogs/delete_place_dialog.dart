@@ -21,26 +21,32 @@ class DeletePlaceDialog extends ConsumerWidget {
       navigator.pop();
     }
 
-    return AlertDialog(
-      title: Text(localizations.delete_place_headline),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [Text(localizations.delete_place_confirmation)],
-      ),
-      actions: <Widget>[
-        ElevatedButton(
-          onPressed: () => navigator.pop(),
-          child: Text(localizations.delete_place_cancel),
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label:
+          "${localizations.delete_place_headline}. ${localizations.delete_place_confirmation}",
+      child: AlertDialog(
+        title: Text(localizations.delete_place_headline),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [Text(localizations.delete_place_confirmation)],
         ),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: theme.colorScheme.error,
-            foregroundColor: theme.colorScheme.onError,
+        actions: <Widget>[
+          ElevatedButton(
+            onPressed: () => navigator.pop(),
+            child: Text(localizations.delete_place_cancel),
           ),
-          onPressed: onDeletePlacePressed,
-          child: Text(localizations.delete_place_delete),
-        ),
-      ],
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: theme.colorScheme.error,
+              foregroundColor: theme.colorScheme.onError,
+            ),
+            onPressed: onDeletePlacePressed,
+            child: Text(localizations.delete_place_delete),
+          ),
+        ],
+      ),
     );
   }
 }

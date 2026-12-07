@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/enums/notification_channel.dart';
 import 'package:foss_warn/extensions/list.dart';
+import 'package:foss_warn/l10n/app_localizations.dart';
 import 'package:foss_warn/services/list_handler.dart';
 import 'package:foss_warn/services/warnings.dart';
 
@@ -17,13 +18,17 @@ import 'alert_api/fpas.dart';
 import 'api_handler.dart';
 
 /// handles the incoming push notifications
-void handleIncomingNotification(String rawPayload, WidgetRef ref) {
+void handleIncomingNotification(
+  String rawPayload,
+  WidgetRef ref,
+  AppLocalizations localizations,
+) {
   // @TODO(Nucleus): This is not the perfect solution as we can not check for already read alerts or if the alert is just an update. It would be preferable if we could fetch all alerts like we did before. Currently, this results in a "concurrent modification during iteration" error if the app is launched by a notification.
 
   var userPreferences = ref.read(userPreferencesProvider);
 
   if (userPreferences.showDebugNotification) {
-    handleDebugNotification(rawPayload, ref);
+    handleDebugNotification(rawPayload, ref, localizations);
   }
   try {
     var payload = jsonDecode(rawPayload) as Map<String, dynamic>;
@@ -36,7 +41,7 @@ void handleIncomingNotification(String rawPayload, WidgetRef ref) {
       case NotificationMessageType.added:
         newAlertNotification(payload, ref);
       case NotificationMessageType.subscribe:
-        subscriptionConfirmationNotification(payload, ref);
+        subscriptionConfirmationNotification(payload, ref, localizations);
       case NotificationMessageType.unsubscribe:
         break; //@TODO (Nucleus): implement
       case NotificationMessageType.update:
@@ -51,15 +56,19 @@ void handleIncomingNotification(String rawPayload, WidgetRef ref) {
 
 /// displays a notification with the raw message if case debug notifications
 /// are enabled in the settings
-void handleDebugNotification(String payload, WidgetRef ref) {
+void handleDebugNotification(
+  String payload,
+  WidgetRef ref,
+  AppLocalizations localizations,
+) {
   var userPreferences = ref.read(userPreferencesProvider);
 
   if (userPreferences.showDebugNotification) {
     NotificationService.showNotification(
       // ensure that the first 10 ids are not used, as there are used for other notifications
       id: Random().nextInt(100) + 10,
-      title: "DEBUG Notification",
-      body: "FOSSWarn has received a push notification with content: $payload",
+      title: localizations.debug_notification_title,
+      body: localizations.debug_notification_body(payload),
       payload: "",
       channel: NotificationChannel.debug,
     );
@@ -112,6 +121,7 @@ Future<void> newAlertNotification(
 void subscriptionConfirmationNotification(
   Map<String, dynamic> payload,
   WidgetRef ref,
+  AppLocalizations localizations,
 ) {
   String confirmationId = payload["confirmation_id"];
 
@@ -119,8 +129,8 @@ void subscriptionConfirmationNotification(
   if (ref.read(userPreferencesProvider).showDebugNotification) {
     NotificationService.showNotification(
       id: confirmationId.hashCode,
-      title: "Successfully subscribed",
-      body: "You have successfully subscribed",
+      title: localizations.subscription_confirmation_title,
+      body: localizations.subscription_confirmation_body,
       payload: confirmationId,
       channel: NotificationChannel.other,
     );

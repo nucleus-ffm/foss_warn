@@ -94,7 +94,9 @@ class _NotificationSelfCheckState
   /// as subtitle to the list tile
   String formatUnifiedPushDistributorList() {
     if (distributorList == null) {
-      return "no distributor found";
+      return context
+          .localizations
+          .change_unified_push_distributor_dialog_body_no_distributor_found;
     }
     StringBuffer result = StringBuffer();
     for (Map<String, String> distributor in distributorList!) {
@@ -168,7 +170,8 @@ class _NotificationSelfCheckState
         .showDebugNotification;
     ref.read(userPreferencesProvider.notifier).setShowDebugNotification(true);
 
-    String testAlertPlaceName = "Test subscription";
+    String testAlertPlaceName =
+        context.localizations.notification_self_check_test_place_name;
     var api = ref.read(alertApiProvider);
     String? confirmationId = "";
     try {
@@ -303,7 +306,7 @@ class _NotificationSelfCheckState
     var userPreferences = ref.read(userPreferencesProvider);
 
     /// build one list tile for one check
-    ListTile buildCheckListTile({
+    Widget buildCheckListTile({
       required String title,
       required String subtitlePassed,
       required String subtitleNotPassed,
@@ -341,20 +344,26 @@ class _NotificationSelfCheckState
           textColor = Theme.of(context).colorScheme.onSurface;
       }
 
-      return ListTile(
-        //@TODO: (Nucleus) move style to theme
-        title: Text(
-          title,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      return Semantics(
+        // entries without an action must not be announced as interactive
+        // (WCAG 1.3.1 / 4.1.2)
+        container: true,
+        enabled: onTap != null,
+        child: ListTile(
+          //@TODO: (Nucleus) move style to theme
+          title: Text(
+            title,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          subtitle: Text(
+            subtitle,
+            style: TextStyle(fontSize: 14, color: textColor),
+          ),
+          trailing: Icon(icon, color: textColor),
+          onTap: onTap != null ? () => onTap() : null,
+          tileColor: color,
+          textColor: textColor,
         ),
-        subtitle: Text(
-          subtitle,
-          style: TextStyle(fontSize: 14, color: textColor),
-        ),
-        trailing: Icon(icon, color: textColor),
-        onTap: onTap != null ? () => onTap() : null,
-        tileColor: color,
-        textColor: textColor,
       );
     }
 
@@ -413,7 +422,7 @@ class _NotificationSelfCheckState
                   .notification_self_check_selected_distributor_title,
               subtitlePassed: localizations
                   .notification_self_check_selected_distributor_subtitle_passed(
-                    selectedDistributor ?? "none",
+                    selectedDistributor ?? localizations.generic_none,
                   ),
               subtitleNotPassed: localizations
                   .notification_self_check_selected_distributor_subtitle_not_passed,
@@ -428,7 +437,7 @@ class _NotificationSelfCheckState
               state: endpointState,
               subtitlePassed: localizations
                   .notification_self_check_current_endpoint_subtitle_passed(
-                    endpoint ?? "none",
+                    endpoint ?? localizations.generic_none,
                   ),
               subtitleNotPassed: localizations
                   .notification_self_check_current_endpoint_subtitle_not_passed,

@@ -45,12 +45,11 @@ class _SettingsState extends ConsumerState<Settings> {
   final TextEditingController fpasServerURLController = TextEditingController();
   bool _fpasServerURLError = false;
   final _platform = const MethodChannel("flutter.native/helper");
-  String selectedDistributor = "None";
+  String? selectedDistributor;
 
   Future<void> readSelectedDistributor() async {
     var unifiedPushHandler = ref.read(unifiedPushHandlerProvider);
-    String? distributor = await unifiedPushHandler.getDistributor();
-    selectedDistributor = distributor ?? "None";
+    selectedDistributor = await unifiedPushHandler.getDistributor();
     setState(() {});
   }
 
@@ -194,7 +193,10 @@ class _SettingsState extends ConsumerState<Settings> {
                         ),
                         trailing: SizedBox(
                           width: trailingTextWidth,
-                          child: Text(selectedDistributor),
+                          child: Text(
+                            selectedDistributor ??
+                                localizations.settings_select_push_service_none,
+                          ),
                         ),
                         onTap: () async {
                           String? picked = await showDialog(
@@ -209,7 +211,9 @@ class _SettingsState extends ConsumerState<Settings> {
                         },
                       ),
                       ListTile(
-                        title: Text(localizations.settings_self_check_title),
+                        title: Text(
+                          localizations.notification_self_check_title,
+                        ),
                         subtitle: Text(
                           localizations.settings_self_check_subtitle,
                         ),
@@ -231,6 +235,7 @@ class _SettingsState extends ConsumerState<Settings> {
                 ),
               ),
               trailing: IconButton(
+                tooltip: localizations.help_button_tooltip,
                 onPressed: () => launchUrlInBrowser(
                   'https://docs.fosswarn.org/features/location_tracking/',
                 ),
@@ -241,7 +246,7 @@ class _SettingsState extends ConsumerState<Settings> {
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _settingsTag("Experimental"),
+                  _settingsTag(localizations.settings_experimental_tag),
                   Text(localizations.settings_location_tracking_title),
                 ],
               ),
@@ -291,6 +296,7 @@ class _SettingsState extends ConsumerState<Settings> {
                 ),
               ),
               trailing: IconButton(
+                tooltip: localizations.help_button_tooltip,
                 onPressed: () => launchUrlInBrowser(
                   'https://docs.fosswarn.org/features/alert_server/',
                 ),
@@ -478,7 +484,7 @@ class _SettingsState extends ConsumerState<Settings> {
               title: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _settingsTag("Experimental"),
+                  _settingsTag(localizations.settings_experimental_tag),
                   Text(localizations.settings_alert_archive_title),
                 ],
               ),

@@ -12,6 +12,9 @@
     "main_dialog_close": "Close",
     "main_dialog_ok": "Ok",
     "main_dialog_abort": "Abort",
+    "generic_error": "Error",
+    "generic_none": "none",
+    "generic_not_available": "n/a",
     "all_warnings_no_places_chosen": "No places are selected",
     "all_warnings_no_places_chosen_text": "Please press the plus to add a place",
     "all_warnings_failed_to_fetch_alerts": "Failed to fetch alerts",
@@ -53,7 +56,16 @@
     "settings_dev_settings": "Open developer settings",
     "settings_select_push_service_title": "Push Service",
     "settings_select_push_service_subtitle": "Choose which push service you want to use.",
-    "settings_self_check_title": "Self check",
+    "settings_select_push_service_subtitle_current_chosen_hint": "Current chosen: {selection}",
+    "@settings_select_push_service_subtitle_current_chosen_hint": {
+            "placeholders": {
+                "selection": {
+                    "type": "String"
+                }
+            }
+        },
+    "settings_experimental_tag": "Experimental",
+    "settings_select_push_service_none": "None",
     "settings_self_check_subtitle": "Run a self check for the notification setup",
     "settings_location_settings": "Location",
     "settings_location_tracking_title": "Receive alerts for your current location",
@@ -156,37 +168,52 @@
     "warning_contact": "Contact",
     "warning_website": "Website",
     "add_new_place_place_name": "Add a new place",
+    "add_new_place_clear_search": "Clear search",
     "add_new_place": "Add a new Place",
     "about_headline": "About",
     "about_summery": "This app is a free and open source project and has been created in the hope that it will be useful. Suggestions on how it can be improved or reports on bugs you have experienced are welcome. If you like this app and find it useful, I would love to hear about it.",
     "about_official_sources": "Official Sources",
+    "about_official_sources_hint": "Opens the website to get an overview of supported alert sources",
     "about_author": "Author",
-    "about_author_subtitle": "not used",
+    "about_author_hint": "Opens the Github profile of the app author",
     "about_contact": "Contact",
-    "about_contact_subtitle": "not used",
+    "about_contact_hint": "Launches the email client to write the author",
     "about_imprint": "Imprint",
     "about_imprint_subtitle": "legal information",
+    "about_imprint_hint": "Opens the website with the imprint",
     "about_privacy": "Privacy",
     "about_privacy_subtitle": "Everything the app does and does not do",
+    "about_privacy_hint": "Show a dialog with privacy information",
     "about_disclaimer": "Disclaimer",
     "about_disclaimer_subtitle": "What FOSS Warn cannot do",
+    "about_disclaimer_hint": "show a dialog with a disclaimer",
     "about_version": "Version",
     "about_licence": "License",
     "about_other_license": "Other License",
     "about_other_license_subtitle": "FOSS Warn uses other useful software",
+    "about_other_license_hint": "Show a dialog with other license information",
     "about_contributors": "Contributors",
     "about_contributors_subtitle": "people who have contributed to FOSS Warn",
+    "about_contributors_hint": "Open Github.com to show all contributors of FOSS Warn",
     "about_contribute": "Contribute",
     "about_contribute_subtitle": "Learn how you can support this project",
+    "about_contribute_hint": "Open the docs to learn more about how to contribute to FOSS Warn",
     "about_sourcecode": "Sourcecode",
     "about_sourcecode_subtitle": "Soon on floppy, meanwhile on github",
+    "about_sourcecode_hint": "Open Github.com to show the source code of FOSS Warn",
     "about_faq": "FAQ",
+    "about_faq_hint": "Opens the documentation with the FAQ",
     "about_docs": "Documentation",
+    "about_docs_hint": "Opens the website with the documentation",
     "about_release_notes": "Release notes",
     "about_release_notes_subtitle": "Learn what has changed in this version.",
+    "about_release_notes_hint": "Opens the website with the release notes",
+    "about_funding": "This project was funded by NLnet.",
     "privacy_headline": "Privacy",
     "privacy_main_text": "FOSS Warn does not send any information about its usage and only connects to the following services:\n - the FPAS server: this server handles the subscriptions, sends push notifications and can be selected in the settings. \n - opensteetmap.org: Used to display the map and to search for places. \nFOSS Warn transmits only the technically necessary data.",
     "privacy_link_to_privacy": "To the privacy policy of",
+    "privacy_link_openstreetmap": "To the privacy policy of Openstreetmap.org",
+    "privacy_link_foss_public_alert_server": "To the privacy policy of the FOSS Public Alert Server",
     "imprint_headline": "Imprint",
     "imprint_main_text": "Research on my part could not clearly answer whether software falls under the TMG and thus would be imprint mandatory or not. The vast majority of apps in F-Droid do NOT have an imprint - desktop apps even less. If you know and can give me a clear answer to the question, I would be happy if you contact me.\nThis app is a non-commercial open-source project without journalistic content.",
     "source_headline": "Source",
@@ -231,11 +258,13 @@
     "dev_settings_max_size_bounding_box_subtitle": "Allows to select the max size of the bounding box for a subscription. Larger subscription areas can affect performance. Be careful.",
     "dev_settings_show_debug_notification": "Show debug notifications",
     "dev_settings_remove_cached_alerts": "Remove cached alerts",
+    "dev_settings_cancel_background_tasks": "Cancel background tasks",
     "welcome_view_foss_warn_headline": "FOSS Warn",
     "welcome_view_foss_warn_text": "Glad you want to use FOSS Warn. Swipe to start the introduction.",
     "welcome_view_foss_server_selection_headline": "FOSS Public Alert Server",
     "welcome_view_foss_server_selection_text": "FOSSWarn now uses the FOSS Public Alert Server (FPAS) to receive alerts. This server allows to get push notifications about emergency alerts for a large number of countries in the world. The default server is operated by KDE and is hosted in Germany. You can change the selected server in the settings and use any other FPAS server.",
     "welcome_view_foss_server_selection_select_instance_helptext": "Learn more about the FPAS",
+    "welcome_view_foss_server_selection_button_hint": "Open the docs to get more information about the FOSS Public Alert Server",
     "welcome_view_permission_action": "Request permission",
     "welcome_view_important_headline": "Important",
     "welcome_view_important_text": "Please read the disclaimer before use. By using the app, you agree to it.",
@@ -255,6 +284,7 @@
     "welcome_view_unifiedpush_headline": "Push Notifications",
     "welcome_view_unifiedpush_text": "FOSSWarn uses UnifiedPush to receive push notifications about new emergency alerts. UnifiedPush is a decentralized push notification system that lets you choose the service you want to use. It’s designed to be privacy-friendly, flexible, and open. To use UnifiedPush, you must install an additional app that acts as a distributor.",
     "welcome_view_unifiedpush_learn_more_button": "Learn more about UnifiedPush.",
+    "welcome_view_unifiedpush_hint": "Open the docs to get more information about UnifiedPush.",
     "welcome_view_navigation_previous": "Previous",
     "welcome_view_navigation_next": "Next",
     "connection_error_no_internet": "No server connection",
@@ -330,8 +360,16 @@
     "warning_widget_and": "and",
     "warning_widget_other": "other",
     "warning_widget_unknown": "unknown",
+    "warning_widget_more_info_tooltip": "Show full warning in detail",
+    "warning_widget_mark_as_read": "Mark as read",
+    "warning_widget_mark_as_unread": "Mark as unread",
+    "warning_widget_marked_as_read": "Marked as read",
+    "warning_widget_marked_as_unread": "Marked as unread",
+    "warning_widget_read": "Read",
+    "warning_widget_unread": "Unread",
     "legacy_warning_dialog_title": "Version updated to",
     "legacy_warning_dialog_text": "FOSS Warn has been upgraded to its latest iteration, introducing several changes. One of them is a map view, which displays the area of an alert on a map.\nAs part of this update, FOSSWarn utilizes an updated list of places. Therefore, you have to migrate from old places to new ones. The process should automatically work if you press the `start auto migration` button. It will remove the old places and will try to add the same place from the new list. Some places may not be available anymore as the old list contains some nonvalid places. Please check if all your selected places are migrated successfully and add missing places manually.\n\nWe apologize for any inconvenience.",
+    "notification_settings_slider_label": "Minimum severity to notify",
     "notification_settings_slidervalue_extreme": "extreme",
     "notification_settings_slidervalue_moderate": "moderate",
     "notification_settings_slidervalue_severe": "severe",
@@ -411,6 +449,7 @@
     "map_view_filter_chips_subscriptions": "Subscriptions",
     "map_view_current_location_button_tooltip": "Display current location",
     "my_places_view_add_new_place_button_tooltip": "open new page to add a place",
+    "my_place_widget_show_details_tooltip": "Show details about this place",
     "warning_detail_view_map_center_map_button_tooltip": "Center map",
     "loading_screen_loading": "Loading",
     "loading_screen_wait_for_push_to_complete": "Wait for push registration to complete.",
@@ -424,11 +463,47 @@
         }
     },
     "add_my_place_with_map_loading_screen_subscription_success": "successfully subscribed",
+    "subscription_handler_resubscribing": "Resubscribing for all of your areas. Please wait.",
+    "subscription_handler_register_failed": "Failed to register for area. The server responded with {error}",
+    "@subscription_handler_register_failed": {
+        "description": "Shown when resubscribing for an area failed",
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "subscription_handler_unregister_failed": "Failed to unregister for area. The server responded with {error}",
+    "@subscription_handler_unregister_failed": {
+        "description": "Shown when unsubscribing from an area failed",
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
     "add_my_place_with_map_select_area_size": "Select area size",
+    "add_my_place_with_map_radius": "{radius} km",
+    "@add_my_place_with_map_radius": {
+        "description": "Radius of the selected subscription area",
+        "placeholders": {
+            "radius": {
+                "type": "int"
+            }
+        }
+    },
+    "add_my_place_with_map_radius_slider_label": "Radius of the area",
     "add_my_place_with_map_loading_screen_searching": "searching…",
     "add_my_place_with_map_loading_screen_search_no_result_found": "No results found. Please try again",
     "choose_theme_dialog_headline": "Select color theme",
     "choose_theme_dialog_choose_accent_color": "Choose accent color",
+    "choose_theme_dialog_theme_green": "Green",
+    "choose_theme_dialog_theme_orange": "Orange",
+    "choose_theme_dialog_theme_purple": "Purple",
+    "choose_theme_dialog_theme_blue": "Blue",
+    "choose_theme_dialog_theme_yellow": "Yellow",
+    "choose_theme_dialog_theme_indigo": "Indigo",
+    "choose_theme_dialog_theme_grey": "Grey",
     "legacy_warning_dialog_migration_button": "start auto migration",
     "add_my_place_with_map_loading_screen_search_error": "Something went wrong. Please try it again later.",
     "error_dialog_text_privacy": "The log does not contain any privacy sensitive information beside maybe your selected place. FOSS Warn also does not send any log information to a server.",
@@ -492,10 +567,13 @@
     "error_dialog_copy_success": "copied",
     "error_log_viewer_title": "Log file Viewer",
     "error_log_viewer_headline": "Here you can read the error log for FOSSWarn",
+    "error_log_viewer_refresh": "Refresh",
+    "error_log_read_failed": "Error. Can not read logfile. No logfile to display.",
     "error_log_button_delete": "Delete alert archive",
     "error_log_button_share": "Share logfile",
     "error_log_share_info": "Error log shared from FOSSWarn",
     "dev_settings_subscribe_for_test_alert": "Subscribe for technical test alerts from the FOSS Public Alert Server",
+    "dev_settings_test_alert_place_name": "Test Alerts - Point Nemo",
     "dev_settings_troubleshoot_notifications": "Troubleshoot notifications",
     "dev_settings_restrict_search_to_cities": "Restrict search to cities",
     "invalid_subscription_dialog_headline": "Renew expired subscriptions",
@@ -529,6 +607,7 @@
     "notification_channel_group_alerts_name": "Alert Notifications",
     "notification_channel_group_alerts_description": "Contains all notification channels that publish alerts",
     "notification_channel_group_other_name": "Other Notifications",
+    "notification_default_action_open": "Open",
     "notification_channel_group_other_description": "Contains all other notification channels",
     "notification_group_description": "There are multiple notifications from FOSSWarn",
     "notification_alert_new_title": "New alert for {place}",
@@ -580,13 +659,30 @@
         }
     },
     "troubleshoot_notification_reset_push_setup": "Reset push setup",
+    "troubleshoot_notification_register_for_push": "Register",
+    "@troubleshoot_notification_register_for_push": {
+        "description": "Button to register for push notifications"
+    },
     "troubleshoot_notification_unregister_for_push": "Unregister",
     "troubleshoot_notification_resubscribe": "Re-subscribe for places with new push config",
     "no_up_distributor_found_dialog_title": "No push distributor found",
     "no_up_distributor_found_dialog_explanation": "FOSSWarn couldn't find any UnifiedPush distributor installed on your device. To subscribe to an area, you must have one installed, or you won't get any notifications. Please install a distributor and retry the subscription.",
     "no_up_distributor_found_up_explanation_button": "What is unifiedPush and how to install a distributor?",
     "no_up_distributor_found_direct_link_to_ntfy": "For the fast ones: ntfy on F-Droid (requires changing the default server)",
+    "debug_notification_title": "DEBUG Notification",
+    "debug_notification_body": "FOSSWarn has received a push notification with content: {payload}",
+    "@debug_notification_body": {
+        "description": "Body of the debug notification showing the raw push payload",
+        "placeholders": {
+            "payload": {
+                "type": "String"
+            }
+        }
+    },
+    "subscription_confirmation_title": "Successfully subscribed",
+    "subscription_confirmation_body": "You have successfully subscribed",
     "notification_self_check_title": "Notification Self Check",
+    "notification_self_check_test_place_name": "Test subscription",
     "notification_self_check_description": "This conducts tests to detect problems that could prevent notifications from being received by FOSSWarn. For help and more information, please visit the wiki.",
     "notification_self_check_wiki_link_instruction": "To the wiki",
     "notification_self_check_notification_permission_title": "Notification permission",
@@ -710,5 +806,16 @@
             }
         },
     "alert_update_thread_latest_version": "latest version of the alert",
-    "alert_update_thread_previous_updates": "previous updates of this alert"
+    "alert_update_thread_previous_updates": "previous updates of this alert",
+    "alert_update_thread_error": "Error - no alert update thread found",
+    "warning_detail_no_alert": "No alert to display.",
+    "semantics_open_url": "Open the following url in a browser: {url}",
+    "@semantics_open_url": {
+                "description": "the url to open",
+                "placeholder": {
+                    "url": {
+                        "type": "String"
+                    }
+                }
+            }
 }

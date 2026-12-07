@@ -39,29 +39,43 @@ class _WarningResponseTypeExplanationState
       );
     }
 
-    return AlertDialog(
-      title: Text(localizations.warning_response_type_title),
-      content: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          RichText(
-            text: TextSpan(
-              text: '',
-              style: theme.textTheme.bodyMedium,
-              children: <TextSpan>[
-                ...widget.responseTypes.map((e) => buildEntry(e)),
-              ],
-            ),
+    final label = [
+      localizations.warning_response_type_title,
+      for (final type in widget.responseTypes)
+        "${type.getLocalizedName(context)}: "
+            "${type.getLocalizedExplanation(context)}",
+    ].join(". ");
+
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: label,
+      child: AlertDialog(
+        title: Text(localizations.warning_response_type_title),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RichText(
+                text: TextSpan(
+                  text: '',
+                  style: theme.textTheme.bodyMedium,
+                  children: <TextSpan>[
+                    ...widget.responseTypes.map((e) => buildEntry(e)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => navigator.pop(),
+            child: Text(localizations.main_dialog_close),
           ),
         ],
       ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => navigator.pop(),
-          child: Text(localizations.main_dialog_close),
-        ),
-      ],
     );
   }
 }

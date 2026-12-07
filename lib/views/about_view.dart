@@ -74,120 +74,179 @@ class _AboutViewState extends State<AboutView> {
               ),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.only(bottom: 10, left: 10, right: 10),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10, left: 10, right: 10),
             child: Center(
               child: Text(
-                "This project was funded by NLnet.",
+                localizations.about_funding,
                 textAlign: TextAlign.center,
               ),
             ),
           ),
           const Divider(),
-          ListTile(
-            leading: const Icon(Icons.open_in_browser_outlined),
-            title: Text(
-              (localizations.about_official_sources),
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Semantics(
+            link: true,
+            linkUrl: Uri.parse('https://alerts.kde.org/sources/status'),
+            container: true,
+            hint: localizations.about_official_sources_hint,
+            child: ListTile(
+              leading: const Icon(Icons.open_in_browser_outlined),
+              title: Text(
+                (localizations.about_official_sources),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: Text(
+                "https://alerts.kde.org/sources/status",
+                style: theme.textTheme.bodyLarge,
+              ),
+              onTap: () =>
+                  launchUrlInBrowser('https://alerts.kde.org/sources/status'),
             ),
-            subtitle: Text(
-              "https://alerts.kde.org/sources/status",
-              style: theme.textTheme.bodyLarge,
-            ),
-            onTap: () =>
-                launchUrlInBrowser('https://alerts.kde.org/sources/status'),
           ),
-          ListTile(
-            leading: const Icon(Icons.perm_identity_outlined),
-            title: Text(
-              localizations.about_author,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Semantics(
+            container: true,
+            hint: localizations.about_author_hint,
+            child: ListTile(
+              leading: const Icon(Icons.perm_identity_outlined),
+              title: Text(
+                localizations.about_author,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: Text("Nucleus", style: theme.textTheme.bodyLarge),
+              onTap: () => launchUrlInBrowser('https://github.com/nucleus-ffm'),
             ),
-            subtitle: Text("Nucleus", style: theme.textTheme.bodyLarge),
-            onTap: () => launchUrlInBrowser('https://github.com/nucleus-ffm'),
           ),
-          ListTile(
-            leading: const Icon(Icons.mail_outline),
-            title: Text(
-              localizations.about_contact,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Semantics(
+            container: true,
+            label: localizations.about_contact_hint,
+            child: ListTile(
+              leading: const Icon(Icons.mail_outline),
+              title: Text(
+                localizations.about_contact,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: Text(
+                "foss-warn@posteo.de",
+                style: theme.textTheme.bodyLarge,
+              ),
+              onTap: () => launchEmail('mailto:foss-warn@posteo.de'),
             ),
-            subtitle: Text(
-              "foss-warn@posteo.de",
-              style: theme.textTheme.bodyLarge,
-            ),
-            onTap: () => launchEmail('mailto:foss-warn@posteo.de'),
           ),
-          ListTile(
-            leading: const Icon(Icons.help),
-            title: Text(
-              localizations.about_docs,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Semantics(
+            container: true,
+            hint: localizations.about_docs_hint,
+            child: ListTile(
+              leading: const Icon(Icons.help),
+              title: Text(
+                localizations.about_docs,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: Text(
+                "https://docs.fosswarn.org/",
+                style: theme.textTheme.bodyLarge,
+              ),
+              onTap: () => launchUrlInBrowser('https://docs.fosswarn.org/'),
             ),
-            subtitle: Text(
-              "https://docs.fosswarn.org/",
-              style: theme.textTheme.bodyLarge,
-            ),
-            onTap: () => launchUrlInBrowser('https://docs.fosswarn.org/'),
           ),
-          ListTile(
-            leading: const Icon(Icons.question_mark),
-            title: Text(
-              localizations.about_faq,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Semantics(
+            container: true,
+            hint: localizations.about_faq_hint,
+            child: ListTile(
+              leading: const Icon(Icons.question_mark),
+              title: Text(
+                localizations.about_faq,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: Text(
+                "https://docs.fosswarn.org/faq/",
+                style: theme.textTheme.bodyLarge,
+              ),
+              onTap: () => launchUrlInBrowser('https://docs.fosswarn.org/faq/'),
             ),
-            subtitle: Text(
-              "https://docs.fosswarn.org/faq/",
-              style: theme.textTheme.bodyLarge,
-            ),
-            onTap: () => launchUrlInBrowser('https://docs.fosswarn.org/faq/'),
           ),
-          ListTile(
-            leading: const Icon(Icons.account_balance_outlined),
-            title: Text(
-              localizations.about_imprint,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Semantics(
+            container: true,
+            hint: localizations.about_imprint_hint,
+            child: ListTile(
+              leading: const Icon(Icons.account_balance_outlined),
+              title: Text(
+                localizations.about_imprint,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: Text(
+                localizations.about_imprint_subtitle,
+                style: theme.textTheme.bodyLarge,
+              ),
+              onTap: () => launchUrlInBrowser(
+                'https://docs.fosswarn.org/legal/imprint/',
+              ),
             ),
-            subtitle: Text(
-              localizations.about_imprint_subtitle,
-              style: theme.textTheme.bodyLarge,
-            ),
-            onTap: () =>
-                launchUrlInBrowser('https://docs.fosswarn.org/legal/imprint/'),
           ),
-          ListTile(
-            leading: const Icon(Icons.privacy_tip_outlined),
-            title: Text(
-              localizations.about_privacy,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Semantics(
+            container: true,
+            hint: localizations.about_privacy_hint,
+            child: ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: Text(
+                localizations.about_privacy,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: Text(
+                localizations.about_privacy_subtitle,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => const PrivacyDialog(),
+                );
+              },
             ),
-            subtitle: Text(
-              localizations.about_privacy_subtitle,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            onTap: () {
-              showDialog(
-                context: context,
-                builder: (context) => const PrivacyDialog(),
-              );
-            },
           ),
-          ListTile(
-            leading: const Icon(Icons.article_outlined),
-            title: Text(
-              localizations.about_disclaimer,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Semantics(
+            container: true,
+            hint: localizations.about_disclaimer_hint,
+            child: ListTile(
+              leading: const Icon(Icons.article_outlined),
+              title: Text(
+                localizations.about_disclaimer,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: Text(
+                localizations.about_disclaimer_subtitle,
+                style: theme.textTheme.bodyLarge,
+              ),
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => const DisclaimerDialog(),
+                );
+              },
             ),
-            subtitle: Text(
-              localizations.about_disclaimer_subtitle,
-              style: theme.textTheme.bodyLarge,
-            ),
-            onTap: () {
-              showDialog(
-                context: context,
-                builder: (context) => const DisclaimerDialog(),
-              );
-            },
           ),
           ListTile(
             leading: const Icon(Icons.star_outline),
@@ -200,18 +259,25 @@ class _AboutViewState extends State<AboutView> {
               style: theme.textTheme.bodyLarge,
             ),
           ),
-          ListTile(
-            leading: const Icon(Icons.new_releases_outlined),
-            title: Text(
-              localizations.about_release_notes,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            subtitle: Text(
-              localizations.about_release_notes_subtitle,
-              style: theme.textTheme.bodyLarge,
-            ),
-            onTap: () => launchUrlInBrowser(
-              'https://docs.fosswarn.org/release_notes/$buildNumber/',
+          Semantics(
+            container: true,
+            hint: localizations.about_release_notes_hint,
+            child: ListTile(
+              leading: const Icon(Icons.new_releases_outlined),
+              title: Text(
+                localizations.about_release_notes,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: Text(
+                localizations.about_release_notes_subtitle,
+                style: theme.textTheme.bodyLarge,
+              ),
+              onTap: () => launchUrlInBrowser(
+                'https://docs.fosswarn.org/release_notes/$buildNumber/',
+              ),
             ),
           ),
           ListTile(
@@ -222,57 +288,86 @@ class _AboutViewState extends State<AboutView> {
             ),
             subtitle: Text("GPL v3.0", style: theme.textTheme.bodyLarge),
           ),
-          ListTile(
-            leading: const Icon(Icons.business_center_outlined),
-            title: Text(
-              localizations.about_other_license,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            subtitle: Text(
-              localizations.about_other_license_subtitle,
-              style: theme.textTheme.bodyLarge,
-            ),
-            onTap: widget.onShowLicensePressed,
-          ),
-          ListTile(
-            leading: const Icon(Icons.group_outlined),
-            title: Text(
-              localizations.about_contributors,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            subtitle: Text(
-              localizations.about_contributors_subtitle,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            onTap: () => launchUrlInBrowser(
-              'https://github.com/nucleus-ffm/foss_warn/blob/main/README.md#contributors',
+          Semantics(
+            container: true,
+            hint: localizations.about_other_license_hint,
+            child: ListTile(
+              leading: const Icon(Icons.business_center_outlined),
+              title: Text(
+                localizations.about_other_license,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: Text(
+                localizations.about_other_license_subtitle,
+                style: theme.textTheme.bodyLarge,
+              ),
+              onTap: widget.onShowLicensePressed,
             ),
           ),
-          ListTile(
-            leading: const Icon(Icons.support),
-            title: Text(
-              localizations.about_contribute,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Semantics(
+            container: true,
+            hint: localizations.about_contributors_hint,
+            child: ListTile(
+              leading: const Icon(Icons.group_outlined),
+              title: Text(
+                localizations.about_contributors,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: Text(
+                localizations.about_contributors_subtitle,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              onTap: () => launchUrlInBrowser(
+                'https://github.com/nucleus-ffm/foss_warn/blob/main/README.md#contributors',
+              ),
             ),
-            subtitle: Text(
-              localizations.about_contribute_subtitle,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            onTap: () =>
-                launchUrlInBrowser('https://docs.fosswarn.org/contribute/'),
           ),
-          ListTile(
-            leading: const Icon(Icons.code_outlined),
-            title: Text(
-              localizations.about_sourcecode,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Semantics(
+            container: true,
+            hint: localizations.about_contribute_hint,
+            child: ListTile(
+              leading: const Icon(Icons.support),
+              title: Text(
+                localizations.about_contribute,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: Text(
+                localizations.about_contribute_subtitle,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              onTap: () =>
+                  launchUrlInBrowser('https://docs.fosswarn.org/contribute/'),
             ),
-            subtitle: Text(
-              localizations.about_sourcecode_subtitle,
-              style: theme.textTheme.bodyLarge,
+          ),
+          Semantics(
+            container: true,
+            hint: localizations.about_sourcecode_hint,
+            child: ListTile(
+              leading: const Icon(Icons.code_outlined),
+              title: Text(
+                localizations.about_sourcecode,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              subtitle: Text(
+                localizations.about_sourcecode_subtitle,
+                style: theme.textTheme.bodyLarge,
+              ),
+              onTap: () => launchUrlInBrowser(
+                'https://github.com/nucleus-ffm/foss_warn',
+              ),
             ),
-            onTap: () =>
-                launchUrlInBrowser('https://github.com/nucleus-ffm/foss_warn'),
           ),
         ],
       ),
