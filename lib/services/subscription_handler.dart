@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:foss_warn/class/class_user_preferences.dart';
 
 import 'package:foss_warn/class/class_bounding_box.dart';
@@ -19,6 +20,90 @@ import 'package:uuid/uuid.dart';
 
 import '../class/class_app_state.dart';
 import '../class/class_unified_push_handler.dart';
+
+/// Register a new area and transparently recover from a rotated VAPID key.
+///
+/// If the server rejects the current key, the key is fetched again, the push
+/// registration is renewed and all existing subscriptions are updated before
+/// the registration is retried once with the new key.
+Future<SubscriptionApiResult> registerAreaWithVapidKeyRotation({
+  required WidgetRef ref,
+  required BoundingBox boundingBox,
+}) async {
+  var alertApi = ref.read(alertApiProvider);
+  var userPreferences = ref.read(userPreferencesProvider);
+  try {
+    return await alertApi.registerArea(
+      boundingBox: boundingBox,
+      unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
+    );
+  } on UnknownVapidKeyError catch (e) {
+    debugPrint("Register area failed due to $e");
+    await ErrorLogger.writeLog(
+      "subscription_handler.dart",
+      "registerAreaWithVapidKeyRotation",
+      e.toString(),
+    );
+    await refreshVapidKeyAndUpdateAllSubscriptions(ref);
+
+    // Read both again: refreshing the key updates the preferences and the API
+    // instance keeps a snapshot of them.
+    userPreferences = ref.read(userPreferencesProvider);
+    alertApi = ref.read(alertApiProvider);
+    try {
+      return await alertApi.registerArea(
+        boundingBox: boundingBox,
+        unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
+      );
+    } on UnknownVapidKeyError catch (e) {
+      // The key could not be refreshed (for example the server still reports
+      // the rejected key). Surface it as a regular registration error so the
+      // existing error handling in the UI can deal with it.
+      throw RegisterAreaError(statusCode: e.statusCode, message: e.message);
+    }
+  }
+}
+
+/// Background variant of [registerAreaWithVapidKeyRotation].
+///
+/// [read] and [refreshVapidKeyAndUpdateSubscriptions] are passed in so this can
+/// be used with both provider refs and background containers.
+Future<SubscriptionApiResult> _registerAreaWithVapidKeyRotationFromBackground({
+  required T Function<T>(ProviderListenable<T> provider) read,
+  required Future<void> Function() refreshVapidKeyAndUpdateSubscriptions,
+  required BoundingBox boundingBox,
+}) async {
+  var alertApi = read(alertApiProvider);
+  var userPreferences = read(userPreferencesProvider);
+  try {
+    return await alertApi.registerArea(
+      boundingBox: boundingBox,
+      unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
+    );
+  } on UnknownVapidKeyError catch (e) {
+    debugPrint("Register area failed due to $e");
+    await ErrorLogger.writeLog(
+      "subscription_handler.dart",
+      "registerAreaWithVapidKeyRotation",
+      e.toString(),
+    );
+    await refreshVapidKeyAndUpdateSubscriptions();
+
+    userPreferences = read(userPreferencesProvider);
+    alertApi = read(alertApiProvider);
+    try {
+      return await alertApi.registerArea(
+        boundingBox: boundingBox,
+        unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
+      );
+    } on UnknownVapidKeyError catch (e) {
+      // The key could not be refreshed (for example the server still reports
+      // the rejected key). Surface it as a regular registration error so the
+      // existing error handling in the UI can deal with it.
+      throw RegisterAreaError(statusCode: e.statusCode, message: e.message);
+    }
+  }
+}
 
 /// register with the given boundingBox for push notifications
 /// and add the new place to the myPlacesProvider list
@@ -100,7 +185,6 @@ Future<String> _subscribeForAreaWithPushNotifications({
     sub.close();
   }
 
-  var alertApi = ref.read(alertApiProvider);
   var uuid = const Uuid();
 
   // subscribe for new area and create new place
@@ -108,9 +192,9 @@ Future<String> _subscribeForAreaWithPushNotifications({
   String subscriptionId = "";
   String confirmationId = "";
   try {
-    SubscriptionApiResult result = await alertApi.registerArea(
+    SubscriptionApiResult result = await registerAreaWithVapidKeyRotation(
+      ref: ref,
       boundingBox: boundingBox,
-      unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
     );
     subscriptionId = result.subscriptionId;
     confirmationId = result.confirmationId;
@@ -192,7 +276,6 @@ Future<String> _subscribeForAreaWithPushNotificationsBackground({
   required Ref ref,
   bool? isForCurrentLocation,
 }) async {
-  var alertApi = ref.read(alertApiProvider);
   var uuid = const Uuid();
 
   // subscribe for new area and create new place
@@ -216,10 +299,13 @@ Future<String> _subscribeForAreaWithPushNotificationsBackground({
   String subscriptionId = "";
   String confirmationId = "";
   try {
-    SubscriptionApiResult result = await alertApi.registerArea(
-      boundingBox: boundingBox,
-      unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
-    );
+    SubscriptionApiResult result =
+        await _registerAreaWithVapidKeyRotationFromBackground(
+          read: ref.read,
+          refreshVapidKeyAndUpdateSubscriptions: () =>
+              _refreshVapidKeyAndUpdateAllSubscriptionsFromRef(ref),
+          boundingBox: boundingBox,
+        );
     subscriptionId = result.subscriptionId;
     confirmationId = result.confirmationId;
   } on RegisterAreaError catch (e) {
@@ -361,7 +447,6 @@ Future<String?> subscribeForAreaInBackground({
 Future<void> resubscribeForAllArea(BuildContext context, WidgetRef ref) async {
   var alertApi = ref.read(alertApiProvider);
   var places = ref.read(myPlacesProvider);
-  var userPreferences = ref.read(userPreferencesProvider);
   var appStateService = ref.read(appStateProvider.notifier);
   appStateService.setReSubscriptionInProgress(true);
   debugPrint("[resubscribeForAllArea] Resubscribing...");
@@ -382,9 +467,9 @@ Future<void> resubscribeForAllArea(BuildContext context, WidgetRef ref) async {
         // remove old subscription, if the subscription is already deleted nothing changes
         await alertApi.unregisterArea(subscriptionId: place.subscriptionId!);
 
-        SubscriptionApiResult result = await alertApi.registerArea(
+        SubscriptionApiResult result = await registerAreaWithVapidKeyRotation(
+          ref: ref,
           boundingBox: place.boundingBox,
-          unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
         );
         newSubscriptionId = result.subscriptionId;
 
@@ -437,14 +522,12 @@ Future<void> resubscribeForOneAreaInBackground(
   WidgetRef ref,
   Place place,
 ) async {
-  var alertApi = ref.read(alertApiProvider);
   String newSubscriptionId = "";
-  var userPreferences = ref.read(userPreferencesProvider);
 
   try {
-    SubscriptionApiResult result = await alertApi.registerArea(
+    SubscriptionApiResult result = await registerAreaWithVapidKeyRotation(
+      ref: ref,
       boundingBox: place.boundingBox,
-      unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
     );
     newSubscriptionId = result.subscriptionId;
     await ErrorLogger.writeLog(
@@ -481,15 +564,16 @@ Future<void> resubscribeForOneAreaInBackgroundFromBackground(
   ProviderContainer ref,
   Place place,
 ) async {
-  var alertApi = ref.read(alertApiProvider);
   String newSubscriptionId = "";
-  var userPreferences = ref.read(userPreferencesProvider);
 
   try {
-    SubscriptionApiResult result = await alertApi.registerArea(
-      boundingBox: place.boundingBox,
-      unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
-    );
+    SubscriptionApiResult result =
+        await _registerAreaWithVapidKeyRotationFromBackground(
+          read: ref.read,
+          refreshVapidKeyAndUpdateSubscriptions: () =>
+              refreshVapidKeyAndUpdateAllSubscriptionsFromBackground(ref),
+          boundingBox: place.boundingBox,
+        );
     newSubscriptionId = result.subscriptionId;
     await ErrorLogger.writeLog(
       "subscription_handler.dart",
@@ -518,6 +602,245 @@ Future<void> resubscribeForOneAreaInBackgroundFromBackground(
   }
 }
 
+/// Guards against recursively triggering another VAPID key refresh while one
+/// is already running, for example when re-registering the distributor causes
+/// an [onNewEndpoint] callback that again tries to update subscriptions.
+bool _vapidKeyRefreshInProgress = false;
+
+/// Update the push configuration of [places] with the given values.
+///
+/// A [UnknownVapidKeyError] is only logged here. The key was just fetched from
+/// the server, so retrying immediately would likely fail in the same way and
+/// must not cause an endless loop.
+Future<void> _updateSubscriptionsWithPushConfig({
+  required AlertAPI api,
+  required List<Place> places,
+  required String token,
+  required String webPushPublicKey,
+  required String webPushAuthKey,
+  required String vapidPublicKey,
+}) async {
+  if (token == "" || webPushPublicKey == "" || webPushAuthKey == "") {
+    // This is not an encrypted push setup. Nothing to update here.
+    return;
+  }
+
+  for (Place place in places) {
+    if (place.subscriptionId == null) continue;
+    try {
+      await api.updateSubscriptionPushNotificationConfig(
+        subscriptionId: place.subscriptionId!,
+        token: token,
+        webPushPublicKey: webPushPublicKey,
+        webPushAuthKey: webPushAuthKey,
+        vapidPublicKey: vapidPublicKey,
+      );
+    } on UnknownVapidKeyError catch (e) {
+      // We already fetched the key from the server. Retrying with the same key
+      // would just fail again, so only log this here.
+      await ErrorLogger.writeLog(
+        "subscription_handler.dart",
+        "updateSubscriptionsWithPushConfig",
+        e.toString(),
+      );
+    } on RegisterAreaError catch (e) {
+      debugPrint("Failed to update push notification config: $e");
+      await ErrorLogger.writeLog(
+        "subscription_handler.dart",
+        "updateSubscriptionsWithPushConfig",
+        e.toString(),
+      );
+    } on Exception catch (e) {
+      // A single unreachable subscription must not abort the whole rotation.
+      debugPrint("Failed to update push notification config: $e");
+      await ErrorLogger.writeLog(
+        "subscription_handler.dart",
+        "updateSubscriptionsWithPushConfig",
+        e.toString(),
+      );
+    }
+  }
+}
+
+/// Fetch the current VAPID key from the server, renew the push registration and
+/// update all subscriptions with the new key.
+///
+/// This is needed after the server rotated its VAPID key. The old push
+/// subscription is bound to the old key and can not be used with the new one,
+/// so the distributor registration is renewed as well.
+Future<bool> _refreshVapidKeyAndUpdateSubscriptions({
+  required AlertAPI api,
+  required UserPreferencesService userPreferencesService,
+  required UnifiedPushHandler unifiedPushHandler,
+  required List<Place> places,
+  required UserPreferences oldPreferences,
+  required UserPreferences Function() readPreferences,
+}) async {
+  String newVapidKey;
+  try {
+    newVapidKey = await api.fetchVapidKeyForWebPush();
+  } on VapidKeyException catch (e) {
+    await ErrorLogger.writeLog(
+      "subscription_handler.dart",
+      "refreshVapidKey",
+      "Failed to fetch the new VAPID key: $e",
+    );
+    return false;
+  } on SocketException catch (e) {
+    await ErrorLogger.writeLog(
+      "subscription_handler.dart",
+      "refreshVapidKey",
+      "Failed to fetch the new VAPID key: $e",
+    );
+    return false;
+  } on Exception catch (e) {
+    await ErrorLogger.writeLog(
+      "subscription_handler.dart",
+      "refreshVapidKey",
+      "Failed to fetch the new VAPID key: $e",
+    );
+    return false;
+  }
+
+  if (newVapidKey.isEmpty) {
+    await ErrorLogger.writeLog(
+      "subscription_handler.dart",
+      "refreshVapidKey",
+      "Server returned an empty VAPID key",
+    );
+    return false;
+  }
+
+  var keyChanged = newVapidKey != oldPreferences.webPushVapidKey;
+  if (keyChanged) {
+    await userPreferencesService.setWebPushVapidKey(newVapidKey);
+
+    bool reregistered = false;
+    try {
+      // A web push subscription is bound to the VAPID key it was created with.
+      // Register again so the distributor creates a new endpoint for the new
+      // key.
+      reregistered = await unifiedPushHandler.reregisterDistributor(
+        vapidKey: newVapidKey,
+      );
+    } on Exception catch (e) {
+      await ErrorLogger.writeLog(
+        "subscription_handler.dart",
+        "refreshVapidKey",
+        "Failed to re-register UnifiedPush with the new VAPID key: $e",
+      );
+    }
+
+    if (!reregistered) {
+      // Do not write the new key to the server while the push endpoint is
+      // still bound to the old one. That would make the server sign pushes
+      // with a key the push service does not accept.
+      await userPreferencesService.setWebPushVapidKey(
+        oldPreferences.webPushVapidKey,
+      );
+      await ErrorLogger.writeLog(
+        "subscription_handler.dart",
+        "refreshVapidKey",
+        "VAPID key was not updated because the push registration was not renewed",
+      );
+      return false;
+    }
+
+    // An onUnregistered callback could have cleared the key while we renewed
+    // the registration. Make sure the freshly fetched key stays stored.
+    await userPreferencesService.setWebPushVapidKey(newVapidKey);
+  } else {
+    // The client already uses the current key, but some subscription on the
+    // server still uses an old one. Do not re-register (a persistent server
+    // problem would otherwise cause a loop), but refresh the subscriptions
+    // below with the current key.
+    await ErrorLogger.writeLog(
+      "subscription_handler.dart",
+      "refreshVapidKey",
+      "Server rejected the VAPID key but still reports the same key",
+    );
+  }
+
+  // At this point the endpoint and the VAPID key belong together, either
+  // because the key did not change or because re-registration reported a new
+  // endpoint/public key.
+  var preferences = readPreferences();
+  await _updateSubscriptionsWithPushConfig(
+    api: api,
+    places: places,
+    token: preferences.unifiedPushEndpoint,
+    webPushPublicKey: preferences.webPushPublicKey,
+    webPushAuthKey: preferences.webPushAuthKey,
+    vapidPublicKey: newVapidKey,
+  );
+  return true;
+}
+
+/// Fetch the current VAPID key and update all subscriptions after the server
+/// rejected the previously used key.
+///
+/// [read] is used instead of a concrete ref type so this works from widgets,
+/// provider refs and background containers alike.
+Future<bool> _refreshVapidKeyAndUpdateAllSubscriptions({
+  required T Function<T>(ProviderListenable<T> provider) read,
+  required Future<List<Place>> places,
+}) async {
+  if (_vapidKeyRefreshInProgress) return false;
+  _vapidKeyRefreshInProgress = true;
+
+  var appStateService = read(appStateProvider.notifier);
+  var oldPreferences = read(userPreferencesProvider);
+  var wasReSubscriptionInProgress = read(
+    appStateProvider,
+  ).reSubscriptionInProgress;
+  if (!wasReSubscriptionInProgress) {
+    appStateService.setReSubscriptionInProgress(true);
+  }
+  try {
+    return await _refreshVapidKeyAndUpdateSubscriptions(
+      api: read(alertApiProvider),
+      userPreferencesService: read(userPreferencesProvider.notifier),
+      unifiedPushHandler: read(unifiedPushHandlerProvider),
+      places: await places,
+      oldPreferences: oldPreferences,
+      readPreferences: () => read(userPreferencesProvider),
+    );
+  } finally {
+    if (!wasReSubscriptionInProgress) {
+      appStateService.setReSubscriptionInProgress(false);
+    }
+    _vapidKeyRefreshInProgress = false;
+  }
+}
+
+/// Fetch the current VAPID key and update all subscriptions after the server
+/// rejected the previously used key.
+Future<bool> refreshVapidKeyAndUpdateAllSubscriptions(WidgetRef ref) {
+  return _refreshVapidKeyAndUpdateAllSubscriptions(
+    read: ref.read,
+    places: Future.value(ref.read(myPlacesProvider)),
+  );
+}
+
+/// Background variant of [refreshVapidKeyAndUpdateAllSubscriptions].
+Future<bool> refreshVapidKeyAndUpdateAllSubscriptionsFromBackground(
+  ProviderContainer ref,
+) {
+  return _refreshVapidKeyAndUpdateAllSubscriptions(
+    read: ref.read,
+    places: ref.read(cachedPlacesProvider.future),
+  );
+}
+
+/// Background variant of [refreshVapidKeyAndUpdateAllSubscriptions] for a
+/// provider [Ref].
+Future<bool> _refreshVapidKeyAndUpdateAllSubscriptionsFromRef(Ref ref) {
+  return _refreshVapidKeyAndUpdateAllSubscriptions(
+    read: ref.read,
+    places: ref.read(cachedPlacesProvider.future),
+  );
+}
+
 /// Send an update message to the server to keep the subscriptions alive
 ///
 /// This method needs to be called at least once a week to ensure that
@@ -527,6 +850,7 @@ Future<void> updateAllSubscriptions(WidgetRef ref) async {
   debugPrint("UpdateAllSubscriptions");
   var places = await ref.read(cachedPlacesProvider.future);
   var api = ref.read(alertApiProvider);
+  var vapidKeyRefreshFailed = false;
   for (Place place in places) {
     if (place.subscriptionId == null) continue;
     try {
@@ -535,6 +859,21 @@ Future<void> updateAllSubscriptions(WidgetRef ref) async {
     } on InvalidSubscriptionError {
       // the subscription expired, we have to register again
       resubscribeForOneAreaInBackground(ref, place);
+    } on UnknownVapidKeyError catch (e) {
+      debugPrint("Failed to update all subscriptions due to $e");
+      await ErrorLogger.writeLog(
+        "subscription_handler.dart",
+        "updateAllSubscriptions",
+        e.toString(),
+      );
+      if (vapidKeyRefreshFailed) continue;
+      // The server rotated its VAPID key. Fetch the new key, renew the push
+      // registration and update every subscription before continuing.
+      var refreshed = await refreshVapidKeyAndUpdateAllSubscriptions(ref);
+      if (refreshed) {
+        break;
+      }
+      vapidKeyRefreshFailed = true;
     } on RegisterAreaError catch (e) {
       debugPrint("Failed to update all subscriptions due to $e");
       ErrorLogger.writeLog(
@@ -560,6 +899,7 @@ Future<void> updateAllSubscriptionsFromBackground(ProviderContainer ref) async {
 
   var places = await ref.read(cachedPlacesProvider.future);
   var api = ref.read(alertApiProvider);
+  var vapidKeyRefreshFailed = false;
   for (Place place in places) {
     if (place.subscriptionId == null) continue;
     try {
@@ -568,6 +908,22 @@ Future<void> updateAllSubscriptionsFromBackground(ProviderContainer ref) async {
     } on InvalidSubscriptionError {
       // the subscription expired, we have to register again
       await resubscribeForOneAreaInBackgroundFromBackground(ref, place);
+    } on UnknownVapidKeyError catch (e) {
+      debugPrint("Failed to update all subscriptions due to $e");
+      await ErrorLogger.writeLog(
+        "subscription_handler.dart",
+        "updateAllSubscriptions",
+        e.toString(),
+      );
+      if (vapidKeyRefreshFailed) continue;
+      // The server rotated its VAPID key. Fetch the new key, renew the push
+      // registration and update every subscription before continuing.
+      var refreshed =
+          await refreshVapidKeyAndUpdateAllSubscriptionsFromBackground(ref);
+      if (refreshed) {
+        break;
+      }
+      vapidKeyRefreshFailed = true;
     } on RegisterAreaError catch (e) {
       debugPrint("Failed to update all subscriptions due to $e");
       ErrorLogger.writeLog(
@@ -587,6 +943,7 @@ Future<void> updatePushNotificationConfigForSubscription(
 ) async {
   var subscriptions = ref.read(myPlacesProvider);
   var alertAPI = ref.read(alertApiProvider);
+  var userPreferences = ref.read(userPreferencesProvider);
   for (Place place in subscriptions) {
     try {
       // only update the push notification config, if it is a push notification
@@ -599,8 +956,19 @@ Future<void> updatePushNotificationConfigForSubscription(
           token: endpoint.url,
           webPushPublicKey: endpoint.pubKeySet!.pubKey,
           webPushAuthKey: endpoint.pubKeySet!.auth,
+          vapidPublicKey: userPreferences.webPushVapidKey,
         );
       }
+    } on UnknownVapidKeyError catch (e) {
+      // The server rotated its VAPID key. Fetch it again, renew the push
+      // registration and update all subscriptions with the new key.
+      await ErrorLogger.writeLog(
+        "subscription_handler.dart",
+        "updatePushNotificationConfigForSubscription",
+        e.toString(),
+      );
+      await refreshVapidKeyAndUpdateAllSubscriptions(ref);
+      return;
     } on RegisterAreaError {
       debugPrint("Failed to update subscription");
     }

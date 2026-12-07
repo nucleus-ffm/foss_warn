@@ -193,6 +193,15 @@ class FPASApi implements AlertAPI {
     );
   }
 
+  /// Returns true if the server response indicates that the VAPID key used for
+  /// this subscription is unknown or expired.
+  bool _isVapidKeyError(int statusCode, String body) {
+    if (statusCode != 400 && statusCode != 401) {
+      return false;
+    }
+    return body.toLowerCase().contains("vapid");
+  }
+
   @override
   Future<void> updateSubscription({required String subscriptionId}) async {
     debugPrint("Update subscription");
@@ -201,6 +210,24 @@ class FPASApi implements AlertAPI {
       "/subscription/",
       {"subscription_id": subscriptionId},
     );
+
+    // Encrypted subscriptions need the current push configuration on every
+    // update. Sending it here also lets the server reject outdated VAPID keys,
+    // which is how the client notices a key rotation.
+    Map<String, dynamic>? body;
+    if (_userPreferences.unifiedPushEndpoint != "" &&
+        _userPreferences.webPushPublicKey != "" &&
+        _userPreferences.webPushAuthKey != "") {
+      body = {
+        'token': _userPreferences.unifiedPushEndpoint,
+        'p256dh_key': _userPreferences.webPushPublicKey,
+        'auth_key': _userPreferences.webPushAuthKey,
+      };
+      if (_userPreferences.webPushVapidKey != "") {
+        body['vapid_public_key'] = _userPreferences.webPushVapidKey;
+      }
+    }
+
     try {
       var response = await http.put(
         url,
@@ -208,10 +235,18 @@ class FPASApi implements AlertAPI {
           "Content-Type": "application/json",
           'User-Agent': constants.httpUserAgent,
         },
+        body: body == null ? null : jsonEncode(body),
       );
       if (response.statusCode == 404) {
         // subscription has expired, we have to register again
         throw InvalidSubscriptionError();
+      }
+
+      if (_isVapidKeyError(response.statusCode, response.body)) {
+        throw UnknownVapidKeyError(
+          statusCode: response.statusCode,
+          message: response.body,
+        );
       }
 
       if (response.statusCode != 200) {
@@ -233,16 +268,28 @@ class FPASApi implements AlertAPI {
     required String token,
     required String webPushPublicKey,
     required String webPushAuthKey,
+    String? vapidPublicKey,
   }) async {
     debugPrint("Update subscription push notification config");
 
-    var url =
-        Uri.https(_userPreferences.fossPublicAlertServerUrl, "/subscription/", {
-          'subscription_id': subscriptionId,
-          'token': token,
-          "p256dh_key": webPushPublicKey,
-          "auth_key": webPushAuthKey,
-        });
+    var url = Uri.https(
+      _userPreferences.fossPublicAlertServerUrl,
+      "/subscription/",
+      {'subscription_id': subscriptionId},
+    );
+
+    // The server expects the push configuration in the request body. The VAPID
+    // key is only included if we have one, so that older setups that use
+    // unencrypted UnifiedPush keep working.
+    var vapidKey = vapidPublicKey ?? _userPreferences.webPushVapidKey;
+    var body = <String, dynamic>{
+      'token': token,
+      'p256dh_key': webPushPublicKey,
+      'auth_key': webPushAuthKey,
+    };
+    if (vapidKey != "") {
+      body['vapid_public_key'] = vapidKey;
+    }
 
     try {
       var response = await http.put(
@@ -251,7 +298,15 @@ class FPASApi implements AlertAPI {
           "Content-Type": "application/json",
           'User-Agent': constants.httpUserAgent,
         },
+        body: jsonEncode(body),
       );
+
+      if (_isVapidKeyError(response.statusCode, response.body)) {
+        throw UnknownVapidKeyError(
+          statusCode: response.statusCode,
+          message: response.body,
+        );
+      }
 
       if (response.statusCode != 200) {
         throw RegisterAreaError(
@@ -301,23 +356,35 @@ class FPASApi implements AlertAPI {
       pushService = "UNIFIED_PUSH";
     }
 
+    var body = <String, dynamic>{
+      'token': unifiedPushEndpoint,
+      'push_service': pushService,
+      'min_lat': boundingBox.minLatLng.latitude.toString(),
+      'max_lat': boundingBox.maxLatLng.latitude.toString(),
+      'min_lon': boundingBox.minLatLng.longitude.toString(),
+      'max_lon': boundingBox.maxLatLng.longitude.toString(),
+      'p256dh_key': _userPreferences.webPushPublicKey,
+      'auth_key': _userPreferences.webPushAuthKey,
+    };
+    if (_userPreferences.webPushVapidKey != "") {
+      body['vapid_public_key'] = _userPreferences.webPushVapidKey;
+    }
+
     var response = await http.post(
       url,
       headers: {
         "Content-Type": "application/json",
         'User-Agent': constants.httpUserAgent,
       },
-      body: jsonEncode({
-        'token': unifiedPushEndpoint,
-        'push_service': pushService,
-        'min_lat': boundingBox.minLatLng.latitude.toString(),
-        'max_lat': boundingBox.maxLatLng.latitude.toString(),
-        'min_lon': boundingBox.minLatLng.longitude.toString(),
-        'max_lon': boundingBox.maxLatLng.longitude.toString(),
-        'p256dh_key': _userPreferences.webPushPublicKey,
-        'auth_key': _userPreferences.webPushAuthKey,
-      }),
+      body: jsonEncode(body),
     );
+
+    if (_isVapidKeyError(response.statusCode, response.body)) {
+      throw UnknownVapidKeyError(
+        statusCode: response.statusCode,
+        message: response.body,
+      );
+    }
 
     if (response.statusCode != 200) {
       throw RegisterAreaError(
@@ -384,8 +451,19 @@ class FPASApi implements AlertAPI {
       throw VapidKeyException();
     }
 
-    Map<String, dynamic> data = jsonDecode(utf8.decode(response.bodyBytes));
-    return data['vapid-key'];
+    try {
+      var decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! Map<String, dynamic>) {
+        throw VapidKeyException();
+      }
+      var key = decoded['vapid-key'];
+      if (key is! String || key.trim().isEmpty) {
+        throw VapidKeyException();
+      }
+      return key.trim();
+    } on FormatException {
+      throw VapidKeyException();
+    }
   }
 
   @override

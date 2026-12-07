@@ -356,6 +356,220 @@ void main() {
       expect(result.subscriptionId, "sub-42");
       expect(result.confirmationId, "confirm-42");
     });
+
+    test('sends the current VAPID key for encrypted push', () async {
+      final keyedApi = FPASApi(
+        userPreferences: createUserPreferences(
+          fossPublicAlertServerUrl: "alerts.example.org",
+          webPushVapidKey: "current-vapid-key",
+          webPushPublicKey: "p256dh-key",
+          webPushAuthKey: "auth-key",
+        ),
+      );
+
+      late Map<String, dynamic> body;
+      await withMockedHttp(
+        () => keyedApi.registerArea(
+          boundingBox: BoundingBox(
+            minLatLng: const LatLng(1, 2),
+            maxLatLng: const LatLng(3, 4),
+          ),
+          unifiedPushEndpoint: "https://push.example.org/endpoint",
+        ),
+        (request) async {
+          if (request.url.path == "/config/server_status") {
+            return http.Response(
+              jsonEncode({
+                "server_version": "1.2.3",
+                "server_operator": "KDE",
+                "privacy_notice": "",
+                "terms_of_service": "",
+                "congestion_state": 0,
+                "supported_push_services": {"UNIFIED_PUSH_ENCRYPTED": true},
+              }),
+              200,
+            );
+          }
+          body = jsonDecode(request.body) as Map<String, dynamic>;
+          return http.Response(
+            jsonEncode({
+              "subscription_id": "sub-42",
+              "confirmation_id": "confirm-42",
+            }),
+            200,
+          );
+        },
+      );
+
+      expect(body["push_service"], "UNIFIED_PUSH_ENCRYPTED");
+      expect(body["vapid_public_key"], "current-vapid-key");
+    });
+
+    test(
+      'throws UnknownVapidKeyError when the server rejects the key',
+      () async {
+        final keyedApi = FPASApi(
+          userPreferences: createUserPreferences(
+            fossPublicAlertServerUrl: "alerts.example.org",
+            webPushVapidKey: "old-vapid-key",
+            webPushPublicKey: "p256dh-key",
+            webPushAuthKey: "auth-key",
+          ),
+        );
+
+        await expectLater(
+          withMockedHttp(
+            () => keyedApi.registerArea(
+              boundingBox: BoundingBox(
+                minLatLng: const LatLng(1, 2),
+                maxLatLng: const LatLng(3, 4),
+              ),
+              unifiedPushEndpoint: "https://push.example.org/endpoint",
+            ),
+            (request) async {
+              if (request.url.path == "/config/server_status") {
+                return http.Response(
+                  jsonEncode({
+                    "server_version": "1.2.3",
+                    "server_operator": "KDE",
+                    "privacy_notice": "",
+                    "terms_of_service": "",
+                    "congestion_state": 0,
+                    "supported_push_services": {"UNIFIED_PUSH_ENCRYPTED": true},
+                  }),
+                  200,
+                );
+              }
+              return http.Response("unknown VAPID key", 400);
+            },
+          ),
+          throwsA(isA<UnknownVapidKeyError>()),
+        );
+      },
+    );
+  });
+
+  group('updateSubscriptionPushNotificationConfig', () {
+    test(
+      'sends the push config and the current VAPID key in the body',
+      () async {
+        final keyedApi = FPASApi(
+          userPreferences: createUserPreferences(
+            fossPublicAlertServerUrl: "alerts.example.org",
+            webPushVapidKey: "current-vapid-key",
+            webPushPublicKey: "p256dh-key",
+            webPushAuthKey: "auth-key",
+          ),
+        );
+
+        late Uri requestedUrl;
+        late Map<String, dynamic> body;
+
+        await withMockedHttp(
+          () => keyedApi.updateSubscriptionPushNotificationConfig(
+            subscriptionId: "sub-1",
+            token: "https://push.example.org/endpoint",
+            webPushPublicKey: "p256dh-key",
+            webPushAuthKey: "auth-key",
+          ),
+          (request) async {
+            requestedUrl = request.url;
+            body = jsonDecode(request.body) as Map<String, dynamic>;
+            return http.Response("", 200);
+          },
+        );
+
+        expect(requestedUrl.path, "/subscription/");
+        expect(requestedUrl.queryParameters, {"subscription_id": "sub-1"});
+        expect(body, {
+          "token": "https://push.example.org/endpoint",
+          "p256dh_key": "p256dh-key",
+          "auth_key": "auth-key",
+          "vapid_public_key": "current-vapid-key",
+        });
+      },
+    );
+
+    test('allows passing a freshly fetched VAPID key', () async {
+      final keyedApi = FPASApi(
+        userPreferences: createUserPreferences(
+          fossPublicAlertServerUrl: "alerts.example.org",
+          webPushVapidKey: "old-vapid-key",
+        ),
+      );
+
+      late Map<String, dynamic> body;
+      await withMockedHttp(
+        () => keyedApi.updateSubscriptionPushNotificationConfig(
+          subscriptionId: "sub-1",
+          token: "https://push.example.org/endpoint",
+          webPushPublicKey: "p256dh-key",
+          webPushAuthKey: "auth-key",
+          vapidPublicKey: "new-vapid-key",
+        ),
+        (request) async {
+          body = jsonDecode(request.body) as Map<String, dynamic>;
+          return http.Response("", 200);
+        },
+      );
+
+      expect(body["vapid_public_key"], "new-vapid-key");
+    });
+
+    test('throws UnknownVapidKeyError on 401', () async {
+      await expectLater(
+        withMockedHttp(
+          () => api.updateSubscriptionPushNotificationConfig(
+            subscriptionId: "sub-1",
+            token: "https://push.example.org/endpoint",
+            webPushPublicKey: "p256dh-key",
+            webPushAuthKey: "auth-key",
+          ),
+          (request) async => http.Response("unknown VAPID key", 401),
+        ),
+        throwsA(isA<UnknownVapidKeyError>()),
+      );
+    });
+  });
+
+  group('updateSubscription', () {
+    test('sends the current push config and VAPID key', () async {
+      final keyedApi = FPASApi(
+        userPreferences: createUserPreferences(
+          fossPublicAlertServerUrl: "alerts.example.org",
+          unifiedPushEndpoint: "https://push.example.org/endpoint",
+          webPushVapidKey: "current-vapid-key",
+          webPushPublicKey: "p256dh-key",
+          webPushAuthKey: "auth-key",
+        ),
+      );
+
+      late Map<String, dynamic> body;
+      await withMockedHttp(
+        () => keyedApi.updateSubscription(subscriptionId: "sub-1"),
+        (request) async {
+          body = jsonDecode(request.body) as Map<String, dynamic>;
+          return http.Response("", 200);
+        },
+      );
+
+      expect(body, {
+        "token": "https://push.example.org/endpoint",
+        "p256dh_key": "p256dh-key",
+        "auth_key": "auth-key",
+        "vapid_public_key": "current-vapid-key",
+      });
+    });
+
+    test('throws UnknownVapidKeyError on 401', () async {
+      await expectLater(
+        withMockedHttp(
+          () => api.updateSubscription(subscriptionId: "sub-1"),
+          (request) async => http.Response("expired VAPID key", 401),
+        ),
+        throwsA(isA<UnknownVapidKeyError>()),
+      );
+    });
   });
 
   group('unregisterArea', () {

@@ -172,6 +172,87 @@ class UnifiedPushHandler {
     await _preferencesService.setUnifiedPushRegistered(false);
   }
 
+  /// Re-register with the distributor using [vapidKey].
+  ///
+  /// A web push subscription is bound to the VAPID key it was created with.
+  /// When the server rotates its VAPID key we therefore have to unregister the
+  /// old subscription and register again with the new key. The distributor will
+  /// report the new endpoint and encryption keys through [onNewEndpoint].
+  ///
+  /// Returns `true` if the distributor reported a new endpoint or public key,
+  /// which means the server may safely be updated to use [vapidKey].
+  Future<bool> reregisterDistributor({required String vapidKey}) async {
+    debugPrint(
+      "[unifiedPushHandler] re-registering distributor with rotated VAPID key",
+    );
+
+    await _preferencesService.setWebPushVapidKey(vapidKey);
+
+    bool hasDistributor;
+    try {
+      hasDistributor = await UnifiedPush.getDistributor() != null;
+    } catch (e) {
+      // Some platforms do not implement getDistributor. Try the registration
+      // anyway and let the timeout below decide whether it worked.
+      await ErrorLogger.writeLog(
+        "class_unified_push_handler.dart",
+        "reregisterDistributor",
+        "Could not determine the current distributor: $e",
+      );
+      hasDistributor = true;
+    }
+
+    if (!hasDistributor) {
+      await ErrorLogger.writeLog(
+        "class_unified_push_handler.dart",
+        "reregisterDistributor",
+        "No UnifiedPush distributor registered, cannot renew the push setup",
+      );
+      return false;
+    }
+
+    // Wait for the distributor to report the new endpoint. Updating the server
+    // with the new VAPID key while still using the old endpoint would break
+    // push delivery.
+    var previousEndpoint = _userPreferences.unifiedPushEndpoint;
+    var previousPublicKey = _userPreferences.webPushPublicKey;
+    final completer = Completer<void>();
+    void listener(UserPreferences preferences) {
+      var hasNewEndpoint =
+          preferences.unifiedPushEndpoint.isNotEmpty &&
+          preferences.unifiedPushEndpoint != previousEndpoint;
+      var hasNewPublicKey =
+          preferences.webPushPublicKey.isNotEmpty &&
+          preferences.webPushPublicKey != previousPublicKey;
+      if (!completer.isCompleted && (hasNewEndpoint || hasNewPublicKey)) {
+        completer.complete();
+      }
+    }
+
+    var removeListener = _preferencesService.addListener(listener);
+    try {
+      await unregisterDistributor();
+      await _preferencesService.setWebPushVapidKey(vapidKey);
+      await registerDistributor(vapidKey: vapidKey);
+      try {
+        await completer.future.timeout(const Duration(seconds: 10));
+        // An onUnregistered callback could have cleared the key while we
+        // renewed the registration. Make sure the new key stays stored.
+        await _preferencesService.setWebPushVapidKey(vapidKey);
+        return true;
+      } on TimeoutException {
+        await ErrorLogger.writeLog(
+          "class_unified_push_handler.dart",
+          "reregisterDistributor",
+          "Timeout waiting for a new endpoint after rotating the VAPID key",
+        );
+        return false;
+      }
+    } finally {
+      removeListener();
+    }
+  }
+
   /// register for push notifications and keep registration up to date
   /// This method needs to called at every app startup
   /// @TODO Nucleus: refactor this and use more smaller methods

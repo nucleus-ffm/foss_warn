@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/extensions/context.dart';
 import 'package:foss_warn/services/api_handler.dart';
 
 import '../../class/class_fpas_place.dart';
-import '../../services/alert_api/fpas.dart';
 import '../../services/list_handler.dart';
+import '../../services/subscription_handler.dart';
 import 'loading_screen.dart';
 
 enum State { readyToResubscribe, successfullyResubscribed, error }
@@ -32,7 +31,6 @@ class InvalidSubscriptionDialogState
   @override
   Widget build(BuildContext context) {
     var localizations = context.localizations;
-    var userPreferences = ref.watch(userPreferencesProvider);
     var places = ref.read(myPlacesProvider);
 
     // replace every placed that is flagged as isExpired
@@ -42,7 +40,6 @@ class InvalidSubscriptionDialogState
         context: context,
         text: localizations.loading_screen_loading,
       );
-      var alertApi = ref.read(alertApiProvider);
 
       if (!context.mounted) return;
       LoadingScreen.instance().show(
@@ -58,9 +55,9 @@ class InvalidSubscriptionDialogState
         String newSubscriptionId = "";
         // register again
         try {
-          SubscriptionApiResult result = await alertApi.registerArea(
+          SubscriptionApiResult result = await registerAreaWithVapidKeyRotation(
+            ref: ref,
             boundingBox: place.boundingBox,
-            unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
           );
           newSubscriptionId = result.subscriptionId;
         } on RegisterAreaError catch (e) {

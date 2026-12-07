@@ -54,6 +54,33 @@ class RegisterAreaError implements Exception {
 /// Thrown when the server indicates something went wrong while fetching the vapid key
 class VapidKeyException implements Exception {}
 
+/// Thrown when the server rejects a subscription because the VAPID key used by
+/// the client is unknown or has expired.
+///
+/// This happens when the server rotates its VAPID key. The client has to fetch
+/// the current key again, renew its push registration and update all
+/// subscriptions with the new key.
+///
+/// This is a specialized [RegisterAreaError] so existing code that handles
+/// registration errors keeps working if it does not handle the key rotation
+/// explicitly.
+class UnknownVapidKeyError extends RegisterAreaError {
+  UnknownVapidKeyError({required super.statusCode, required super.message});
+
+  @override
+  String toString() {
+    return "UnknownVapidKeyError: status code: $statusCode, message: $message";
+  }
+}
+
+/// Alias kept for readability at call sites that describe the required action
+/// instead of the server response.
+typedef VapidKeyRotationError = UnknownVapidKeyError;
+
+/// The server can also report an expired key if a subscription still uses a
+/// key that is no longer configured on the server.
+typedef ExpiredVapidKeyError = UnknownVapidKeyError;
+
 class ServerSettings {
   final String url;
   final String version;
@@ -146,7 +173,13 @@ abstract class AlertAPI {
   /// Update the subscriptions at every app startup to prevent the given subscription to be deleted.
   /// [subscriptionId] is the ID of the subscription to send a heartbeat for.
   ///
+  /// For encrypted push subscriptions this also sends the current push
+  /// configuration and VAPID key.
+  ///
   /// Throws a [PlaceSubscriptionError] when the server doesn't know the subscription.
+  ///
+  /// Throws an [UnknownVapidKeyError] if the VAPID key stored for the
+  /// subscription is no longer accepted by the server.
   Future<void> updateSubscription({required String subscriptionId});
 
   /// Update the push notification config of every subscription.
@@ -154,11 +187,17 @@ abstract class AlertAPI {
   /// [token] is the updated push token
   /// [webPushPublicKey] is the updated web push key
   /// [webPushAuthKey] is the updated auth key
+  /// [vapidPublicKey] is the VAPID public key the push subscription was created
+  /// with. If omitted, the currently stored key is used.
+  ///
+  /// Throws an [UnknownVapidKeyError] if the server no longer knows the
+  /// supplied VAPID key.
   Future<void> updateSubscriptionPushNotificationConfig({
     required String subscriptionId,
     required String token,
     required String webPushPublicKey,
     required String webPushAuthKey,
+    String? vapidPublicKey,
   });
 
   /// Subscribe to alerts from a specific area.
@@ -168,6 +207,9 @@ abstract class AlertAPI {
   /// Returns a [String] containing the subscription ID
   ///
   /// Throws an [RegisterAreaError] if the registration was not successful
+  ///
+  /// Throws an [UnknownVapidKeyError] if the server no longer knows the
+  /// supplied VAPID key.
   Future<SubscriptionApiResult> registerArea({
     required BoundingBox boundingBox,
     required String unifiedPushEndpoint,
