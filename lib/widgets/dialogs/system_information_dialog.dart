@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:foss_warn/extensions/context.dart';
+
 import '../../services/collect_system_info.dart';
 
 class SystemInformationDialog extends StatefulWidget {

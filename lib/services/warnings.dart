@@ -323,9 +323,9 @@ List<WarnMessage> sortAlerts(
   switch (sortWarningsBy) {
     case SortingCategories.severity:
       sortedWarnings.sort(
-        (a, b) => Severity.getIndexFromSeverity(
-          _severityOf(a),
-        ).compareTo(Severity.getIndexFromSeverity(_severityOf(b))),
+        (a, b) =>
+            Severity.getIndexFromSeverity(_severityOf(a))
+                .compareTo(Severity.getIndexFromSeverity(_severityOf(b))),
       );
     case SortingCategories.data:
       sortedWarnings.sort((a, b) => b.sent.compareTo(a.sent));

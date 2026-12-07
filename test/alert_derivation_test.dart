@@ -131,9 +131,8 @@ void main() {
     test('unhides an alert once its newer version is gone', () {
       // The flag is persisted with the alert, so a stale true has to be
       // cleared - otherwise the alert stays invisible forever.
-      final stale = buildAlert(
-        identifier: "old",
-      ).copyWith(hideWarningBecauseThereIsANewerVersion: true);
+      final stale = buildAlert(identifier: "old")
+          .copyWith(hideWarningBecauseThereIsANewerVersion: true);
 
       final result = applyUpdateRelations([stale]);
 

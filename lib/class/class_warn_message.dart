@@ -1,4 +1,5 @@
 import 'package:foss_warn/class/class_references.dart';
+
 import '../enums/message_type.dart';
 import '../enums/scope.dart';
 import '../enums/status.dart';

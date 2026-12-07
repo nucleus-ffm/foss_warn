@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:foss_warn/extensions/context.dart';
+
 import '../../services/url_launcher.dart';
 
 class NoUPDistributorFoundDialog extends StatefulWidget {

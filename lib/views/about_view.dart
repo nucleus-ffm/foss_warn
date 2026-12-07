@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:foss_warn/extensions/context.dart';
 import 'package:foss_warn/widgets/dialogs/disclaimer_dialog.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+
 import '../services/url_launcher.dart';
 import '../widgets/dialogs/privacy_dialog.dart';
 
