@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -239,23 +240,24 @@ void main() {
         ),
       );
 
-      for (final chip in tester.widgetList<ConstrainedBox>(
-        find.byType(ConstrainedBox),
-      )) {
-        final constraints = chip.constraints;
-        expect(constraints.minHeight, greaterThanOrEqualTo(24));
-        expect(constraints.minWidth, greaterThanOrEqualTo(24));
-      }
-
       // both explanation chips carry a tap action (interactive tags)
-      final inkWells = tester.widgetList<InkWell>(find.byType(InkWell));
-      final chipInkWells = inkWells.where((w) => w.onTap != null);
-      expect(chipInkWells.length, greaterThanOrEqualTo(2));
+      final tappableChips = find.byWidgetPredicate(
+        (widget) => widget is InkWell && widget.onTap != null,
+      );
+      expect(tappableChips, findsAtLeastNWidgets(2));
+
+      // the tappable area itself, not just the inner content, must reach the
+      // minimum target size (WCAG 2.5.8)
+      for (final element in tappableChips.evaluate()) {
+        final box = element.renderObject! as RenderBox;
+        expect(box.size.width, greaterThanOrEqualTo(24));
+        expect(box.size.height, greaterThanOrEqualTo(24));
+      }
     });
   });
 
   group('Issue 1: add-place confirmation popup is announced', () {
-    testWidgets('the dialog exposes its headline and body as one label', (
+    testWidgets('the dialog is named by its headline and the body once', (
       tester,
     ) async {
       await pumpWithLocalizations(
@@ -280,16 +282,23 @@ void main() {
         find.text("No push-notification configured - continue?"),
         findsOneWidget,
       );
-      // The dialog is a live region with a combined title + body label, so
-      // screen readers announce what the dialog is about (WCAG 4.1.2/4.1.3).
+      // The route is named after the headline instead of the generic "Alert"
+      // (WCAG 4.1.2).
+      expect(
+        tester.widget<AlertDialog>(find.byType(AlertDialog)).semanticLabel,
+        "No push-notification configured - continue?",
+      );
+      // The body is announced once as a live region, not duplicated by a
+      // combined label (WCAG 4.1.3).
+      final bodyNode = tester.getSemantics(
+        find.textContaining("FOSSWarn could not register"),
+      );
+      expect(bodyNode.getSemanticsData().flagsCollection.isLiveRegion, isTrue);
       expect(
         find.bySemanticsLabel(
-          RegExp(
-            "^No push-notification configured - continue\\?\\. "
-            "FOSSWarn could not register for push notifications",
-          ),
+          RegExp("^No push-notification configured - continue\\?\\. "),
         ),
-        findsOneWidget,
+        findsNothing,
       );
     });
   });
@@ -396,28 +405,40 @@ void main() {
   group('dialogs expose an accessible name', () {
     testWidgets('disclaimer dialog', (tester) async {
       await pumpWithLocalizations(tester, const DisclaimerDialog());
-      expect(find.bySemanticsLabel(RegExp("^Disclaimer\\.")), findsOneWidget);
+      expect(
+        tester.widget<AlertDialog>(find.byType(AlertDialog)).semanticLabel,
+        "Disclaimer",
+      );
+      // The route name is exposed to the semantics tree and the content is not
+      // duplicated into a combined label.
+      expect(find.bySemanticsLabel("Disclaimer"), findsAtLeastNWidgets(1));
+      expect(find.bySemanticsLabel(RegExp("^Disclaimer\\. ")), findsNothing);
+      expect(find.textContaining("This app was created"), findsOneWidget);
     });
 
     testWidgets('category explanation dialog', (tester) async {
       await pumpWithLocalizations(tester, const CategoryExplanation());
       expect(
-        find.bySemanticsLabel(RegExp("^Explanation\\. Health: ")),
-        findsOneWidget,
+        tester.widget<AlertDialog>(find.byType(AlertDialog)).semanticLabel,
+        "Explanation",
       );
+      expect(find.byType(RichText), findsWidgets);
     });
 
     testWidgets('warning level explanation dialog', (tester) async {
       await pumpWithLocalizations(tester, const MessageTypeExplanation());
       expect(
-        find.bySemanticsLabel(RegExp("^Warning levels\\. Attention: ")),
-        findsOneWidget,
+        tester.widget<AlertDialog>(find.byType(AlertDialog)).semanticLabel,
+        "Warning levels",
       );
     });
 
     testWidgets('severity explanation dialog', (tester) async {
       await pumpWithLocalizations(tester, const WarningSeverityExplanation());
-      expect(find.bySemanticsLabel(RegExp("^Severity\\.")), findsOneWidget);
+      expect(
+        tester.widget<AlertDialog>(find.byType(AlertDialog)).semanticLabel,
+        "Severity",
+      );
     });
 
     testWidgets('response type explanation dialog', (tester) async {
@@ -428,24 +449,24 @@ void main() {
         ),
       );
       expect(
-        find.bySemanticsLabel(RegExp("^Response type\\. Shelter: ")),
-        findsOneWidget,
+        tester.widget<AlertDialog>(find.byType(AlertDialog)).semanticLabel,
+        "Response type",
       );
     });
 
     testWidgets('missing distributor dialog', (tester) async {
       await pumpWithLocalizations(tester, const NoUPDistributorFoundDialog());
       expect(
-        find.bySemanticsLabel(RegExp("^No push distributor found\\. ")),
-        findsOneWidget,
+        tester.widget<AlertDialog>(find.byType(AlertDialog)).semanticLabel,
+        "No push distributor found",
       );
     });
 
     testWidgets('privacy dialog', (tester) async {
       await pumpWithLocalizations(tester, const PrivacyDialog());
       expect(
-        find.bySemanticsLabel(RegExp("^Privacy\\. FOSS Warn does not send")),
-        findsOneWidget,
+        tester.widget<AlertDialog>(find.byType(AlertDialog)).semanticLabel,
+        "Privacy",
       );
     });
 
@@ -461,18 +482,16 @@ void main() {
 
       await pumpWithLocalizations(tester, DeletePlaceDialog(myPlace: place));
       expect(
-        find.bySemanticsLabel(RegExp("^Delete place\\?\\. ")),
-        findsOneWidget,
+        tester.widget<AlertDialog>(find.byType(AlertDialog)).semanticLabel,
+        "Delete place?",
       );
     });
 
     testWidgets('theme dialog', (tester) async {
       await pumpWithLocalizations(tester, const ChooseThemeDialog());
       expect(
-        find.bySemanticsLabel(
-          RegExp("^Select color theme\\. Choose accent color"),
-        ),
-        findsOneWidget,
+        tester.widget<SimpleDialog>(find.byType(SimpleDialog)).semanticLabel,
+        "Select color theme",
       );
     });
   });
@@ -501,7 +520,7 @@ void main() {
     });
   });
 
-  group('F4: empty my places leads to the add-place flow', () {
+  group('empty my places exposes an accessible add-place action', () {
     testWidgets('the empty state keeps one add-place FAB with a tooltip', (
       tester,
     ) async {
@@ -526,7 +545,7 @@ void main() {
   });
 
   group('F5: push setup error banner is one semantic element', () {
-    testWidgets('both lines are combined into a single announcement', (
+    testWidgets('the tappable banner carries the combined label', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -541,12 +560,15 @@ void main() {
 
       // The banner is rendered (both text lines) …
       expect(find.byType(InkWell), findsWidgets);
-      // … and the semantic label merges both lines into one combined message
-      final combined = find.bySemanticsLabel(
+      // … and the label is attached to the tappable node itself, so screen
+      // readers do not focus an unlabeled button next to the text.
+      final data = tester.getSemantics(find.byType(InkWell)).getSemanticsData();
+      expect(
+        data.label,
         "Detected problem with push notifications. "
         "Tap here for more information",
       );
-      expect(combined, findsOneWidget);
+      expect(data.hasAction(SemanticsAction.tap), isTrue);
       handle.dispose();
     });
   });

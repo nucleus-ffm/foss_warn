@@ -43,36 +43,31 @@ class _SortByDialogState extends ConsumerState<SortByDialog> {
         );
         navigator.pop();
       },
-      child: Semantics(
-        container: true,
-        liveRegion: true,
-        label: localizations.sorting_headline,
-        child: SimpleDialog(
-          title: Text(localizations.sorting_headline),
-          children: [
-            _buildSortTile(
-              value: SortingCategories.data,
-              title: localizations.sorting_by_date,
-              icon: Icons.date_range,
-              selected:
-                  userPreferences.sortWarningsBy == SortingCategories.data,
-            ),
-            _buildSortTile(
-              value: SortingCategories.severity,
-              title: localizations.sorting_by_warning_level,
-              icon: Icons.warning,
-              selected:
-                  userPreferences.sortWarningsBy == SortingCategories.severity,
-            ),
-            _buildSortTile(
-              value: SortingCategories.source,
-              title: localizations.sorting_by_source,
-              icon: Icons.source,
-              selected:
-                  userPreferences.sortWarningsBy == SortingCategories.source,
-            ),
-          ],
-        ),
+      child: SimpleDialog(
+        semanticLabel: localizations.sorting_headline,
+        title: Text(localizations.sorting_headline),
+        children: [
+          _buildSortTile(
+            value: SortingCategories.data,
+            title: localizations.sorting_by_date,
+            icon: Icons.date_range,
+            selected: userPreferences.sortWarningsBy == SortingCategories.data,
+          ),
+          _buildSortTile(
+            value: SortingCategories.severity,
+            title: localizations.sorting_by_warning_level,
+            icon: Icons.warning,
+            selected:
+                userPreferences.sortWarningsBy == SortingCategories.severity,
+          ),
+          _buildSortTile(
+            value: SortingCategories.source,
+            title: localizations.sorting_by_source,
+            icon: Icons.source,
+            selected:
+                userPreferences.sortWarningsBy == SortingCategories.source,
+          ),
+        ],
       ),
     );
   }

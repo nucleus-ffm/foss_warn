@@ -33,26 +33,30 @@ class _ConfirmNoPushDialogState extends ConsumerState<ConfirmNoPushDialog> {
         localizations.confirm_no_push_subscription_body_nothing,
     };
 
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      label: "${localizations.confirm_no_push_subscription_headline}. $body",
-      child: AlertDialog(
-        title: Text(localizations.confirm_no_push_subscription_headline),
-        content: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [Text(body)]),
+    return AlertDialog(
+      // Name the dialog route with its headline instead of the generic
+      // "Alert" label Material uses by default.
+      semanticLabel: localizations.confirm_no_push_subscription_headline,
+      title: Text(localizations.confirm_no_push_subscription_headline),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Announce the explanation once when the dialog opens.
+            Semantics(liveRegion: true, child: Text(body)),
+          ],
         ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => navigator.pop(true),
-            child: Text(localizations.confirmation_dialog_confirm),
-          ),
-          TextButton(
-            onPressed: () => navigator.pop(false),
-            child: Text(localizations.confirmation_dialog_cancel),
-          ),
-        ],
       ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => navigator.pop(true),
+          child: Text(localizations.confirmation_dialog_confirm),
+        ),
+        TextButton(
+          onPressed: () => navigator.pop(false),
+          child: Text(localizations.confirmation_dialog_cancel),
+        ),
+      ],
     );
   }
 }

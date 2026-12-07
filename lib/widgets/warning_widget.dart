@@ -114,8 +114,15 @@ class WarningWidget extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
+                        // category and message type chips are interactive,
+                        // enforce a minimal touch target size on the tap target
+                        // itself (WCAG 2.5.8)
                         Container(
                           color: Colors.indigo,
+                          constraints: const BoxConstraints(
+                            minHeight: 24,
+                            minWidth: 24,
+                          ),
                           child: InkWell(
                             onTap: () {
                               showDialog(
@@ -125,24 +132,14 @@ class WarningWidget extends ConsumerWidget {
                                 },
                               );
                             },
-                            // category and message type chips are interactive,
-                            // enforce a minimal touch target size (WCAG 2.5.8)
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(
-                                minHeight: 24,
-                                minWidth: 24,
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(8),
-                                child: Text(
-                                  _warnMessage.info[0].category.isNotEmpty
-                                      ? _warnMessage.info[0].category[0]
-                                            .getLocalizedName(context)
-                                      : "", //@todo display more then one category if available
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .displaySmall,
-                                ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: Text(
+                                _warnMessage.info[0].category.isNotEmpty
+                                    ? _warnMessage.info[0].category[0]
+                                          .getLocalizedName(context)
+                                    : "", //@todo display more then one category if available
+                                style: Theme.of(context).textTheme.displaySmall,
                               ),
                             ),
                           ),
@@ -150,6 +147,10 @@ class WarningWidget extends ConsumerWidget {
                         const SizedBox(width: 10),
                         Container(
                           color: _warnMessage.messageType.color,
+                          constraints: const BoxConstraints(
+                            minHeight: 24,
+                            minWidth: 24,
+                          ),
                           child: InkWell(
                             onTap: () {
                               showDialog(
@@ -159,21 +160,15 @@ class WarningWidget extends ConsumerWidget {
                                 },
                               );
                             },
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(
-                                minHeight: 24,
-                                minWidth: 24,
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(8),
-                                child: Text(
-                                  _warnMessage.messageType.getLocalizedName(
-                                    context,
-                                  ),
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.white,
-                                  ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: Text(
+                                _warnMessage.messageType.getLocalizedName(
+                                  context,
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white,
                                 ),
                               ),
                             ),

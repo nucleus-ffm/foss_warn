@@ -1,11 +1,10 @@
 import 'dart:io';
 import 'dart:math';
-import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:foss_warn/extensions/context.dart';
-import 'package:foss_warn/l10n/app_localizations.dart';
+import 'package:foss_warn/services/localization.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -137,12 +136,7 @@ class NotificationService {
   }
 
   Future<void> init() async {
-    final locale = PlatformDispatcher.instance.locale;
-    final localizations = await AppLocalizations.delegate.load(
-      AppLocalizations.delegate.isSupported(locale)
-          ? locale
-          : const Locale('en'),
-    );
+    final localizations = platformAppLocalizations;
     const AndroidInitializationSettings initializationSettingsAndroid =
         AndroidInitializationSettings('notification_icon');
     final LinuxInitializationSettings initializationSettingsLinux =

@@ -25,58 +25,54 @@ class _PrivacyDialogState extends ConsumerState<PrivacyDialog> {
       "\n",
     );
 
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      label: "${localizations.privacy_headline}. $privacyText",
-      child: AlertDialog(
-        title: Text(localizations.privacy_headline),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(privacyText),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  const Icon(Icons.open_in_browser),
-                  Flexible(
-                    fit: FlexFit.loose,
-                    child: TextButton(
-                      onPressed: () => launchUrlInBrowser(
-                        'https://osmfoundation.org/wiki/Privacy_Policy',
-                      ),
-                      child: Text(localizations.privacy_link_openstreetmap),
+    return AlertDialog(
+      semanticLabel: localizations.privacy_headline,
+      title: Text(localizations.privacy_headline),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(privacyText),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const Icon(Icons.open_in_browser),
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: TextButton(
+                    onPressed: () => launchUrlInBrowser(
+                      'https://osmfoundation.org/wiki/Privacy_Policy',
+                    ),
+                    child: Text(localizations.privacy_link_openstreetmap),
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                const Icon(Icons.open_in_browser),
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: TextButton(
+                    onPressed: () => launchUrlInBrowser(
+                      userPreferences.fossPublicAlertServerPrivacyNotice,
+                    ),
+                    child: Text(
+                      localizations.privacy_link_foss_public_alert_server,
                     ),
                   ),
-                ],
-              ),
-              Row(
-                children: [
-                  const Icon(Icons.open_in_browser),
-                  Flexible(
-                    fit: FlexFit.loose,
-                    child: TextButton(
-                      onPressed: () => launchUrlInBrowser(
-                        userPreferences.fossPublicAlertServerPrivacyNotice,
-                      ),
-                      child: Text(
-                        localizations.privacy_link_foss_public_alert_server,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ],
         ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => navigator.pop(),
-            child: Text(localizations.main_dialog_understand),
-          ),
-        ],
       ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => navigator.pop(),
+          child: Text(localizations.main_dialog_understand),
+        ),
+      ],
     );
   }
 }

@@ -86,79 +86,68 @@ class _ChangeUnifiedPushDistributorDialogState
     final distributors = data.distributors;
     final current = data.current;
 
-    final body = distributors.isNotEmpty
-        ? localizations.change_unified_push_distributor_dialog_body
-        : localizations
-              .change_unified_push_distributor_dialog_body_no_distributor_found;
-
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      label:
-          "${localizations.change_unified_push_distributor_dialog_title}. "
-          "$body",
-      child: SimpleDialog(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Expanded(
-              child: Text(
-                localizations.change_unified_push_distributor_dialog_title,
-              ),
-            ),
-            IconButton(
-              onPressed: () => launchUrlInBrowser(
-                'https://docs.fosswarn.org/features/push_services/#select-your-push-service',
-              ),
-              icon: const Icon(Icons.help),
-              tooltip: localizations.alert_service_dialog_help_text,
-            ),
-          ],
-        ),
+    return SimpleDialog(
+      semanticLabel: localizations.change_unified_push_distributor_dialog_title,
+      title: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: Text(
-                  localizations.change_unified_push_distributor_dialog_body,
-                ),
-              ),
-              if (distributors.isNotEmpty)
-                RadioGroup<String>(
-                  groupValue: current,
-                  onChanged: (value) {
-                    if (value == null) return;
-
-                    final distributor = distributors.firstWhere(
-                      (d) => d["distributor"] == value,
-                      orElse: () => <String, String>{},
-                    );
-                    if (distributor.isNotEmpty) {
-                      onDistributorTapped(distributor);
-                    }
-                  },
-                  child: Column(
-                    children: [
-                      for (final d in distributors)
-                        SelectionListTile<String>(
-                          value: d["distributor"] ?? "",
-                          title: Text("${d["name"]} (${d["distributor"]})"),
-                          icon: Icons.public,
-                          selected: d["distributor"] == current,
-                        ),
-                    ],
-                  ),
-                )
-              else
-                Text(
-                  localizations
-                      .change_unified_push_distributor_dialog_body_no_distributor_found,
-                ),
-            ],
+          Expanded(
+            child: Text(
+              localizations.change_unified_push_distributor_dialog_title,
+            ),
+          ),
+          IconButton(
+            onPressed: () => launchUrlInBrowser(
+              'https://docs.fosswarn.org/features/push_services/#select-your-push-service',
+            ),
+            icon: const Icon(Icons.help),
+            tooltip: localizations.alert_service_dialog_help_text,
           ),
         ],
       ),
+      children: [
+        Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Text(
+                localizations.change_unified_push_distributor_dialog_body,
+              ),
+            ),
+            if (distributors.isNotEmpty)
+              RadioGroup<String>(
+                groupValue: current,
+                onChanged: (value) {
+                  if (value == null) return;
+
+                  final distributor = distributors.firstWhere(
+                    (d) => d["distributor"] == value,
+                    orElse: () => <String, String>{},
+                  );
+                  if (distributor.isNotEmpty) {
+                    onDistributorTapped(distributor);
+                  }
+                },
+                child: Column(
+                  children: [
+                    for (final d in distributors)
+                      SelectionListTile<String>(
+                        value: d["distributor"] ?? "",
+                        title: Text("${d["name"]} (${d["distributor"]})"),
+                        icon: Icons.public,
+                        selected: d["distributor"] == current,
+                      ),
+                  ],
+                ),
+              )
+            else
+              Text(
+                localizations
+                    .change_unified_push_distributor_dialog_body_no_distributor_found,
+              ),
+          ],
+        ),
+      ],
     );
   }
 

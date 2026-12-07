@@ -35,89 +35,83 @@ class _SelectAlertServiceDialogState
           _changeAlertService(value);
         }
       },
-      child: Semantics(
-        container: true,
-        liveRegion: true,
-        label:
-            "${localizations.alert_service_dialog_title}. ${localizations.alert_service_dialog_notice}",
-        child: SimpleDialog(
-          title: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  localizations.alert_service_dialog_title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              IconButton(
-                onPressed: () => launchUrlInBrowser(
-                  'https://docs.fosswarn.org/features/alert_services/',
-                ),
-                icon: const Icon(Icons.help),
-                tooltip: localizations.alert_service_dialog_help_text,
-              ),
-            ],
-          ),
+      child: SimpleDialog(
+        semanticLabel: localizations.alert_service_dialog_title,
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(left: 10.0, right: 10.0),
-                    child: Text(localizations.alert_service_dialog_notice),
-                  ),
-                  SelectionListTile<AlertService>(
-                    value: AlertService.push,
-                    title: Text(
-                      localizations.alert_service_push,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: localizations.alert_service_push_description,
-                    icon: Icons.speed,
-                    selected: userPreferences.alertService == AlertService.push,
-                  ),
-                  SelectionListTile<AlertService>(
-                    value: AlertService.poll,
-                    title: Text(
-                      localizations.alert_service_poll,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: localizations.alert_service_poll_description,
-                    icon: Icons.refresh,
-                    selected: userPreferences.alertService == AlertService.poll,
-                  ),
-                  SelectionListTile<AlertService>(
-                    value: AlertService.pushAndPoll,
-                    title: Text(
-                      localizations.alert_service_push_and_poll,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle:
-                        localizations.alert_service_push_and_poll_description,
-                    icon: Icons.health_and_safety_rounded,
-                    selected:
-                        userPreferences.alertService ==
-                        AlertService.pushAndPoll,
-                  ),
-                  SelectionListTile<AlertService>(
-                    value: AlertService.nothing,
-                    title: Text(
-                      localizations.alert_service_nothing,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: localizations.alert_service_nothing_description,
-                    icon: Icons.update_disabled,
-                    selected:
-                        userPreferences.alertService == AlertService.nothing,
-                  ),
-                ],
+            Expanded(
+              child: Text(
+                localizations.alert_service_dialog_title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
+            ),
+            IconButton(
+              onPressed: () => launchUrlInBrowser(
+                'https://docs.fosswarn.org/features/alert_services/',
+              ),
+              icon: const Icon(Icons.help),
+              tooltip: localizations.alert_service_dialog_help_text,
             ),
           ],
         ),
+        children: [
+          SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 10.0, right: 10.0),
+                  child: Text(localizations.alert_service_dialog_notice),
+                ),
+                SelectionListTile<AlertService>(
+                  value: AlertService.push,
+                  title: Text(
+                    localizations.alert_service_push,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: localizations.alert_service_push_description,
+                  icon: Icons.speed,
+                  selected: userPreferences.alertService == AlertService.push,
+                ),
+                SelectionListTile<AlertService>(
+                  value: AlertService.poll,
+                  title: Text(
+                    localizations.alert_service_poll,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: localizations.alert_service_poll_description,
+                  icon: Icons.refresh,
+                  selected: userPreferences.alertService == AlertService.poll,
+                ),
+                SelectionListTile<AlertService>(
+                  value: AlertService.pushAndPoll,
+                  title: Text(
+                    localizations.alert_service_push_and_poll,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle:
+                      localizations.alert_service_push_and_poll_description,
+                  icon: Icons.health_and_safety_rounded,
+                  selected:
+                      userPreferences.alertService == AlertService.pushAndPoll,
+                ),
+                SelectionListTile<AlertService>(
+                  value: AlertService.nothing,
+                  title: Text(
+                    localizations.alert_service_nothing,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: localizations.alert_service_nothing_description,
+                  icon: Icons.update_disabled,
+                  selected:
+                      userPreferences.alertService == AlertService.nothing,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

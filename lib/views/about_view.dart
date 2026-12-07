@@ -124,7 +124,7 @@ class _AboutViewState extends State<AboutView> {
           ),
           Semantics(
             container: true,
-            label: localizations.about_contact_hint,
+            hint: localizations.about_contact_hint,
             child: ListTile(
               leading: const Icon(Icons.mail_outline),
               title: Text(

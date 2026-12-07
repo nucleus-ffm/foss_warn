@@ -29,42 +29,38 @@ class _FontSizeDialogState extends ConsumerState<FontSizeDialog> {
         userPreferencesService.setWarningFontSize(value);
         navigator.pop();
       },
-      child: Semantics(
-        container: true,
-        liveRegion: true,
-        label: localizations.font_size_headline,
-        child: SimpleDialog(
-          title: Text(localizations.font_size_headline),
-          children: [
-            SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _buildFontSizeTile(
-                    value: 12,
-                    title: localizations.font_size_small,
-                    selected: userPreferences.warningFontSize == 12.0,
-                  ),
-                  _buildFontSizeTile(
-                    value: 14,
-                    title: localizations.font_size_normal,
-                    selected: userPreferences.warningFontSize == 14.0,
-                  ),
-                  _buildFontSizeTile(
-                    value: 16,
-                    title: localizations.font_size_big,
-                    selected: userPreferences.warningFontSize == 16.0,
-                  ),
-                  _buildFontSizeTile(
-                    value: 18,
-                    title: localizations.font_size_very_big,
-                    selected: userPreferences.warningFontSize == 18.0,
-                  ),
-                ],
-              ),
+      child: SimpleDialog(
+        semanticLabel: localizations.font_size_headline,
+        title: Text(localizations.font_size_headline),
+        children: [
+          SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildFontSizeTile(
+                  value: 12,
+                  title: localizations.font_size_small,
+                  selected: userPreferences.warningFontSize == 12.0,
+                ),
+                _buildFontSizeTile(
+                  value: 14,
+                  title: localizations.font_size_normal,
+                  selected: userPreferences.warningFontSize == 14.0,
+                ),
+                _buildFontSizeTile(
+                  value: 16,
+                  title: localizations.font_size_big,
+                  selected: userPreferences.warningFontSize == 16.0,
+                ),
+                _buildFontSizeTile(
+                  value: 18,
+                  title: localizations.font_size_very_big,
+                  selected: userPreferences.warningFontSize == 18.0,
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -220,39 +220,33 @@ class _ChooseThemeDialogState extends ConsumerState<ChooseThemeDialog> {
   @override
   Widget build(BuildContext context) {
     var localizations = context.localizations;
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      label:
-          "${localizations.choose_theme_dialog_headline}. "
-          "${localizations.choose_theme_dialog_choose_accent_color}",
-      child: SimpleDialog(
-        title: Text(localizations.choose_theme_dialog_headline),
-        children: [
-          SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: generateBrightnessButtons(),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(localizations.choose_theme_dialog_choose_accent_color),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 10,
-                    children: [...generateAvailableThemes()],
-                  ),
-                ],
-              ),
+    return SimpleDialog(
+      semanticLabel: localizations.choose_theme_dialog_headline,
+      title: Text(localizations.choose_theme_dialog_headline),
+      children: [
+        SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: generateBrightnessButtons(),
+                ),
+                const SizedBox(height: 10),
+                Text(localizations.choose_theme_dialog_choose_accent_color),
+                const SizedBox(height: 10),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 10,
+                  children: [...generateAvailableThemes()],
+                ),
+              ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

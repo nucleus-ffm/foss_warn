@@ -124,9 +124,12 @@ class _NotificationPreferencesListTileWidgetState
                               min: 0,
                               max: 3,
                               value: notificationLevel.toDouble(),
-                              // TalkBack would otherwise announce the slider
-                              // position as a percentage instead of the
-                              // localized severity name.
+                              // Do not set `label`: Slider uses it as the
+                              // semantics label, so together with
+                              // semanticFormatterCallback the severity would be
+                              // announced twice. TalkBack would otherwise
+                              // announce the slider position as a percentage
+                              // instead of the localized severity name.
                               semanticFormatterCallback: (value) =>
                                   getLabelForWarningSeverity(value.round()),
                               onChanged: (value) {

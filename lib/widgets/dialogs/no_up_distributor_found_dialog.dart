@@ -18,47 +18,41 @@ class _NoUPDistributorFoundDialogState
     var localizations = context.localizations;
     var navigator = Navigator.of(context);
 
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      label:
-          "${localizations.no_up_distributor_found_dialog_title}. "
-          "${localizations.no_up_distributor_found_dialog_explanation}",
-      child: AlertDialog(
-        title: Text(localizations.no_up_distributor_found_dialog_title),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(localizations.no_up_distributor_found_dialog_explanation),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  const Icon(Icons.open_in_browser),
-                  Flexible(
-                    fit: FlexFit.loose,
-                    child: TextButton(
-                      onPressed: () => launchUrlInBrowser(
-                        'https://github.com/nucleus-ffm/foss_warn/wiki/What-is-UnifiedPush-and-how-to-select-a-distributor',
-                      ),
-                      child: Text(
-                        localizations
-                            .no_up_distributor_found_up_explanation_button,
-                      ),
+    return AlertDialog(
+      semanticLabel: localizations.no_up_distributor_found_dialog_title,
+      title: Text(localizations.no_up_distributor_found_dialog_title),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(localizations.no_up_distributor_found_dialog_explanation),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                const Icon(Icons.open_in_browser),
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: TextButton(
+                    onPressed: () => launchUrlInBrowser(
+                      'https://github.com/nucleus-ffm/foss_warn/wiki/What-is-UnifiedPush-and-how-to-select-a-distributor',
+                    ),
+                    child: Text(
+                      localizations
+                          .no_up_distributor_found_up_explanation_button,
                     ),
                   ),
-                ],
-              ),
-            ],
-          ),
+                ),
+              ],
+            ),
+          ],
         ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => navigator.pop(),
-            child: Text(localizations.main_dialog_understand),
-          ),
-        ],
       ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => navigator.pop(),
+          child: Text(localizations.main_dialog_understand),
+        ),
+      ],
     );
   }
 }

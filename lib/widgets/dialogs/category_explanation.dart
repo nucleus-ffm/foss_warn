@@ -34,49 +34,40 @@ class _CategoryExplanationState extends State<CategoryExplanation> {
       (localizations.explanation_safety, localizations.explanation_safety_text),
       (localizations.explanation_other, localizations.explanation_other_text),
     ];
-    final label = [
-      localizations.explanation_headline,
-      for (final entry in entries) "${entry.$1}: ${entry.$2}",
-    ].join(". ");
-
-    return Semantics(
-      container: true,
-      liveRegion: true,
-      label: label,
-      child: AlertDialog(
-        title: Text(localizations.explanation_headline),
-        content: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              RichText(
-                text: TextSpan(
-                  style: DefaultTextStyle.of(context).style,
-                  children: <TextSpan>[
-                    for (var i = 0; i < entries.length; i++) ...[
-                      if (i > 0) const TextSpan(text: '\n \n'),
-                      TextSpan(
-                        text: "${entries[i].$1}: ",
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      TextSpan(text: entries[i].$2),
-                    ],
+    return AlertDialog(
+      semanticLabel: localizations.explanation_headline,
+      title: Text(localizations.explanation_headline),
+      content: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RichText(
+              text: TextSpan(
+                style: DefaultTextStyle.of(context).style,
+                children: <TextSpan>[
+                  for (var i = 0; i < entries.length; i++) ...[
+                    if (i > 0) const TextSpan(text: '\n \n'),
+                    TextSpan(
+                      text: "${entries[i].$1}: ",
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    TextSpan(text: entries[i].$2),
                   ],
-                ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-            child: Text(localizations.main_dialog_close),
-          ),
-        ],
       ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+          child: Text(localizations.main_dialog_close),
+        ),
+      ],
     );
   }
 }

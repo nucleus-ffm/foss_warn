@@ -50,21 +50,17 @@ class _AlertArchiveRetentionDialogState
         userPreferencesService.setAlertArchiveRetentionMonths(months);
         navigator.pop();
       },
-      child: Semantics(
-        container: true,
-        liveRegion: true,
-        label: localizations.alert_archive_retention_title,
-        child: SimpleDialog(
-          title: Text(localizations.alert_archive_retention_title),
-          children: [
-            for (final months in retentionOptions)
-              SelectionListTile<int>(
-                value: months,
-                title: Text(labelFor(months)),
-                selected: userPreferences.alertArchiveRetentionMonths == months,
-              ),
-          ],
-        ),
+      child: SimpleDialog(
+        semanticLabel: localizations.alert_archive_retention_title,
+        title: Text(localizations.alert_archive_retention_title),
+        children: [
+          for (final months in retentionOptions)
+            SelectionListTile<int>(
+              value: months,
+              title: Text(labelFor(months)),
+              selected: userPreferences.alertArchiveRetentionMonths == months,
+            ),
+        ],
       ),
     );
   }

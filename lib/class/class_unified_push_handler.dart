@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_error_logger.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
-import 'package:foss_warn/extensions/context.dart';
 import 'package:foss_warn/services/api_handler.dart';
 import 'package:foss_warn/services/list_handler.dart';
 import 'package:foss_warn/services/warnings.dart';
@@ -104,12 +103,11 @@ class UnifiedPushHandler {
     required WarningService warningService,
     required String instance,
     required WidgetRef ref,
-    required BuildContext context,
   }) async {
     if (instance != constants.unifiedPushInstance) return;
     var payload = utf8.decode(message.content);
     debugPrint("Received a notification. Message: $payload");
-    handleIncomingNotification(payload, ref, context.localizations);
+    handleIncomingNotification(payload, ref);
   }
 
   // ------------------------- End callbacks --------------------------------//
@@ -135,7 +133,6 @@ class UnifiedPushHandler {
         alertApi: ref.read(alertApiProvider),
         myPlacesService: ref.read(myPlacesProvider.notifier),
         warningService: ref.read(processedAlertsProvider.notifier),
-        context: context,
       ),
     ).then((registered) async {
       var userPreferences = ref.read(userPreferencesProvider);
