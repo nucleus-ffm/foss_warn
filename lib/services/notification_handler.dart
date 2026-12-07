@@ -80,8 +80,7 @@ Future<void> newAlertNotification(
           .read(alertApiProvider)
           .getAlertDetail(
             alertId: addedAlertId,
-            placeId:
-                "Not used", // @TODO(Nucleus): using a placeholder here mean notifying pushAndPoll users twice
+            placeId: "Not used", // @TODO(Nucleus): using a placeholder here mean notifying pushAndPoll users twice
           );
       var places = ref.read(myPlacesProvider);
       var alertsService = ref.read(processedAlertsProvider.notifier);
@@ -89,9 +88,8 @@ Future<void> newAlertNotification(
       // apply the update relations against the alerts we already know, so an
       // update of an alert we notified about uses the quiet update channel
       var knownAlerts = ref.read(processedAlertsProvider).updateEntry(alert);
-      var alertToNotify = applyUpdateRelations(
-        knownAlerts,
-      ).firstWhereOrNull((element) => element == alert);
+      var alertToNotify = applyUpdateRelations(knownAlerts)
+          .firstWhereOrNull((element) => element == alert);
 
       await showNotification(
         [?alertToNotify],

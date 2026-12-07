@@ -102,13 +102,16 @@ class FPASApi implements AlertAPI {
     required String placeId,
     required BoundingBox boundingBox,
   }) async {
-    var url =
-        Uri.https(_userPreferences.fossPublicAlertServerUrl, "/alert/area", {
-          "min_lat": boundingBox.minLatLng.latitude.toString(),
-          "max_lat": boundingBox.maxLatLng.latitude.toString(),
-          "min_lon": boundingBox.minLatLng.longitude.toString(),
-          "max_lon": boundingBox.maxLatLng.longitude.toString(),
-        });
+    var url = Uri.https(
+      _userPreferences.fossPublicAlertServerUrl,
+      "/alert/area",
+      {
+        "min_lat": boundingBox.minLatLng.latitude.toString(),
+        "max_lat": boundingBox.maxLatLng.latitude.toString(),
+        "min_lon": boundingBox.minLatLng.longitude.toString(),
+        "max_lon": boundingBox.maxLatLng.longitude.toString(),
+      },
+    );
     var response = await http.get(
       url,
       headers: {
@@ -236,13 +239,16 @@ class FPASApi implements AlertAPI {
   }) async {
     debugPrint("Update subscription push notification config");
 
-    var url =
-        Uri.https(_userPreferences.fossPublicAlertServerUrl, "/subscription/", {
-          'subscription_id': subscriptionId,
-          'token': token,
-          "p256dh_key": webPushPublicKey,
-          "auth_key": webPushAuthKey,
-        });
+    var url = Uri.https(
+      _userPreferences.fossPublicAlertServerUrl,
+      "/subscription/",
+      {
+        'subscription_id': subscriptionId,
+        'token': token,
+        "p256dh_key": webPushPublicKey,
+        "auth_key": webPushAuthKey,
+      },
+    );
 
     try {
       var response = await http.put(

@@ -110,9 +110,8 @@ class AlertList extends AlertTextBlock {
       other is AlertList &&
       other.ordered == ordered &&
       other.items.length == items.length &&
-      Iterable<int>.generate(
-        items.length,
-      ).every((i) => listEquals(other.items[i], items[i]));
+      Iterable<int>.generate(items.length)
+          .every((i) => listEquals(other.items[i], items[i]));
 
   @override
   int get hashCode =>
@@ -181,9 +180,11 @@ List<AlertTextBlock> parseAlertText(String? input) {
 
 /// Render an alert text without any formatting, e.g. to share it or to use it
 /// as the body of a notification.
-String alertTextToPlainText(String? input) => parseAlertText(
-  input,
-).map((block) => block.plainText).where((text) => text.isNotEmpty).join('\n\n');
+String alertTextToPlainText(String? input) =>
+    parseAlertText(input)
+        .map((block) => block.plainText)
+        .where((text) => text.isNotEmpty)
+        .join('\n\n');
 
 // ---------------------------------------------------------------------------
 // HTML
@@ -217,9 +218,8 @@ List<AlertTextBlock> _parseHtml(String html) {
     // in HTML only the line breaks the source explicitly asks for count, but
     // some publishers mix `\n` and `<br/>`, so we keep the newlines and only
     // collapse the horizontal whitespace
-    final String text = _decodeEntities(
-      raw,
-    ).replaceAll(RegExp('[ \\t\u00A0]+'), ' ');
+    final String text = _decodeEntities(raw)
+        .replaceAll(RegExp('[ \\t\u00A0]+'), ' ');
     builder.addRun(
       AlertTextRun(
         text,

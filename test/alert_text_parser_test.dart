@@ -74,9 +74,10 @@ void main() {
     });
 
     test('<a> keeps the link target of the anchor, not the link text', () {
-      final links = parseAlertText(
-        luAlertDescription,
-      ).expand(runsOf).where((run) => run.link != null).toList();
+      final links = parseAlertText(luAlertDescription)
+          .expand(runsOf)
+          .where((run) => run.link != null)
+          .toList();
 
       expect(links, hasLength(2));
       expect(
@@ -91,9 +92,8 @@ void main() {
     });
 
     test('<img> is kept as a reference instead of being loaded', () {
-      final images = parseAlertText(
-        luAlertDescription,
-      ).whereType<AlertImageReference>();
+      final images = parseAlertText(luAlertDescription)
+          .whereType<AlertImageReference>();
 
       expect(images, hasLength(1));
       expect(images.first.url, startsWith('https://securite-alimentaire'));
@@ -177,9 +177,9 @@ void main() {
 
     test('short lines are kept as separate lines', () {
       expect(
-        parseAlertText(
-          'Leitstelle Musterstadt\nMusterweg 1\n12345 Musterstadt',
-        ).single.plainText,
+        parseAlertText('Leitstelle Musterstadt\nMusterweg 1\n12345 Musterstadt')
+            .single
+            .plainText,
         'Leitstelle Musterstadt\nMusterweg 1\n12345 Musterstadt',
       );
     });
@@ -217,9 +217,8 @@ void main() {
 
     test('bare URLs become links', () {
       final runs = runsOf(
-        parseAlertText(
-          'More at https://www.example.org/info, or call us.',
-        ).single,
+        parseAlertText('More at https://www.example.org/info, or call us.')
+            .single,
       );
 
       expect(runs, const [
@@ -243,9 +242,9 @@ void main() {
 
     test('unknown tags are dropped but their content is kept', () {
       expect(
-        parseAlertText(
-          '<p>Wind <span class="x">85</span> km/h</p>',
-        ).single.plainText,
+        parseAlertText('<p>Wind <span class="x">85</span> km/h</p>')
+            .single
+            .plainText,
         'Wind 85 km/h',
       );
     });
@@ -273,9 +272,8 @@ void main() {
     test('doubly escaped HTML is unescaped before parsing', () {
       expect(
         runsOf(
-          parseAlertText(
-            '&lt;p&gt;Stay &lt;b&gt;inside&lt;/b&gt;&lt;/p&gt;',
-          ).single,
+          parseAlertText('&lt;p&gt;Stay &lt;b&gt;inside&lt;/b&gt;&lt;/p&gt;')
+              .single,
         ),
         const [AlertTextRun('Stay '), AlertTextRun('inside', bold: true)],
       );

@@ -18,6 +18,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '../enums/notification_channel.dart';
 import '../services/alert_text_parser.dart';
 import '../services/warnings.dart';
+
 import 'package:foss_warn/constants.dart' as constants;
 
 // avoids issues in release mode on Flutter >= 3.3.0
@@ -201,8 +202,7 @@ class AlarmManager {
         ),
         constants.alarmManagerTaskIdLocation,
         backgroundLocationUpdateCallback,
-        exact:
-            false, // an exact execution is not required here. Without we do not need the setExactAlarm permission
+        exact: false, // an exact execution is not required here. Without we do not need the setExactAlarm permission
         rescheduleOnReboot: true,
         allowWhileIdle: true,
         wakeup: true,

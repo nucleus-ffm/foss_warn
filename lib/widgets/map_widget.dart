@@ -175,22 +175,24 @@ class _MapWidgetState extends ConsumerState<MapWidget> {
               maxCacheSize: 1_000_000_000, // 1 GB is the default
             ),
           ),
-          tileBuilder: (BuildContext context, Widget tileWidget, TileImage tile) {
-            // there is not build in dark mode with the tiles form osm.org therefore we
-            // have to manipulate the incoming tiles with some color magic
-            return userPreferences.selectedThemeMode == ThemeMode.dark ||
-                    (userPreferences.selectedThemeMode == ThemeMode.system &&
-                        MediaQuery.of(context).platformBrightness ==
-                            Brightness.dark)
-                ? ColorFiltered(
-                    colorFilter: UserPreferences.mapDarkMode,
-                    child: tileWidget,
-                  )
-                : ColorFiltered(
-                    colorFilter: UserPreferences.mapLightMode,
-                    child: tileWidget,
-                  );
-          },
+          tileBuilder:
+              (BuildContext context, Widget tileWidget, TileImage tile) {
+                // there is not build in dark mode with the tiles form osm.org therefore we
+                // have to manipulate the incoming tiles with some color magic
+                return userPreferences.selectedThemeMode == ThemeMode.dark ||
+                        (userPreferences.selectedThemeMode ==
+                                ThemeMode.system &&
+                            MediaQuery.of(context).platformBrightness ==
+                                Brightness.dark)
+                    ? ColorFiltered(
+                        colorFilter: UserPreferences.mapDarkMode,
+                        child: tileWidget,
+                      )
+                    : ColorFiltered(
+                        colorFilter: UserPreferences.mapLightMode,
+                        child: tileWidget,
+                      );
+              },
         ),
         widget.displayAllWarnings
             ? _style != null
@@ -217,9 +219,9 @@ class _MapWidgetState extends ConsumerState<MapWidget> {
                         text: 'OSM',
                         style: TextStyle(
                           decoration: TextDecoration.underline,
-                          decorationColor: DefaultTextStyle.of(
-                            context,
-                          ).style.color,
+                          decorationColor: DefaultTextStyle.of(context)
+                              .style
+                              .color,
                         ),
                         recognizer: TapGestureRecognizer()
                           ..onTap = () => launchUrl(
@@ -239,9 +241,9 @@ class _MapWidgetState extends ConsumerState<MapWidget> {
                           text: 'OpenStreetMap contributors',
                           style: TextStyle(
                             decoration: TextDecoration.underline,
-                            decorationColor: DefaultTextStyle.of(
-                              context,
-                            ).style.color,
+                            decorationColor: DefaultTextStyle.of(context)
+                                .style
+                                .color,
                           ),
                           recognizer: TapGestureRecognizer()
                             ..onTap = () => launchUrl(

@@ -448,9 +448,8 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
 
                                     _selectedPlaceName = place.name;
                                     setState(() {
-                                      FocusScope.of(
-                                        context,
-                                      ).unfocus(); // hide keyboard
+                                      FocusScope.of(context)
+                                          .unfocus(); // hide keyboard
                                       _showRadiusSlider = true;
                                       _showSearchResultList = false;
                                       createPolygon();
@@ -572,9 +571,9 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
                               }
                             },
                             style: TextButton.styleFrom(
-                              foregroundColor: Theme.of(
-                                context,
-                              ).colorScheme.onSecondaryContainer,
+                              foregroundColor: Theme.of(context)
+                                  .colorScheme
+                                  .onSecondaryContainer,
                             ),
                             child: Text(
                               localizations

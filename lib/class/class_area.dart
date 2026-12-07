@@ -19,9 +19,7 @@ class Area {
 
   Area.fromJson(Map<String, dynamic> json)
     : description = json['areaDesc'] ?? "",
-      geoJson =
-          json['geoJson'] ??
-          ""; //@TODO(Nucleus) geoJson should never be "" as this produces an error if we try to use the geoJson for the map
+      geoJson = json['geoJson'] ?? ""; //@TODO(Nucleus) geoJson should never be "" as this produces an error if we try to use the geoJson for the map
 
   Map<String, dynamic> toJson() => <String, dynamic>{
     'areaDesc': description,

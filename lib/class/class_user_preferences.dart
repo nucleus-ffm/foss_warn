@@ -163,11 +163,9 @@ final userPreferencesProvider =
           fossPublicAlertServerOperator:
               preferences.getString("fossPublicAlertServerOperator") ?? "KDE",
           fossPublicAlertServerPrivacyNotice:
-              preferences.getString("fossPublicAlertServerPrivacyNotice") ??
-              "https://invent.kde.org/webapps/foss-public-alert-server/-/wikis/Privacy",
+              preferences.getString("fossPublicAlertServerPrivacyNotice") ?? "https://invent.kde.org/webapps/foss-public-alert-server/-/wikis/Privacy",
           fossPublicAlertServerTermsOfService:
-              preferences.getString("fossPublicAlertServerTermsOfService") ??
-              "https://invent.kde.org/webapps/foss-public-alert-server/-/wikis/Terms-of-Service",
+              preferences.getString("fossPublicAlertServerTermsOfService") ?? "https://invent.kde.org/webapps/foss-public-alert-server/-/wikis/Terms-of-Service",
           unifiedPushEndpoint:
               preferences.getString("unifiedPushEndpoint") ?? "",
           unifiedPushRegistered:
