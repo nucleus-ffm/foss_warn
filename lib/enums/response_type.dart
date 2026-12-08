@@ -2,6 +2,10 @@ import 'package:flutter/widgets.dart';
 
 import '../extensions/context.dart';
 
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.enum.response_type');
+
 enum ResponseType {
   /// Take shelter in place or per `<instruction>`
   shelter,
@@ -40,7 +44,8 @@ enum ResponseType {
         return values.byName(json.toLowerCase());
       }
       return unknown;
-    } catch (e) {
+    } catch (e, stackTrace) {
+      _log.fine("[ResponseType] no value found", e, stackTrace);
       return unknown;
     }
   }
@@ -58,8 +63,12 @@ enum ResponseType {
       } else {
         result.add(ResponseType.fromJson(json));
       }
-    } catch (e) {
-      // nothing to do here. Maybe add to logger later
+    } catch (e, stackTrace) {
+      _log.fine(
+        "[ResponseType] could not parse the response type list",
+        e,
+        stackTrace,
+      );
     }
     return result;
   }

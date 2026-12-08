@@ -4,6 +4,10 @@ import 'package:foss_warn/extensions/context.dart';
 
 import '../../services/collect_system_info.dart';
 
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.system_information_dialog');
+
 class SystemInformationDialog extends StatefulWidget {
   const SystemInformationDialog({super.key});
 
@@ -22,7 +26,7 @@ class _SystemInformationDialogState extends State<SystemInformationDialog> {
         if (snapshot.connectionState == ConnectionState.done) {
           if (snapshot.hasData) {
             final String data = snapshot.data!;
-            debugPrint(data);
+            _log.fine(data);
             return AlertDialog(
               semanticLabel: localization.system_information_dialog_title,
               title: Text(localization.system_information_dialog_title),
@@ -67,7 +71,7 @@ class _SystemInformationDialogState extends State<SystemInformationDialog> {
               ],
             );
           } else {
-            debugPrint("Error getting system information: ${snapshot.error}");
+            _log.warning("Error getting system information: ${snapshot.error}");
             return const Text("Error", style: TextStyle(color: Colors.red));
           }
         } else {

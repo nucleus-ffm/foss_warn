@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart'
     show StateNotifier, StateNotifierProvider;
@@ -22,7 +21,9 @@ import 'package:foss_warn/services/api_handler.dart';
 import 'package:foss_warn/services/list_handler.dart';
 import 'package:foss_warn/constants.dart' as constants;
 
-import '../class/class_error_logger.dart';
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.warnings');
 
 class AlertRetrievalError implements Exception {}
 
@@ -115,8 +116,12 @@ final alertsFutureProvider = FutureProvider<void>(
       retrievedAlerts = alertsForPlaces.reduce(
         (value, element) => value + element,
       );
-    } catch (e) {
-      debugPrint("[warnings] Tried to get alerts forPlaces and failed with $e");
+    } catch (e, stackTrace) {
+      _log.warning(
+        "[warnings] Tried to get alerts forPlaces and failed with $e",
+        e,
+        stackTrace,
+      );
       ref.read(appStateProvider.notifier).setAreWarningsFromCache(true);
       throw AlertRetrievalError();
     }
@@ -144,11 +149,11 @@ final alertsFutureProvider = FutureProvider<void>(
             alertId: alert.alertId,
             placeId: alert.placeId,
           );
-        } catch (e) {
-          ErrorLogger.writeLog(
-            "warnings.dart",
+        } catch (e, stackTrace) {
+          _log.warning(
             "Get alert detail (${alert.alertId}) failed",
-            e.toString(),
+            e,
+            stackTrace,
           );
 
           return null;
@@ -372,9 +377,7 @@ Future<void> showNotification(
     }
 
     if (warning.info.isEmpty) {
-      await ErrorLogger.writeLog(
-        "warnings.dart",
-        "showNotification",
+      _log.info(
         "Alert ${warning.fpasId} has no info block and is not notified",
       );
       continue;

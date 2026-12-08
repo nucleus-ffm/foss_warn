@@ -56,7 +56,6 @@ class MyPlaceDetailScreen extends ConsumerWidget {
           for (String id in wm.references!.identifier) {
             // check all warnings for references
             for (var alWm in warnings) {
-              debugPrint(alWm.identifier);
               if (alWm.identifier.compareTo(id) == 0) {
                 // check if alert is already in the thread
                 if (!oneUpdateThread.any(

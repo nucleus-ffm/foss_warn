@@ -1,4 +1,3 @@
-import 'package:foss_warn/class/class_error_logger.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +20,10 @@ import '../widgets/dialogs/font_size_dialog.dart';
 import '../widgets/dialogs/change_unified_push_distributor_dialog.dart';
 import '../widgets/dialogs/select_alert_service.dart';
 import '../widgets/dialogs/sort_by_dialog.dart';
+
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.settings_view');
 
 class Settings extends ConsumerStatefulWidget {
   const Settings({
@@ -339,8 +342,12 @@ class _SettingsState extends ConsumerState<Settings> {
                     if (!context.mounted) return;
                     _fpasServerURLError = false;
                     setState(() {});
-                  } catch (e) {
-                    debugPrint(e.toString());
+                  } catch (e, stackTrace) {
+                    _log.warning(
+                      "Could not load the server settings",
+                      e,
+                      stackTrace,
+                    );
                     _fpasServerURLError = true;
                     if (!context.mounted) return;
                     setState(() {});
@@ -362,7 +369,7 @@ class _SettingsState extends ConsumerState<Settings> {
                       if (!context.mounted) return;
                       await resubscribeForAllArea(context, ref);
                     }
-                  } catch (e) {
+                  } catch (e, stackTrace) {
                     if (!context.mounted) return;
                     final snackBar = SnackBar(
                       content: Text(
@@ -377,10 +384,10 @@ class _SettingsState extends ConsumerState<Settings> {
                     );
                     var scaffoldMessenger = ScaffoldMessenger.of(context);
                     scaffoldMessenger.showSnackBar(snackBar);
-                    ErrorLogger.writeLog(
-                      "settings.view",
-                      "Migrate subscriptions to new server",
-                      e.toString(),
+                    _log.warning(
+                      "Could not migrate the subscriptions to the new server",
+                      e,
+                      stackTrace,
                     );
                   }
                 },
@@ -570,8 +577,8 @@ class _SettingsState extends ConsumerState<Settings> {
   Future<void> _openNotificationSettings() async {
     try {
       await _platform.invokeMethod("openNotificationSettings");
-    } on PlatformException catch (e) {
-      debugPrint(e.toString());
+    } on PlatformException catch (e, stackTrace) {
+      _log.warning("Could not open the notification settings", e, stackTrace);
     }
   }
 }

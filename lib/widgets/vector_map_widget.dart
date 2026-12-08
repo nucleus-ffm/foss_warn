@@ -10,6 +10,10 @@ import '../class/class_area.dart';
 import '../class/class_warn_message.dart';
 import '../services/list_handler.dart';
 
+import 'package:foss_warn/logging.dart' as applog;
+
+final _log = applog.Logger('app.vector_map_widget');
+
 class VectorMapWidget extends StatefulWidget {
   final List<PolygonLayer>? polygonLayers;
   final List<MarkerLayer>? markerLayers;
@@ -71,10 +75,7 @@ class _VectorMapWidgetState extends State<VectorMapWidget> {
     try {
       _style = await _readStyle();
     } catch (e, stack) {
-      // ignore: avoid_print
-      print(e);
-      // ignore: avoid_print
-      print(stack);
+      _log.warning("Could not load the map style", e, stack);
     }
     if (!mounted) return;
     setState(() {});

@@ -574,8 +574,6 @@ class UserPreferences {
         alertArchiveRetentionMonths ?? this.alertArchiveRetentionMonths,
   );
 
-  /// the path and filename where the error log is saved
-  static const String errorLogPath = "errorLog.txt";
   static const String alertArchivePath = "alertArchive.txt";
 
   /// Dark mode colors for the map.

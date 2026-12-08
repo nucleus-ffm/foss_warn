@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_bounding_box.dart';
-import 'package:foss_warn/class/class_error_logger.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/enums/alert_service.dart';
 import 'package:foss_warn/extensions/context.dart';
@@ -19,6 +18,10 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../class/class_fpas_place.dart';
+
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.class_location_tracker');
 
 final locationTrackerProvider = Provider<LocationTracker>((ref) {
   return LocationTracker(ref: ref);
@@ -211,6 +214,10 @@ class LocationTracker {
         );
       }
     } catch (e) {
+      _log.fine(
+        "Could not get the current position, using the last known one",
+        e,
+      );
       return await Geolocator.getLastKnownPosition();
     }
   }
@@ -237,12 +244,7 @@ class LocationTracker {
               .read(myPlacesProvider.notifier)
               .remove(currentLocationPlace);
         } on UnregisterAreaError {
-          ErrorLogger.writeLog(
-            "class_location_tracker",
-            "remove current subscription",
-            "Failed to unregister for ${currentLocationPlace.subscriptionId}",
-          );
-          debugPrint(
+          _log.warning(
             "Failed to unregister for ${currentLocationPlace.subscriptionId}",
           );
           rethrow;
@@ -262,11 +264,7 @@ class LocationTracker {
       // fetch current location
       Position? position = await determinePosition();
       if (position != null) {
-        ErrorLogger.writeLog(
-          "class_location_tracker.dart",
-          "subscribeForCurrentLocation",
-          "Found new location $position",
-        );
+        _log.info("Found new location $position");
         // remove old subscription
         await removeCurrentLocationSubscription();
         LatLng center = LatLng(position.latitude, position.longitude);

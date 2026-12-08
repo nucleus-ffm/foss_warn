@@ -8,7 +8,10 @@ import 'package:rxdart/rxdart.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../enums/notification_channel.dart';
-import 'class_error_logger.dart';
+
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.class_notification_service');
 
 /// Notification channel group ids
 const String notificationChannelGroupAlerts =
@@ -199,7 +202,7 @@ class NotificationService {
     if (!Platform.isAndroid) {
       return;
     }
-    debugPrint("Check notification channels and remove deprecated ones");
+    _log.fine("Check notification channels and remove deprecated ones");
     List<String> currentNotificationChannelIds = [];
 
     for (var e in NotificationChannel.values) {
@@ -214,9 +217,9 @@ class NotificationService {
             ?.getNotificationChannels());
     for (AndroidNotificationChannel channel
         in notificationChannels ?? const []) {
-      debugPrint("Checking channel with id: ${channel.id}}");
+      _log.fine("Checking channel with id: ${channel.id}}");
       if (currentNotificationChannelIds.contains(channel.id)) {
-        debugPrint("Channel ${channel.id} is correct and not deleted");
+        _log.fine("Channel ${channel.id} is correct and not deleted");
       } else {
         // remove old channel
         await _flutterLocalNotificationsPlugin
@@ -224,7 +227,7 @@ class NotificationService {
               AndroidFlutterLocalNotificationsPlugin
             >()
             ?.deleteNotificationChannel(channelId: channel.id);
-        debugPrint("delete old notification channel: ${channel.id}");
+        _log.fine("delete old notification channel: ${channel.id}");
       }
     }
   }
@@ -339,12 +342,11 @@ class NotificationService {
         for (var channel in notificationChannels) {
           await androidNotificationPlugin.createNotificationChannel(channel);
         }
-      } catch (e) {
-        debugPrint("Error while creating notification channels: $e");
-        ErrorLogger.writeLog(
-          "class_NotificationService.dart",
+      } catch (e, stackTrace) {
+        _log.warning(
           "Error while creating notification channels",
-          e.toString(),
+          e,
+          stackTrace,
         );
       }
     }
@@ -353,8 +355,7 @@ class NotificationService {
   Future<void> onDidReceiveNotificationResponse(
     NotificationResponse? notificationResponse,
   ) async {
-    debugPrint("Notification clicked");
-    debugPrint(notificationResponse?.payload);
+    _log.fine("Notification clicked");
     onNotification.add(notificationResponse?.payload);
   }
 

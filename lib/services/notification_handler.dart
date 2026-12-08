@@ -1,20 +1,22 @@
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/enums/notification_channel.dart';
 import 'package:foss_warn/extensions/list.dart';
 import 'package:foss_warn/services/list_handler.dart';
 import 'package:foss_warn/services/warnings.dart';
 
-import '../class/class_error_logger.dart';
 import '../class/class_notification_service.dart';
 import '../class/class_user_preferences.dart';
 import '../class/class_warn_message.dart';
 import '../enums/notification_message_type.dart';
 import 'alert_api/fpas.dart';
 import 'api_handler.dart';
+
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.notification_handler');
 
 /// handles the incoming push notifications
 void handleIncomingNotification(String rawPayload, WidgetRef ref) {
@@ -44,8 +46,8 @@ void handleIncomingNotification(String rawPayload, WidgetRef ref) {
       case NotificationMessageType.unknown:
         break; //@TODO (Nucleus): implement
     }
-  } on FormatException catch (e) {
-    debugPrint("Payload is not a json: $e");
+  } on FormatException catch (e, stackTrace) {
+    _log.warning("Notification payload is not valid JSON", e, stackTrace);
   }
 }
 
@@ -98,13 +100,8 @@ Future<void> newAlertNotification(
         alertsService,
       );
     }
-  } on AlertUnavailableError catch (e) {
-    debugPrint("Alert is not available anymore: $e");
-    ErrorLogger.writeLog(
-      "class_unified_push_handler.dart",
-      "onMessage",
-      "Alert $addedAlertId is not available anymore",
-    );
+  } on AlertUnavailableError catch (e, stackTrace) {
+    _log.info("Alert $addedAlertId is not available anymore", e, stackTrace);
   }
 }
 

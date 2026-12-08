@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +22,10 @@ import '../services/subscription_handler.dart';
 import '../widgets/dialogs/error_dialog.dart';
 import '../widgets/dialogs/notification_troubleshoot_dialog.dart';
 import '../widgets/dialogs/system_information_dialog.dart';
+
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.dev_settings_view');
 
 class DevSettings extends ConsumerStatefulWidget {
   const DevSettings({required this.onShowLogFilePressed, super.key});
@@ -55,6 +60,28 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
         .toString();
 
     super.initState();
+  }
+
+  static const List<(Level, String)> _logLevels = [
+    (Level.FINEST, 'trace'),
+    (Level.FINE, 'debug'),
+    (Level.INFO, 'info'),
+    (Level.WARNING, 'warning'),
+    (Level.SEVERE, 'error'),
+  ];
+
+  Level _selectedLogLevel() {
+    final current = AppLogger.minimumLevel;
+    return _logLevels.any((entry) => entry.$1 == current)
+        ? current
+        : Level.FINEST;
+  }
+
+  String _levelLabel(Level level) {
+    for (final (candidate, label) in _logLevels) {
+      if (candidate == level) return label;
+    }
+    return level.name.toLowerCase();
   }
 
   @override
@@ -122,7 +149,7 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
                 localizations.dev_settings_collect_system_information_subtitle,
               ),
               onTap: () {
-                debugPrint("collect system information");
+                _log.fine("collect system information");
                 showDialog(
                   context: context,
                   builder: (BuildContext context) =>
@@ -147,7 +174,7 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
                 localizations.dev_settings_show_error_messages_subtitle,
               ),
               onTap: () {
-                debugPrint("loading error messages");
+                _log.fine("Opening the error dialog");
                 showDialog(
                   context: context,
                   builder: (BuildContext context) => const ErrorDialog(),
@@ -163,6 +190,32 @@ class _DevSettingsState extends ConsumerState<DevSettings> {
                 localizations.dev_settings_open_log_file_viewer_subtitle,
               ),
               onTap: widget.onShowLogFilePressed,
+            ),
+            ListTile(
+              contentPadding: _settingsTileListPadding,
+              title: const Text('Log level'),
+              subtitle: Text(
+                'Records below this level are discarded. '
+                'Current: ${_levelLabel(AppLogger.minimumLevel)}',
+              ),
+              trailing: DropdownButton<Level>(
+                value: _selectedLogLevel(),
+                items: [
+                  for (final (level, label) in _logLevels)
+                    DropdownMenuItem(value: level, child: Text(label)),
+                ],
+                onChanged: (level) {
+                  if (level == null) return;
+                  AppLogger.setMinimumLevel(level);
+                  unawaited(
+                    SharedPreferencesState.instance.setString(
+                      AppLogger.logLevelPreferenceKey,
+                      levelLabel(level),
+                    ),
+                  );
+                  setState(() {});
+                },
+              ),
             ),
             ListTile(
               contentPadding: _settingsTileListPadding,

@@ -16,11 +16,15 @@ import 'package:foss_warn/views/settings_view.dart';
 import 'package:foss_warn/views/warning_detail_view.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.routes');
+
 final routesProvider = Provider<GoRouter>(
   (ref) => GoRouter(
     initialLocation: '/',
     redirect: (context, state) {
-      debugPrint("Navigating to ${state.uri.path}");
+      _log.fine("Navigating to ${state.uri.path}");
 
       var showWelcomeScreen = ref.read(
         userPreferencesProvider.select(

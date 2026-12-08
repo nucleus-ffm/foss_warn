@@ -4,10 +4,13 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:foss_warn/class/class_error_logger.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/class/class_warn_message.dart';
 import 'package:path_provider/path_provider.dart';
+
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.class_alert_archive');
 
 /// The archived alerts are held in a single JSON file on disk.
 ///
@@ -51,14 +54,10 @@ class AlertArchiveStore {
     return result;
   }
 
-  /// Logs through [ErrorLogger] without ever throwing: a failing log write
-  /// must not break the archive recovery path.
-  Future<void> _log(String context, String message) async {
-    try {
-      await ErrorLogger.writeLog("class_alert_archive", context, message);
-    } catch (_) {
-      // logging is best-effort
-    }
+  /// Logs without ever throwing: a failing log write must not break the
+  /// archive recovery path.
+  void _logEvent(String context, String message) {
+    _log.info('$context: $message');
   }
 
   /// Returns all archived alerts, newest first, after applying the retention
@@ -84,7 +83,7 @@ class AlertArchiveStore {
       // Treat it like corruption: quarantine it before anything else writes
       // over it, otherwise the new archive file would silently replace the
       // unreadable one and its content would be lost forever.
-      await _log("read archive content", e.toString());
+      _logEvent("read archive content", e.toString());
       await _backupCorruptFile();
       return [];
     }
@@ -104,14 +103,14 @@ class AlertArchiveStore {
         try {
           alerts.add(WarnMessage.fromJsonFromStorage(item));
         } catch (e) {
-          await _log("parse archived alert", e.toString());
+          _logEvent("parse archived alert", e.toString());
           // skip one unreadable entry instead of failing the whole archive
         }
       }
     } catch (e) {
       // The file is broken. Back it up so no data is lost silently and start
       // with an empty archive.
-      await _log("decode archive", e.toString());
+      _logEvent("decode archive", e.toString());
       await _backupCorruptFile();
       return [];
     }
@@ -146,7 +145,7 @@ class AlertArchiveStore {
         await _file.delete();
       }
     } catch (e) {
-      await _log("delete archive", e.toString());
+      _logEvent("delete archive", e.toString());
     }
   }
 
@@ -172,11 +171,11 @@ class AlertArchiveStore {
     } catch (e) {
       // Rename over an existing file is not supported everywhere. Fall back to
       // copy + delete.
-      await _log("atomic rename failed, using copy fallback", e.toString());
+      _logEvent("atomic rename failed, using copy fallback", e.toString());
       try {
         await tmp.copy(_file.path);
       } catch (copyError) {
-        await _log("archive write fallback failed", copyError.toString());
+        _logEvent("archive write fallback failed", copyError.toString());
         // the archive file was never updated - report the actual failure
         await _deleteQuietly(tmp);
         rethrow;
@@ -196,7 +195,7 @@ class AlertArchiveStore {
         await file.delete();
       }
     } catch (e) {
-      await _log("delete ${file.path}", e.toString());
+      _logEvent("delete ${file.path}", e.toString());
     }
   }
 
@@ -210,7 +209,7 @@ class AlertArchiveStore {
       );
       await _file.rename(backup.path);
     } catch (e) {
-      await _log("backup corrupt archive", e.toString());
+      _logEvent("backup corrupt archive", e.toString());
     }
   }
 }

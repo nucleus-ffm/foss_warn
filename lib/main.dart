@@ -3,17 +3,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/routes.dart';
 import 'package:foss_warn/l10n/app_localizations.dart';
+import 'package:foss_warn/logging.dart';
 import 'package:foss_warn/services/legacy_handler.dart';
 
-import 'class/class_error_logger.dart';
 import 'class/class_notification_service.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
+final _log = Logger('app.startup');
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Logging has to be up before anything else can fail.
+  try {
+    await AppLogger.init();
+  } catch (error) {
+    debugPrint('AppLogger init failed: $error');
+  }
+  AppLogger.installErrorHandlers();
+  AppLogger.installLifecycleFlush();
+
   await SharedPreferencesState.initialize();
+
+  final savedLogLevel = SharedPreferencesState.instance.getString(
+    AppLogger.logLevelPreferenceKey,
+  );
+  if (savedLogLevel != null) {
+    AppLogger.setMinimumLevel(levelFromLabel(savedLogLevel));
+  }
+
   await legacyHandler();
 
   var showWelcomeScreen =
@@ -24,18 +43,9 @@ Future<void> main() async {
     // welcome dialog
     try {
       await NotificationService().init();
-    } catch (e, stackTrace) {
+    } catch (error, stackTrace) {
       // A failed notification setup must not prevent the app from starting.
-      debugPrint("Error while initializing notifications: $e");
-      try {
-        await ErrorLogger.writeLog(
-          "main.dart",
-          "Error while initializing notifications",
-          "$e\n$stackTrace",
-        );
-      } catch (_) {
-        // Logging failures must not block startup either.
-      }
+      _log.severe('Error while initializing notifications', error, stackTrace);
     }
   }
 

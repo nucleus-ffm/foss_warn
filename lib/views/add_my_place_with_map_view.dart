@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_bounding_box.dart';
-import 'package:foss_warn/class/class_error_logger.dart';
 import 'package:foss_warn/class/class_fpas_place.dart';
 import 'package:foss_warn/class/class_unified_push_handler.dart';
 import 'package:foss_warn/class/class_user_agent_http_client.dart';
@@ -22,6 +21,10 @@ import 'package:latlong2/latlong.dart';
 
 import '../services/api_handler.dart';
 import '../widgets/dialogs/loading_screen.dart';
+
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.add_my_place_with_map_view');
 
 class NovatimResponse {
   const NovatimResponse({
@@ -372,13 +375,8 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
                           // hide the loading screen again
                           LoadingScreen.instance().hide();
                         }
-                      } catch (e) {
-                        debugPrint("Novatim search failed: ${e.toString()}");
-                        ErrorLogger.writeLog(
-                          "AddMyPlaceWithMapView.dart",
-                          "Error while requesting NovatimData",
-                          e.toString(),
-                        );
+                      } catch (e, stackTrace) {
+                        _log.warning("Novatim search failed", e, stackTrace);
                         if (!context.mounted) return;
                         LoadingScreen.instance().showResult(
                           text: localizations
@@ -585,7 +583,7 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
                                     }
                                   }
                                 } else {
-                                  debugPrint(
+                                  _log.fine(
                                     "Error_selectedPlaceName or selectedPlacePolygon is null",
                                   );
                                 }

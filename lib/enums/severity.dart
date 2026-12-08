@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:foss_warn/extensions/context.dart';
 
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.severity');
+
 enum Severity {
   /// Extraordinary threat to life or property
   extreme,
@@ -21,8 +25,8 @@ enum Severity {
   static Severity fromJson(String? json) {
     try {
       return values.byName(json!.toLowerCase());
-    } catch (e) {
-      debugPrint("[Severity] no value found: $e");
+    } catch (e, stackTrace) {
+      _log.fine("[Severity] no value found", e, stackTrace);
       return Severity.unknown;
     }
   }
