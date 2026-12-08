@@ -197,13 +197,35 @@ class FPASApi implements AlertAPI {
   }
 
   @override
-  Future<void> updateSubscription({required String subscriptionId}) async {
+  Future<void> updateSubscription({
+    required String subscriptionId,
+    required UserPreferences preferences,
+  }) async {
     debugPrint("Update subscription");
+
     var url = Uri.https(
-      _userPreferences.fossPublicAlertServerUrl,
+      preferences.fossPublicAlertServerUrl,
       "/subscription/",
       {"subscription_id": subscriptionId},
     );
+
+    // Encrypted subscriptions need the current push configuration on every
+    // update. Sending it here also lets the server reject outdated VAPID keys,
+    // which is how the client notices a key rotation.
+    Map<String, dynamic>? requestBody;
+    if (preferences.unifiedPushEndpoint != "" &&
+        preferences.webPushPublicKey != "" &&
+        preferences.webPushAuthKey != "") {
+      requestBody = {
+        'token': preferences.unifiedPushEndpoint,
+        'p256dh_key': preferences.webPushPublicKey,
+        'auth_key': preferences.webPushAuthKey,
+      };
+      if (preferences.webPushVapidKey != "") {
+        requestBody['vapid_public_key'] = preferences.webPushVapidKey;
+      }
+    }
+
     try {
       var response = await http.put(
         url,
@@ -211,14 +233,30 @@ class FPASApi implements AlertAPI {
           "Content-Type": "application/json",
           'User-Agent': constants.httpUserAgent,
         },
+        body: requestBody == null ? null : jsonEncode(requestBody),
       );
-      if (response.statusCode == 404) {
-        // subscription has expired, we have to register again
-        throw InvalidSubscriptionError();
-      }
 
-      if (response.statusCode != 200) {
-        throw PlaceSubscriptionError();
+      switch (response.statusCode) {
+        case 200:
+          return;
+        // subscription has expired, we have to register again
+        case 404:
+          throw InvalidSubscriptionError();
+        // the server returns a 401 in case we are trying to subscribe with an
+        // invalid VAPID key
+        case 400:
+          if (response.body.toLowerCase().contains("vapid")) {
+            throw VapidKeyExpiredError();
+          }
+          throw PlaceSubscriptionError();
+        case 401:
+          if (response.body.toLowerCase().contains("vapid")) {
+            throw VapidKeyExpiredError();
+          }
+          throw PlaceSubscriptionError();
+        // Unknown error
+        case _:
+          throw PlaceSubscriptionError();
       }
     } on SocketException {
       ErrorLogger.writeLog(
@@ -232,6 +270,7 @@ class FPASApi implements AlertAPI {
 
   @override
   Future<void> updateSubscriptionPushNotificationConfig({
+    required UserPreferences preferences,
     required String subscriptionId,
     required String token,
     required String webPushPublicKey,
@@ -240,15 +279,25 @@ class FPASApi implements AlertAPI {
     debugPrint("Update subscription push notification config");
 
     var url = Uri.https(
-      _userPreferences.fossPublicAlertServerUrl,
+      preferences.fossPublicAlertServerUrl,
       "/subscription/",
-      {
-        'subscription_id': subscriptionId,
-        'token': token,
-        "p256dh_key": webPushPublicKey,
-        "auth_key": webPushAuthKey,
-      },
+      {'subscription_id': subscriptionId},
     );
+
+    // Encrypted subscriptions need the current push configuration on every
+    // update. Sending it here also lets the server reject outdated VAPID keys,
+    // which is how the client notices a key rotation.
+    Map<String, dynamic>? requestBody;
+    if (token != "" && webPushPublicKey != "" && webPushAuthKey != "") {
+      requestBody = {
+        'token': token,
+        'p256dh_key': webPushPublicKey,
+        'auth_key': webPushAuthKey,
+      };
+      if (preferences.webPushVapidKey != "") {
+        requestBody['vapid_public_key'] = preferences.webPushVapidKey;
+      }
+    }
 
     try {
       var response = await http.put(
@@ -257,14 +306,34 @@ class FPASApi implements AlertAPI {
           "Content-Type": "application/json",
           'User-Agent': constants.httpUserAgent,
         },
+        body: requestBody == null ? null : jsonEncode(requestBody),
       );
 
-      if (response.statusCode != 200) {
-        throw RegisterAreaError(
-          //@TODO maybe add a custom error type here
-          statusCode: response.statusCode,
-          message: response.body,
-        );
+      switch (response.statusCode) {
+        case 200:
+          return;
+        case 400:
+          if (response.body.toLowerCase().contains("vapid")) {
+            throw VapidKeyExpiredError();
+          }
+          throw RegisterAreaError(
+            statusCode: response.statusCode,
+            message: response.body,
+          );
+        case 401:
+          if (response.body.toLowerCase().contains("vapid")) {
+            throw VapidKeyExpiredError();
+          }
+          throw RegisterAreaError(
+            statusCode: response.statusCode,
+            message: response.body,
+          );
+        case _:
+          throw RegisterAreaError(
+            //@TODO maybe add a custom error type here
+            statusCode: response.statusCode,
+            message: response.body,
+          );
       }
     } on SocketException {
       ErrorLogger.writeLog(
@@ -282,15 +351,18 @@ class FPASApi implements AlertAPI {
 
   @override
   Future<SubscriptionApiResult> registerArea({
+    required UserPreferences userPreferences,
     required BoundingBox boundingBox,
     required String unifiedPushEndpoint,
   }) async {
     var url = Uri.https(
-      _userPreferences.fossPublicAlertServerUrl,
+      userPreferences.fossPublicAlertServerUrl,
       "/subscription/",
     );
 
-    ServerSettings serverSettings = await fetchServerSettings();
+    ServerSettings serverSettings = await fetchServerSettings(
+      overrideUrl: userPreferences.fossPublicAlertServerUrl,
+    );
     // check if webpush / encrypted UP is supported
     bool isEncryptedUnifiedPushSupported =
         serverSettings.supportedPushServices["UNIFIED_PUSH_ENCRYPTED"] ?? false;
@@ -298,9 +370,9 @@ class FPASApi implements AlertAPI {
     // use new webpush (aka encrypted unifiedPush) if possible and use
     // unencrypted unifiedPush as fallback
     String pushService = "";
-    if (_userPreferences.webPushVapidKey != "" &&
-        _userPreferences.webPushAuthKey != "" &&
-        _userPreferences.webPushPublicKey != "" &&
+    if (userPreferences.webPushVapidKey != "" &&
+        userPreferences.webPushAuthKey != "" &&
+        userPreferences.webPushPublicKey != "" &&
         isEncryptedUnifiedPushSupported) {
       pushService = "UNIFIED_PUSH_ENCRYPTED";
     } else {
@@ -320,8 +392,9 @@ class FPASApi implements AlertAPI {
         'max_lat': boundingBox.maxLatLng.latitude.toString(),
         'min_lon': boundingBox.minLatLng.longitude.toString(),
         'max_lon': boundingBox.maxLatLng.longitude.toString(),
-        'p256dh_key': _userPreferences.webPushPublicKey,
-        'auth_key': _userPreferences.webPushAuthKey,
+        'p256dh_key': userPreferences.webPushPublicKey,
+        'auth_key': userPreferences.webPushAuthKey,
+        'vapid_public_key': userPreferences.webPushVapidKey,
       }),
     );
 
@@ -360,6 +433,12 @@ class FPASApi implements AlertAPI {
           break;
         case 404: // invalid subscription id. Subscriptions was already deleted
           break;
+        // the used vapid key expired and we need to refetch it
+        case 401:
+          if (response.body.toLowerCase().contains("vapid")) {
+            throw VapidKeyExpiredError();
+          }
+          throw UnregisterAreaError();
         case 400:
           break; // Invalid subscriptions id. On the client side has something gone wrong
         default:
@@ -371,9 +450,9 @@ class FPASApi implements AlertAPI {
   }
 
   @override
-  Future<String> fetchVapidKeyForWebPush() async {
+  Future<String> fetchVapidKeyForWebPush({String? overrideUrl}) async {
     var url = Uri.https(
-      _userPreferences.fossPublicAlertServerUrl,
+      overrideUrl ?? _userPreferences.fossPublicAlertServerUrl,
       "/subscription/",
       {"type": "webpush"},
     );

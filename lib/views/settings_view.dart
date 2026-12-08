@@ -1,3 +1,4 @@
+import 'package:foss_warn/class/class_error_logger.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import 'package:foss_warn/extensions/context.dart';
 import 'package:foss_warn/l10n/app_localizations.dart';
 
 import '../class/class_unified_push_handler.dart';
+import '../services/subscription_handler.dart';
 import '../services/url_launcher.dart';
 import '../widgets/dialogs/choose_theme_dialog.dart';
 import '../widgets/dialogs/alert_archive_retention_dialog.dart';
@@ -334,14 +336,52 @@ class _SettingsState extends ConsumerState<Settings> {
                         .setFossPublicAlertServerTermsOfService(
                           serverSettings.termsOfService,
                         );
-
+                    if (!context.mounted) return;
                     _fpasServerURLError = false;
                     setState(() {});
                   } catch (e) {
                     debugPrint(e.toString());
-
                     _fpasServerURLError = true;
+                    if (!context.mounted) return;
                     setState(() {});
+                  }
+                  try {
+                    // only rotate if the user uses push
+                    final usesPush =
+                        userPreferences.alertService == AlertService.push ||
+                        userPreferences.alertService ==
+                            AlertService.pushAndPoll;
+                    // only execute if new url is valid
+                    if (usesPush && !_fpasServerURLError) {
+                      // The server changed, set the vapid key as well
+                      // rotate vapid key which also migrate the subscriptions to
+                      // the new server
+                      await ref
+                          .read(unifiedPushHandlerProvider)
+                          .rotateVapidKey(context, ref);
+                      if (!context.mounted) return;
+                      await resubscribeForAllArea(context, ref);
+                    }
+                  } catch (e) {
+                    if (!context.mounted) return;
+                    final snackBar = SnackBar(
+                      content: Text(
+                        localizations.settings_migrate_to_new_server_failed,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onErrorContainer,
+                        ),
+                      ),
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .errorContainer,
+                    );
+                    var scaffoldMessenger = ScaffoldMessenger.of(context);
+                    scaffoldMessenger.showSnackBar(snackBar);
+                    ErrorLogger.writeLog(
+                      "settings.view",
+                      "Migrate subscriptions to new server",
+                      e.toString(),
+                    );
                   }
                 },
               ),

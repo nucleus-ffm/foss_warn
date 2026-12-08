@@ -69,7 +69,8 @@ class _HomeViewState extends ConsumerState<HomeView> {
       if (userPreferences.alertService == AlertService.push ||
           userPreferences.alertService == AlertService.pushAndPoll) {
         // update all subscriptions
-        updateAllSubscriptions(ref);
+        if (!mounted) return;
+        updateAllSubscriptions(context, ref);
       }
 
       if (userPreferences.alertService == AlertService.poll ||

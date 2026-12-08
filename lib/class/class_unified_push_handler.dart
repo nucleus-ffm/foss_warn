@@ -30,18 +30,13 @@ class UnifiedPushRegistrationError implements Exception {}
 final unifiedPushHandlerProvider = Provider(
   (ref) => UnifiedPushHandler(
     preferencesService: ref.watch(userPreferencesProvider.notifier),
-    userPreferences: ref.watch(userPreferencesProvider),
   ),
 );
 
 class UnifiedPushHandler {
-  const UnifiedPushHandler({
-    required this._preferencesService,
-    required this._userPreferences,
-  });
+  const UnifiedPushHandler({required this._preferencesService});
 
   final UserPreferencesService _preferencesService;
-  final UserPreferences _userPreferences;
 
   // ------------------------------- callback ------------------------------------
   /// Callback function for the UnifiedPush  plugin
@@ -89,7 +84,6 @@ class UnifiedPushHandler {
     debugPrint("onUnregistered called");
     _preferencesService.setUnifiedpushEndpoint("");
     _preferencesService.setUnifiedPushRegistered(false);
-    _preferencesService.setWebPushVapidKey("");
     _preferencesService.setWebPushAuthKey("");
     _preferencesService.setWebPushPublicKey("");
   }
@@ -140,7 +134,7 @@ class UnifiedPushHandler {
       var userPreferences = ref.read(userPreferencesProvider);
       if (registered) {
         // as we are already registered, we don't have to call setupUnifiedPush
-        await registerDistributor();
+        await registerDistributor(ref);
       } else if (!registered &&
           (userPreferences.alertService == AlertService.push ||
               userPreferences.alertService == AlertService.pushAndPoll)) {
@@ -157,12 +151,12 @@ class UnifiedPushHandler {
   /// register for UnifiedPush at the saved distributor
   ///
   /// [vapidKey] used if provided, otherwise, the stored key is used
-  Future<void> registerDistributor({String? vapidKey}) async {
+  Future<void> registerDistributor(WidgetRef ref, {String? vapidKey}) async {
     await UnifiedPush.register(
       // Optional String, to get multiple endpoints (one per instance)
       instance: constants.unifiedPushInstance,
       messageForDistributor: constants.unifiedPushMessageForDistributor,
-      vapid: vapidKey ?? _userPreferences.webPushVapidKey,
+      vapid: vapidKey ?? ref.read(userPreferencesProvider).webPushVapidKey,
     ).timeout(const Duration(seconds: 10));
   }
 
@@ -184,18 +178,16 @@ class UnifiedPushHandler {
     bool isEncryptedUnifiedPushSupported =
         serverSettings.supportedPushServices["UNIFIED_PUSH_ENCRYPTED"] ?? false;
 
-    // Used to access the vapid key after a fresh fetch for some reason,
-    // _userPreferences.webPushVapidKey is still empty after we called
-    // setWebPushVapidKey. It takes some time until _userPreferences.webPushVapidKey
-    // has the correct value.
+    var preferences = ref.read(userPreferencesProvider);
+    var preferencesService = ref.read(userPreferencesProvider.notifier);
+
     String? tempVapidKey;
 
     // if server supports WebPush, try to fetch the vapid key
-    if (_userPreferences.webPushVapidKey == "" &&
-        isEncryptedUnifiedPushSupported) {
+    if (preferences.webPushVapidKey == "" && isEncryptedUnifiedPushSupported) {
       try {
         tempVapidKey = await alertAPI.fetchVapidKeyForWebPush();
-        _preferencesService.setWebPushVapidKey(tempVapidKey);
+        preferencesService.setWebPushVapidKey(tempVapidKey);
       } on VapidKeyException {
         isEncryptedUnifiedPushSupported = false;
         ErrorLogger.writeLog(
@@ -237,13 +229,65 @@ class UnifiedPushHandler {
       await UnifiedPush.saveDistributor(picked ?? distributors.first);
       // register the app to the selected distributor
       try {
-        await registerDistributor(vapidKey: tempVapidKey);
+        await registerDistributor(ref, vapidKey: tempVapidKey);
       } on MissingPluginException catch (e) {
         debugPrint("Error while registering UnifiedPush: $e");
         throw UnifiedPushRegistrationError();
       }
       return;
     }
+  }
+
+  /// This removes the old UP subscription and renews them with
+  /// an updated vapid key
+  Future<void> rotateVapidKey(BuildContext? context, WidgetRef ref) async {
+    await refetchVapidKey(ref);
+    // store the currently used distributor so the user does not have to reselect it
+    final distributor = await UnifiedPush.getDistributor();
+    if (distributor != null) {
+      // register listener to wait until the registration is finished and we have a new endpoint
+      final completer = Completer<void>();
+      final sub = ref.listenManual(userPreferencesProvider, (_, next) {
+        if (next.unifiedPushRegistered && !completer.isCompleted) {
+          completer.complete();
+        }
+      });
+      try {
+        await unregisterDistributor();
+        await saveDistributor(distributor, ref);
+        // check if already done before we started listening
+        if (ref.read(userPreferencesProvider).unifiedPushRegistered &&
+            !completer.isCompleted) {
+          completer.complete();
+        }
+        await completer.future.timeout(
+          const Duration(seconds: 20),
+          onTimeout: () {
+            debugPrint(
+              "Timeout waiting for unifiedPushRegistered to be set to true.",
+            );
+            throw UnifiedPushRegistrationTimeoutError();
+          },
+        );
+      } finally {
+        sub.close();
+      }
+    } else if (context != null && context.mounted) {
+      await setupUnifiedPush(context, ref);
+    } else {
+      ErrorLogger.writeLog(
+        "class_unified_push_handler.dart",
+        "rotateVapidKey",
+        "failed to rotate vapid key",
+      );
+    }
+  }
+
+  /// Refetch the vapid key and store it
+  Future<void> refetchVapidKey(WidgetRef ref) async {
+    AlertAPI alertAPI = ref.read(alertApiProvider);
+    var tempVapidKey = await alertAPI.fetchVapidKeyForWebPush();
+    ref.read(userPreferencesProvider.notifier).setWebPushVapidKey(tempVapidKey);
   }
 
   /// Change the current distributor to the new selected distributor
@@ -297,24 +341,25 @@ class UnifiedPushHandler {
       "[unifiedPushHandler] save new distributor $selectedDistributor",
     );
     await UnifiedPush.saveDistributor(selectedDistributor);
+    var preferences = ref.read(userPreferencesProvider);
+    var preferencesService = ref.read(userPreferencesProvider.notifier);
     String? tempVapidKey;
-    if (_userPreferences.webPushVapidKey == "") {
-      // if server supports WebPush, try to fetch the vapid key
-      if (_userPreferences.webPushVapidKey == "") {
-        try {
-          AlertAPI alertAPI = ref.read(alertApiProvider);
-          tempVapidKey = await alertAPI.fetchVapidKeyForWebPush();
-          _preferencesService.setWebPushVapidKey(tempVapidKey);
-        } on VapidKeyException {
-          ErrorLogger.writeLog(
-            "class_unified_push_handler.dart",
-            "setup unifiedPush",
-            "Failed to fetch VAPID key for webpush",
-          );
-        }
+
+    // if server supports WebPush, try to fetch the vapid key
+    if (preferences.webPushVapidKey == "") {
+      try {
+        AlertAPI alertAPI = ref.read(alertApiProvider);
+        tempVapidKey = await alertAPI.fetchVapidKeyForWebPush();
+        preferencesService.setWebPushVapidKey(tempVapidKey);
+      } on VapidKeyException {
+        ErrorLogger.writeLog(
+          "class_unified_push_handler.dart",
+          "setup unifiedPush",
+          "Failed to fetch VAPID key for webpush",
+        );
       }
     }
-    await registerDistributor(vapidKey: tempVapidKey);
+    await registerDistributor(ref, vapidKey: tempVapidKey);
   }
 
   Future<List<Map<String, String>>> getListOfDistributors() async {
