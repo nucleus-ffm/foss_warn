@@ -26,6 +26,7 @@ class IntroductionFPASServerInfoSlide extends StatelessWidget {
               Flexible(
                 fit: FlexFit.loose,
                 child: TextButton(
+                  //@TODO: add semantic label?
                   onPressed: () => launchUrlInBrowser(fpasServerExplanationURL),
                   child: Text(
                     localizations

@@ -24,6 +24,7 @@ class _SystemInformationDialogState extends State<SystemInformationDialog> {
             final String data = snapshot.data!;
             debugPrint(data);
             return AlertDialog(
+              semanticLabel: localization.system_information_dialog_title,
               title: Text(localization.system_information_dialog_title),
               content: SingleChildScrollView(
                 child: Column(

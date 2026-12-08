@@ -18,6 +18,7 @@ class _WarningSeverityExplanationState
     var navigator = Navigator.of(context);
 
     return AlertDialog(
+      semanticLabel: localizations.warning_severity_explanation_dialog_headline,
       title: Text(localizations.warning_severity_explanation_dialog_headline),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

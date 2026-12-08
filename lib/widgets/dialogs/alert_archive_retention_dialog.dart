@@ -42,6 +42,7 @@ class _AlertArchiveRetentionDialogState
     }
 
     return SimpleDialog(
+      semanticLabel: localizations.alert_archive_retention_title,
       title: Text(localizations.alert_archive_retention_title),
       children: [
         for (final months in retentionOptions)

@@ -209,7 +209,9 @@ class _SettingsState extends ConsumerState<Settings> {
                         },
                       ),
                       ListTile(
-                        title: Text(localizations.settings_self_check_title),
+                        title: Text(
+                          localizations.notification_self_check_title,
+                        ),
                         subtitle: Text(
                           localizations.settings_self_check_subtitle,
                         ),

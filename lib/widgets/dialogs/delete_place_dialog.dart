@@ -22,6 +22,7 @@ class DeletePlaceDialog extends ConsumerWidget {
     }
 
     return AlertDialog(
+      semanticLabel: localizations.delete_place_headline,
       title: Text(localizations.delete_place_headline),
       content: Column(
         mainAxisSize: MainAxisSize.min,

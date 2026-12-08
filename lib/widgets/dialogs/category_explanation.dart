@@ -14,6 +14,7 @@ class _CategoryExplanationState extends State<CategoryExplanation> {
     var localizations = context.localizations;
 
     return AlertDialog(
+      semanticLabel: localizations.explanation_headline,
       title: Text(localizations.explanation_headline),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

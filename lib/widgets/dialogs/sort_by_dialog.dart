@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
@@ -16,61 +17,71 @@ class _SortByDialogState extends ConsumerState<SortByDialog> {
   @override
   Widget build(BuildContext context) {
     var localizations = context.localizations;
-    var theme = Theme.of(context);
     var navigator = Navigator.of(context);
 
     var userPreferences = ref.watch(userPreferencesProvider);
     var userPreferencesService = ref.read(userPreferencesProvider.notifier);
 
+    RadioListTile<SortingCategories> buildRadioSelection(
+      String text,
+      SortingCategories value,
+    ) {
+      return RadioListTile(
+        value: value,
+        selected: userPreferences.sortWarningsBy == value,
+        title: Text(text),
+      );
+    }
+
+    String getTranslatedName(SortingCategories category) {
+      switch (category) {
+        case SortingCategories.source:
+          return localizations.sorting_by_source;
+        case SortingCategories.severity:
+          return localizations.sorting_by_warning_level;
+        case SortingCategories.data:
+          return localizations.sorting_by_date;
+      }
+    }
+
     return SimpleDialog(
+      semanticLabel: localizations.sorting_headline,
       title: Text(localizations.sorting_headline),
       children: [
-        ListTile(
-          title: Text(localizations.sorting_by_date),
-          leading: const Padding(
-            padding: EdgeInsets.all(8.0),
-            child: Icon(Icons.date_range),
-          ),
-          selectedColor: theme.colorScheme.primary,
-          selected: userPreferences.sortWarningsBy == SortingCategories.data
-              ? true
-              : false,
-          onTap: () {
-            userPreferencesService.setSortWarningsBy(SortingCategories.data);
-            navigator.pop();
+        RadioGroup<SortingCategories>(
+          groupValue: userPreferences.sortWarningsBy,
+          onChanged: (value) {
+            if (value != null) {
+              userPreferencesService.setSortWarningsBy(value);
+
+              SemanticsService.sendAnnouncement(
+                View.of(context),
+                localizations.sorting_by_changed_announcement(
+                  getTranslatedName(value),
+                ),
+                Directionality.of(context),
+              );
+              navigator.pop();
+            }
           },
-        ),
-        ListTile(
-          title: Text(localizations.sorting_by_warning_level),
-          leading: const Padding(
-            padding: EdgeInsets.all(8.0),
-            child: Icon(Icons.warning),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              buildRadioSelection(
+                localizations.sorting_by_date,
+                SortingCategories.data,
+              ),
+              buildRadioSelection(
+                localizations.sorting_by_warning_level,
+                SortingCategories.severity,
+              ),
+              buildRadioSelection(
+                localizations.sorting_by_source,
+                SortingCategories.source,
+              ),
+            ],
           ),
-          selectedColor: theme.colorScheme.primary,
-          selected: userPreferences.sortWarningsBy == SortingCategories.severity
-              ? true
-              : false,
-          onTap: () {
-            userPreferencesService.setSortWarningsBy(
-              SortingCategories.severity,
-            );
-            navigator.pop();
-          },
-        ),
-        ListTile(
-          title: Text(localizations.sorting_by_source),
-          leading: const Padding(
-            padding: EdgeInsets.all(8.0),
-            child: Icon(Icons.source),
-          ),
-          selectedColor: theme.colorScheme.primary,
-          selected: userPreferences.sortWarningsBy == SortingCategories.source
-              ? true
-              : false,
-          onTap: () {
-            userPreferencesService.setSortWarningsBy(SortingCategories.source);
-            navigator.pop();
-          },
         ),
       ],
     );

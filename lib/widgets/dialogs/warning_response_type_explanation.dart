@@ -40,6 +40,7 @@ class _WarningResponseTypeExplanationState
     }
 
     return AlertDialog(
+      semanticLabel: localizations.warning_response_type_title,
       title: Text(localizations.warning_response_type_title),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -60,6 +60,7 @@ class _UpdateDialogState extends ConsumerState<UpdateDialog> {
     var mediaQuery = MediaQuery.of(context);
 
     return AlertDialog(
+      semanticLabel: localizations.update_dialog_title_v42,
       title: Text(localizations.update_dialog_title_v42),
       content: Column(
         mainAxisSize: MainAxisSize.min,

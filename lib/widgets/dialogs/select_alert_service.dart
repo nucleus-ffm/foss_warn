@@ -30,6 +30,7 @@ class _FontSizeDialogState extends ConsumerState<SelectAlertServiceDialog> {
     var userPreferencesService = ref.read(userPreferencesProvider.notifier);
 
     return SimpleDialog(
+      semanticLabel: localizations.alert_service_dialog_title,
       title: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

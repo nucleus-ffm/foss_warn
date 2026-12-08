@@ -21,6 +21,7 @@ class _GenericDialogState extends State<GenericDialog> {
   Widget build(BuildContext context) {
     var localisation = context.localizations;
     return AlertDialog(
+      semanticLabel: widget.title,
       title: Text(widget.title),
       content: SingleChildScrollView(
         child: Column(

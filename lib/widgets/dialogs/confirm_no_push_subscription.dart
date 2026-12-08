@@ -24,25 +24,29 @@ class _ConfirmNoPushDialogState extends ConsumerState<ConfirmNoPushDialog> {
         .alertService;
 
     return AlertDialog(
+      semanticLabel: localizations.confirm_no_push_subscription_headline,
       title: Text(localizations.confirm_no_push_subscription_headline),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            switch (selectedService) {
-              AlertService.poll => Text(
-                localizations.confirm_no_push_subscription_body_polling,
-              ),
-              AlertService.push => Text(
-                localizations.confirm_no_push_subscription_body_push,
-              ),
-              AlertService.pushAndPoll => Text(
-                localizations.confirm_no_push_subscription_body_polling,
-              ),
-              AlertService.nothing => Text(
-                localizations.confirm_no_push_subscription_body_nothing,
-              ),
-            },
+            Semantics(
+              liveRegion: true,
+              child: switch (selectedService) {
+                AlertService.poll => Text(
+                  localizations.confirm_no_push_subscription_body_polling,
+                ),
+                AlertService.push => Text(
+                  localizations.confirm_no_push_subscription_body_push,
+                ),
+                AlertService.pushAndPoll => Text(
+                  localizations.confirm_no_push_subscription_body_polling,
+                ),
+                AlertService.nothing => Text(
+                  localizations.confirm_no_push_subscription_body_nothing,
+                ),
+              },
+            ),
           ],
         ),
       ),
