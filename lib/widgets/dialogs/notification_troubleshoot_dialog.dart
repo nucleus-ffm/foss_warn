@@ -26,6 +26,7 @@ class _NotificationTroubleshootDialogState
     var userPreferences = ref.watch(userPreferencesProvider);
 
     return AlertDialog(
+      semanticLabel: localizations.troubleshoot_notification_title,
       title: Text(localizations.troubleshoot_notification_title),
       content: SingleChildScrollView(
         child: Column(

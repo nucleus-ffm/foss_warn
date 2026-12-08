@@ -51,103 +51,114 @@ class ConnectionError extends ConsumerWidget {
     }
 
     if (appState.error) {
-      return InkWell(
-        onTap: () => showDialog(
-          context: context,
-          builder: (BuildContext context) => const ErrorDialog(),
-        ),
-        child: Container(
-          padding: const EdgeInsets.only(
-            left: 10,
-            right: 10,
-            bottom: 6,
-            top: 6,
+      return Semantics(
+        container: true,
+        label:
+            "${localizations.connection_error_app_error}. ${localizations.connection_error_app_error_action}",
+        child: InkWell(
+          onTap: () => showDialog(
+            context: context,
+            builder: (BuildContext context) => const ErrorDialog(),
           ),
-          color: theme.colorScheme.errorContainer,
-          child: Row(
-            children: [
-              Icon(Icons.error, color: theme.colorScheme.onErrorContainer),
-              const SizedBox(width: 10),
-              Flexible(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        localizations.connection_error_app_error,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: theme.colorScheme.onErrorContainer,
+          child: Container(
+            padding: const EdgeInsets.only(
+              left: 10,
+              right: 10,
+              bottom: 6,
+              top: 6,
+            ),
+            color: theme.colorScheme.errorContainer,
+            child: Row(
+              children: [
+                Icon(Icons.error, color: theme.colorScheme.onErrorContainer),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          localizations.connection_error_app_error,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: theme.colorScheme.onErrorContainer,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        localizations.connection_error_app_error_action,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: theme.colorScheme.onErrorContainer,
-                          fontStyle: FontStyle.italic,
+                        Text(
+                          localizations.connection_error_app_error_action,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: theme.colorScheme.onErrorContainer,
+                            fontStyle: FontStyle.italic,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );
     }
 
     if (places.hasExpiredPlaces) {
-      return InkWell(
-        onTap: () => showDialog(
-          context: context,
-          builder: (BuildContext context) => const InvalidSubscriptionDialog(),
-        ),
-        child: Container(
-          padding: const EdgeInsets.only(
-            left: 10,
-            right: 10,
-            bottom: 6,
-            top: 6,
+      return Semantics(
+        container: true,
+        label:
+            "${localizations.connection_error_subscription_expired}. ${localizations.connection_error_subscription_expired_action}",
+        child: InkWell(
+          onTap: () => showDialog(
+            context: context,
+            builder: (BuildContext context) =>
+                const InvalidSubscriptionDialog(),
           ),
-          color: theme.colorScheme.errorContainer,
-          child: Row(
-            children: [
-              Icon(Icons.error, color: theme.colorScheme.onErrorContainer),
-              const SizedBox(width: 10),
-              Flexible(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        localizations.connection_error_subscription_expired,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: theme.colorScheme.onErrorContainer,
+          child: Container(
+            padding: const EdgeInsets.only(
+              left: 10,
+              right: 10,
+              bottom: 6,
+              top: 6,
+            ),
+            color: theme.colorScheme.errorContainer,
+            child: Row(
+              children: [
+                Icon(Icons.error, color: theme.colorScheme.onErrorContainer),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          localizations.connection_error_subscription_expired,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: theme.colorScheme.onErrorContainer,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        localizations
-                            .connection_error_subscription_expired_action,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: theme.colorScheme.onErrorContainer,
-                          fontStyle: FontStyle.italic,
+                        Text(
+                          localizations
+                              .connection_error_subscription_expired_action,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: theme.colorScheme.onErrorContainer,
+                            fontStyle: FontStyle.italic,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );
@@ -156,49 +167,54 @@ class ConnectionError extends ConsumerWidget {
     if (appState.pushNotificationSetupError &&
         (userPreferences.alertService == AlertService.push ||
             userPreferences.alertService == AlertService.pushAndPoll)) {
-      return InkWell(
-        onTap: onNotificationSelfCheckPressed,
-        child: Container(
-          padding: const EdgeInsets.only(
-            left: 10,
-            right: 10,
-            bottom: 6,
-            top: 6,
-          ),
-          color: theme.colorScheme.error,
-          child: Row(
-            children: [
-              Icon(Icons.info, color: theme.colorScheme.onError),
-              const SizedBox(width: 10),
-              Flexible(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        localizations
-                            .connection_error_push_notification_setup_error,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: theme.colorScheme.onError,
+      return Semantics(
+        container: true,
+        label:
+            "${localizations.connection_error_push_notification_setup_error}. ${localizations.connection_error_push_notification_setup_error_action}",
+        child: InkWell(
+          onTap: onNotificationSelfCheckPressed,
+          child: Container(
+            padding: const EdgeInsets.only(
+              left: 10,
+              right: 10,
+              bottom: 6,
+              top: 6,
+            ),
+            color: theme.colorScheme.error,
+            child: Row(
+              children: [
+                Icon(Icons.info, color: theme.colorScheme.onError),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          localizations
+                              .connection_error_push_notification_setup_error,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: theme.colorScheme.onError,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        localizations
-                            .connection_error_push_notification_setup_error_action,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontStyle: FontStyle.italic,
-                          color: theme.colorScheme.onError,
+                        Text(
+                          localizations
+                              .connection_error_push_notification_setup_error_action,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontStyle: FontStyle.italic,
+                            color: theme.colorScheme.onError,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );

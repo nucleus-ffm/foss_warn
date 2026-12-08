@@ -225,8 +225,8 @@ class _PageProgressDots extends StatelessWidget {
                 width: 10.0,
                 decoration: BoxDecoration(
                   color: currentPage == index
-                      ? const Color(0XFF256075)
-                      : const Color(0XFF256075).withValues(alpha: 0.2),
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.outline,
                   borderRadius: BorderRadius.circular(10.0),
                 ),
               ),

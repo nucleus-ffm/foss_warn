@@ -86,6 +86,44 @@ class _ChooseThemeDialogState extends ConsumerState<ChooseThemeDialog> {
     }
   }
 
+  /// translate the index position into a color description
+  String selectTextForColorButton(int index, bool isLightMode) {
+    /// TODO: This relies on the order of the theme list and is therefore error prone. We should instead wrap the theme with metadata in the future
+    var localisation = context.localizations;
+    if (isLightMode) {
+      switch (index) {
+        case 0:
+          return localisation.theme_color_hint_green;
+        case 1:
+          return localisation.theme_color_hint_orange;
+        case 2:
+          return localisation.theme_color_hint_purple;
+        case 3:
+          return localisation.theme_color_hint_blue;
+        case 4:
+          return localisation.theme_color_hint_yellow;
+        case 5:
+          return localisation.theme_color_hint_indigo;
+      }
+    } else {
+      switch (index) {
+        case 0:
+          return localisation.theme_color_hint_green;
+        case 1:
+          return localisation.theme_color_hint_orange;
+        case 2:
+          return localisation.theme_color_hint_purple;
+        case 3:
+          return localisation.theme_color_hint_yellow;
+        case 4:
+          return localisation.theme_color_hint_blue;
+        case 5:
+          return localisation.theme_color_hint_grey;
+      }
+    }
+    return localisation.theme_color_hint_unknown;
+  }
+
   /// generate from the list of available themes a list of button
   /// with the primary colors
   List<Widget> generateAvailableThemes() {
@@ -97,53 +135,75 @@ class _ChooseThemeDialogState extends ConsumerState<ChooseThemeDialog> {
         (userPreferences.selectedThemeMode == ThemeMode.system &&
             MediaQuery.of(context).platformBrightness == Brightness.light)) {
       for (ThemeData th in availableLightThemes) {
-        result.add(generateColorButton(th));
+        result.add(generateColorButton(th, availableLightThemes.indexOf(th)));
       }
     } else {
       for (ThemeData th in availableDarkThemes) {
-        result.add(generateColorButton(th));
+        result.add(generateColorButton(th, availableDarkThemes.indexOf(th)));
       }
     }
     return result;
   }
 
-  Widget generateColorButton(ThemeData theme) {
+  Widget generateColorButton(ThemeData theme, int index) {
     var mediaQuery = MediaQuery.of(context);
 
     var userPreferences = ref.watch(userPreferencesProvider);
     var userPreferencesService = ref.read(userPreferencesProvider.notifier);
 
-    return Container(
-      width: 90,
-      padding: const EdgeInsets.all(1),
-      child: TextButton(
-        onPressed: () {
-          setState(() {
-            if (userPreferences.selectedThemeMode == ThemeMode.light ||
+    return Tooltip(
+      message: selectTextForColorButton(
+        index,
+        userPreferences.selectedThemeMode == ThemeMode.light ||
+            (userPreferences.selectedThemeMode == ThemeMode.system &&
+                mediaQuery.platformBrightness == Brightness.light),
+      ),
+      child: MergeSemantics(
+        child: Semantics(
+          selected:
+              userPreferences.selectedLightTheme == theme ||
+              userPreferences.selectedDarkTheme == theme,
+          button: true,
+          label: selectTextForColorButton(
+            index,
+            userPreferences.selectedThemeMode == ThemeMode.light ||
                 (userPreferences.selectedThemeMode == ThemeMode.system &&
-                    mediaQuery.platformBrightness == Brightness.light)) {
-              userPreferencesService.setLightTheme(theme);
-            } else {
-              userPreferencesService.setDarkTheme(theme);
-            }
-          });
-        },
-        style: TextButton.styleFrom(
-          minimumSize: const Size(80, 80),
-          backgroundColor: theme.colorScheme.primary,
-          shape: CircleBorder(
-            side: BorderSide(
-              // change border color if theme is currently selected
-              color:
-                  (userPreferences.selectedLightTheme == theme ||
-                      userPreferences.selectedDarkTheme == theme)
-                  ? Colors.green
-                  : Colors.transparent,
-              width: 5,
+                    mediaQuery.platformBrightness == Brightness.light),
+          ),
+          child: Container(
+            width: 90,
+            padding: const EdgeInsets.all(1),
+            child: TextButton(
+              onPressed: () {
+                setState(() {
+                  if (userPreferences.selectedThemeMode == ThemeMode.light ||
+                      (userPreferences.selectedThemeMode == ThemeMode.system &&
+                          mediaQuery.platformBrightness == Brightness.light)) {
+                    userPreferencesService.setLightTheme(theme);
+                  } else {
+                    userPreferencesService.setDarkTheme(theme);
+                  }
+                });
+              },
+              style: TextButton.styleFrom(
+                minimumSize: const Size(80, 80),
+                backgroundColor: theme.colorScheme.primary,
+                shape: CircleBorder(
+                  side: BorderSide(
+                    // change border color if theme is currently selected
+                    color:
+                        (userPreferences.selectedLightTheme == theme ||
+                            userPreferences.selectedDarkTheme == theme)
+                        ? Colors.green
+                        : Colors.transparent,
+                    width: 5,
+                  ),
+                ),
+              ),
+              child: const SizedBox(),
             ),
           ),
         ),
-        child: const SizedBox(),
       ),
     );
   }
@@ -152,6 +212,7 @@ class _ChooseThemeDialogState extends ConsumerState<ChooseThemeDialog> {
   Widget build(BuildContext context) {
     var localizations = context.localizations;
     return SimpleDialog(
+      semanticLabel: localizations.choose_theme_dialog_headline,
       title: Text(localizations.choose_theme_dialog_headline),
       children: [
         SingleChildScrollView(

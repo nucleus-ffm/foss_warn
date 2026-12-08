@@ -15,6 +15,7 @@ class _DisclaimerDialogState extends State<DisclaimerDialog> {
     var navigator = Navigator.of(context);
 
     return AlertDialog(
+      semanticLabel: localizations.disclaimer_headline,
       title: Text(localizations.disclaimer_headline),
       content: SingleChildScrollView(
         child: Column(

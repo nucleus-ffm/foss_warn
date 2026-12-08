@@ -9,6 +9,7 @@ Widget Function(BuildContext) selectUnifiedPushDistributorDialog(
   return (BuildContext context) {
     var localizations = context.localizations;
     return SimpleDialog(
+      semanticLabel: localizations.select_unified_push_distributor_title,
       title: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

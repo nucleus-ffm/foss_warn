@@ -41,6 +41,7 @@ class _ErrorDialogState extends ConsumerState<ErrorDialog> {
           if (snapshot.hasData) {
             final String log = snapshot.data!;
             return AlertDialog(
+              semanticLabel: localization.error_dialog_headline,
               title: Text(localization.error_dialog_headline),
               content: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

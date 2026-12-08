@@ -19,6 +19,7 @@ class _NoUPDistributorFoundDialogState
     var navigator = Navigator.of(context);
 
     return AlertDialog(
+      semanticLabel: localizations.no_up_distributor_found_dialog_title,
       title: Text(localizations.no_up_distributor_found_dialog_title),
       content: SingleChildScrollView(
         child: Column(

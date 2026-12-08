@@ -16,6 +16,7 @@ class _MessageTypeExplanationState extends State<MessageTypeExplanation> {
     var navigator = Navigator.of(context);
 
     return AlertDialog(
+      semanticLabel: localizations.explanation_warning_level_headline,
       title: Text(localizations.explanation_warning_level_headline),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

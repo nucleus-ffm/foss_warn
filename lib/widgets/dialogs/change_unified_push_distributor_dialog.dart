@@ -73,6 +73,7 @@ class _ChangeUnifiedPushDistributorDialogState
     AppLocalizations localizations,
   ) {
     return SimpleDialog(
+      semanticLabel: localizations.change_unified_push_distributor_dialog_title,
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

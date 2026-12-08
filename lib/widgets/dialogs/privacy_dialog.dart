@@ -21,6 +21,7 @@ class _PrivacyDialogState extends ConsumerState<PrivacyDialog> {
     var userPreferences = ref.watch(userPreferencesProvider);
 
     return AlertDialog(
+      semanticLabel: localizations.privacy_headline,
       title: Text(localizations.privacy_headline),
       content: SingleChildScrollView(
         child: Column(

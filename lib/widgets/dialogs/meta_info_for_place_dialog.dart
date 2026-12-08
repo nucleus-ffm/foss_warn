@@ -60,6 +60,8 @@ class _DeletePlaceDialogState extends ConsumerState<MetaInfoForPlaceDialog> {
     }
 
     return AlertDialog(
+      semanticLabel:
+          "${localizations.meta_info_for_place_dialog_headline} ${widget.myPlace.name}",
       title: Text(
         "${localizations.meta_info_for_place_dialog_headline} ${widget.myPlace.name}",
       ),

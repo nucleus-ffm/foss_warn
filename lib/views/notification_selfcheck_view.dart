@@ -303,7 +303,7 @@ class _NotificationSelfCheckState
     var userPreferences = ref.read(userPreferencesProvider);
 
     /// build one list tile for one check
-    ListTile buildCheckListTile({
+    Widget buildCheckListTile({
       required String title,
       required String subtitlePassed,
       required String subtitleNotPassed,
@@ -341,20 +341,23 @@ class _NotificationSelfCheckState
           textColor = Theme.of(context).colorScheme.onSurface;
       }
 
-      return ListTile(
-        //@TODO: (Nucleus) move style to theme
-        title: Text(
-          title,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      return Semantics(
+        enabled: onTap != null,
+        child: ListTile(
+          //@TODO: (Nucleus) move style to theme
+          title: Text(
+            title,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          subtitle: Text(
+            subtitle,
+            style: TextStyle(fontSize: 14, color: textColor),
+          ),
+          trailing: Icon(icon, color: textColor),
+          onTap: onTap != null ? () => onTap() : null,
+          tileColor: color,
+          textColor: textColor,
         ),
-        subtitle: Text(
-          subtitle,
-          style: TextStyle(fontSize: 14, color: textColor),
-        ),
-        trailing: Icon(icon, color: textColor),
-        onTap: onTap != null ? () => onTap() : null,
-        tileColor: color,
-        textColor: textColor,
       );
     }
 

@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/extensions/context.dart';
@@ -57,16 +58,41 @@ class WarningWidget extends ConsumerWidget {
         );
       }
 
-      return IconButton(
-        onPressed: () async {
-          var alertsService = ref.read(processedAlertsProvider.notifier);
-          alertsService.updateAlert(
-            _warnMessage.copyWith(read: !_warnMessage.read),
-          );
-        },
-        icon: _warnMessage.read
-            ? const Icon(Icons.mark_chat_read, color: Colors.green)
-            : const Icon(Icons.warning_amber_outlined, color: Colors.red),
+      return Semantics(
+        enabled: _isMyPlaceWarning,
+        checked: _warnMessage.read,
+        child: IconButton(
+          tooltip: _warnMessage.read
+              ? localizations.warning_widget_mark_as_unread_hint
+              : localizations.warning_widget_mark_as_read_hint,
+          onPressed: () async {
+            var alertsService = ref.read(processedAlertsProvider.notifier);
+            alertsService.updateAlert(
+              _warnMessage.copyWith(read: !_warnMessage.read),
+            );
+
+            SemanticsService.sendAnnouncement(
+              View.of(context),
+              _warnMessage.read
+                  ? localizations.warning_widget_marked_as_unread_announcement
+                  : localizations.warning_widget_marked_as_read_announcement,
+              Directionality.of(context),
+            );
+          },
+          icon: Icon(
+            _warnMessage.read
+                ? Icons.mark_chat_read
+                : Icons.warning_amber_outlined,
+            color: !_isMyPlaceWarning
+                ? Colors.grey
+                : _warnMessage.read
+                ? Colors.green
+                : Colors.red,
+            semanticLabel: _warnMessage.read
+                ? localizations.warning_widget_mark_as_unread_hint
+                : localizations.warning_widget_mark_as_read_hint,
+          ),
+        ),
       );
     }
 
@@ -90,7 +116,10 @@ class WarningWidget extends ConsumerWidget {
                       children: [
                         Container(
                           color: Colors.indigo,
-                          padding: const EdgeInsets.all(5),
+                          constraints: const BoxConstraints(
+                            minHeight: 24,
+                            minWidth: 24,
+                          ),
                           child: InkWell(
                             onTap: () {
                               showDialog(
@@ -100,19 +129,25 @@ class WarningWidget extends ConsumerWidget {
                                 },
                               );
                             },
-                            child: Text(
-                              _warnMessage.info[0].category.isNotEmpty
-                                  ? _warnMessage.info[0].category[0]
-                                        .getLocalizedName(context)
-                                  : "", //@todo display more then one category if available
-                              style: Theme.of(context).textTheme.displaySmall,
+                            child: Padding(
+                              padding: const EdgeInsets.all(5),
+                              child: Text(
+                                _warnMessage.info[0].category.isNotEmpty
+                                    ? _warnMessage.info[0].category[0]
+                                          .getLocalizedName(context)
+                                    : "", //@todo display more then one category if available
+                                style: Theme.of(context).textTheme.displaySmall,
+                              ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 10),
                         Container(
                           color: _warnMessage.messageType.color,
-                          padding: const EdgeInsets.all(5),
+                          constraints: const BoxConstraints(
+                            minHeight: 24,
+                            minWidth: 24,
+                          ),
                           child: InkWell(
                             onTap: () {
                               showDialog(
@@ -122,13 +157,13 @@ class WarningWidget extends ConsumerWidget {
                                 },
                               );
                             },
-                            child: Text(
-                              _warnMessage.messageType.getLocalizedName(
-                                context,
-                              ),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Colors.white,
+                            child: Padding(
+                              padding: const EdgeInsets.all(5),
+                              child: Text(
+                                _warnMessage.messageType.getLocalizedName(
+                                  context,
+                                ),
+                                style: Theme.of(context).textTheme.displaySmall,
                               ),
                             ),
                           ),

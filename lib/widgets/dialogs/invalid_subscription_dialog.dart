@@ -110,6 +110,7 @@ class InvalidSubscriptionDialogState
     }
 
     return AlertDialog(
+      semanticLabel: localizations.invalid_subscription_dialog_headline,
       title: Text(localizations.invalid_subscription_dialog_headline),
       content: body,
       actions: <Widget>[
