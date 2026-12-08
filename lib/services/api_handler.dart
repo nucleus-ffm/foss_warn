@@ -1,5 +1,6 @@
 import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart';
 import 'package:foss_warn/class/class_bounding_box.dart';
+import 'package:foss_warn/class/class_user_preferences.dart';
 
 import '../class/class_app_state.dart';
 import '../class/class_fpas_place.dart';
@@ -22,6 +23,9 @@ class UndefinedServerError implements Exception {
 
 /// Indicates the subscription for a given place has ran out and needs to be registered again
 class PlaceSubscriptionError implements Exception {}
+
+/// Indicates the Vapid key is not valid anymore and needs to be updated
+class VapidKeyExpiredError implements Exception {}
 
 /// Thrown when the server indicates something went wrong while unregistering
 class UnregisterAreaError implements Exception {}
@@ -147,14 +151,19 @@ abstract class AlertAPI {
   /// [subscriptionId] is the ID of the subscription to send a heartbeat for.
   ///
   /// Throws a [PlaceSubscriptionError] when the server doesn't know the subscription.
-  Future<void> updateSubscription({required String subscriptionId});
+  Future<void> updateSubscription({
+    required String subscriptionId,
+    required UserPreferences preferences,
+  });
 
   /// Update the push notification config of every subscription.
+  /// [ref] the riverpod reference
   /// [subscriptionId] is the ID of the subscription to send a heartbeat for.
   /// [token] is the updated push token
   /// [webPushPublicKey] is the updated web push key
   /// [webPushAuthKey] is the updated auth key
   Future<void> updateSubscriptionPushNotificationConfig({
+    required UserPreferences preferences,
     required String subscriptionId,
     required String token,
     required String webPushPublicKey,
@@ -169,6 +178,7 @@ abstract class AlertAPI {
   ///
   /// Throws an [RegisterAreaError] if the registration was not successful
   Future<SubscriptionApiResult> registerArea({
+    required UserPreferences userPreferences,
     required BoundingBox boundingBox,
     required String unifiedPushEndpoint,
   });

@@ -109,6 +109,7 @@ Future<String> _subscribeForAreaWithPushNotifications({
   String confirmationId = "";
   try {
     SubscriptionApiResult result = await alertApi.registerArea(
+      userPreferences: ref.read(userPreferencesProvider),
       boundingBox: boundingBox,
       unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
     );
@@ -217,6 +218,7 @@ Future<String> _subscribeForAreaWithPushNotificationsBackground({
   String confirmationId = "";
   try {
     SubscriptionApiResult result = await alertApi.registerArea(
+      userPreferences: ref.read(userPreferencesProvider),
       boundingBox: boundingBox,
       unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
     );
@@ -383,6 +385,7 @@ Future<void> resubscribeForAllArea(BuildContext context, WidgetRef ref) async {
         await alertApi.unregisterArea(subscriptionId: place.subscriptionId!);
 
         SubscriptionApiResult result = await alertApi.registerArea(
+          userPreferences: ref.read(userPreferencesProvider),
           boundingBox: place.boundingBox,
           unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
         );
@@ -443,6 +446,7 @@ Future<void> resubscribeForOneAreaInBackground(
 
   try {
     SubscriptionApiResult result = await alertApi.registerArea(
+      userPreferences: ref.read(userPreferencesProvider),
       boundingBox: place.boundingBox,
       unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
     );
@@ -487,6 +491,7 @@ Future<void> resubscribeForOneAreaInBackgroundFromBackground(
 
   try {
     SubscriptionApiResult result = await alertApi.registerArea(
+      userPreferences: ref.read(userPreferencesProvider),
       boundingBox: place.boundingBox,
       unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
     );
@@ -523,7 +528,7 @@ Future<void> resubscribeForOneAreaInBackgroundFromBackground(
 /// This method needs to be called at least once a week to ensure that
 /// the subscription on the server hasn't been removed.
 /// Calling it more often is also fine.
-Future<void> updateAllSubscriptions(WidgetRef ref) async {
+Future<void> updateAllSubscriptions(BuildContext context, WidgetRef ref) async {
   debugPrint("UpdateAllSubscriptions");
   var places = await ref.read(cachedPlacesProvider.future);
   var api = ref.read(alertApiProvider);
@@ -531,10 +536,13 @@ Future<void> updateAllSubscriptions(WidgetRef ref) async {
     if (place.subscriptionId == null) continue;
     try {
       debugPrint("Send update for subscription");
-      await api.updateSubscription(subscriptionId: place.subscriptionId!);
+      await api.updateSubscription(
+        subscriptionId: place.subscriptionId!,
+        preferences: ref.read(userPreferencesProvider),
+      );
     } on InvalidSubscriptionError {
       // the subscription expired, we have to register again
-      resubscribeForOneAreaInBackground(ref, place);
+      await resubscribeForOneAreaInBackground(ref, place);
     } on RegisterAreaError catch (e) {
       debugPrint("Failed to update all subscriptions due to $e");
       ErrorLogger.writeLog(
@@ -549,12 +557,54 @@ Future<void> updateAllSubscriptions(WidgetRef ref) async {
         "updateAllSubscriptions",
         e.toString(),
       );
+    } on VapidKeyExpiredError {
+      debugPrint("Vapid key expired, refetch it");
+      // only try once otherwise we could end in a loop
+      try {
+        if (context.mounted) {
+          await ref
+              .read(unifiedPushHandlerProvider)
+              .rotateVapidKey(context, ref);
+        } else {
+          await ref.read(unifiedPushHandlerProvider).rotateVapidKey(null, ref);
+        }
+        break;
+      } on UnifiedPushRegistrationTimeoutError {
+        ErrorLogger.writeLog(
+          "subscription_handler.dart",
+          "updateAllSubscriptions",
+          "UnifiedPushRegistrationTimeoutError",
+        );
+        break;
+      } on UnifiedPushRegistrationError {
+        ErrorLogger.writeLog(
+          "subscription_handler.dart",
+          "updateAllSubscriptions",
+          "UnifiedPushRegistrationError",
+        );
+        break;
+      } on VapidKeyException catch (e) {
+        ErrorLogger.writeLog(
+          "subscription_handler.dart",
+          "updateAllSubscriptions",
+          "VapidKeyException: $e",
+        );
+        break;
+      } on SocketException catch (e) {
+        ErrorLogger.writeLog(
+          "subscription_handler.dart",
+          "updateAllSubscriptions",
+          "SocketException: $e",
+        );
+        break;
+      }
     }
   }
 }
 
 /// Similar to [updateAllSubscriptions] but with using a ProviderContainer to
 /// be able to call this from background.
+/// @TODO: handle vapid key rotation
 Future<void> updateAllSubscriptionsFromBackground(ProviderContainer ref) async {
   debugPrint("UpdateAllSubscriptionFromBackground");
 
@@ -564,7 +614,10 @@ Future<void> updateAllSubscriptionsFromBackground(ProviderContainer ref) async {
     if (place.subscriptionId == null) continue;
     try {
       debugPrint("Send update for subscription");
-      await api.updateSubscription(subscriptionId: place.subscriptionId!);
+      await api.updateSubscription(
+        subscriptionId: place.subscriptionId!,
+        preferences: ref.read(userPreferencesProvider),
+      );
     } on InvalidSubscriptionError {
       // the subscription expired, we have to register again
       await resubscribeForOneAreaInBackgroundFromBackground(ref, place);
@@ -595,6 +648,7 @@ Future<void> updatePushNotificationConfigForSubscription(
       // deprecate in the future.
       if (place.subscriptionId != null && endpoint.pubKeySet != null) {
         await alertAPI.updateSubscriptionPushNotificationConfig(
+          preferences: ref.read(userPreferencesProvider),
           subscriptionId: place.subscriptionId!,
           token: endpoint.url,
           webPushPublicKey: endpoint.pubKeySet!.pubKey,
@@ -603,6 +657,13 @@ Future<void> updatePushNotificationConfigForSubscription(
       }
     } on RegisterAreaError {
       debugPrint("Failed to update subscription");
+    } on VapidKeyExpiredError {
+      debugPrint("Failed to updated subscription. Vapid key is expired.");
+      ErrorLogger.writeLog(
+        "subscription.dart",
+        "updatePushNotificationConfigForSubscription",
+        "Failed with vapid key error",
+      );
     }
   }
 }

@@ -318,6 +318,9 @@ void main() {
 
       final result = await withMockedHttp(
         () => api.registerArea(
+          userPreferences: createUserPreferences(
+            fossPublicAlertServerUrl: "alerts.example.org",
+          ),
           boundingBox: BoundingBox(
             minLatLng: const LatLng(-48.8767, -124.3933),
             maxLatLng: const LatLng(-47.8767, -122.3933),

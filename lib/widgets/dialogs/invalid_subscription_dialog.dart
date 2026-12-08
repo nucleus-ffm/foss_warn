@@ -59,6 +59,7 @@ class InvalidSubscriptionDialogState
         // register again
         try {
           SubscriptionApiResult result = await alertApi.registerArea(
+            userPreferences: ref.read(userPreferencesProvider),
             boundingBox: place.boundingBox,
             unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
           );

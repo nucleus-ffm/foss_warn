@@ -59,6 +59,7 @@
     "settings_location_tracking_subtitle": "Experimental. Requires location access.",
     "settings_select_alert_service_title": "Select alert service",
     "settings_select_alert_service_subtitle": "Decide how you want to receive alerts",
+    "settings_migrate_to_new_server_failed": "Failed to migrate existing subscriptions to new server",
     "warning_tags": "Tags",
     "warning_from_title": "Message from",
     "warning_region_title": "Region",
