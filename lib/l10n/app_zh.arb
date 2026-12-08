@@ -711,5 +711,51 @@
         }
     },
     "alert_archive_retention_unlimited": "保留一切",
-    "alert_archive_view_error": "加载警报信息存档时出错。"
+    "alert_archive_view_error": "加载警报信息存档时出错。",
+    "add_new_place_place_clear_search_hint": "清除搜索",
+    "about_summary_funding": "此项目由 NLnet 资助。",
+    "about_official_sources_hint": "打开有警报源列表的网站",
+    "about_author_hint": "通过作者个人资料打开 Github.com",
+    "about_contact_hint": "打开邮件客户端给作者写邮件",
+    "about_imprint_hint": "通过 imprint 打开网站",
+    "about_contributors_hint": "通过贡献者概览打开 Github.com",
+    "about_contribute_hint": "打开文档了解如何给 FOSS Warn 做贡献的更多信息",
+    "about_sourcecode_hint": "打开 github.com 查看源码",
+    "about_faq_hint": "通过 FAQ 打开网站",
+    "about_docs_hint": "通过 FOSS Warn 文档打开网站",
+    "about_release_notes_hint": "打开文档查看发行日志",
+    "font_size_changed_announcement": "已更改字体大小为 {value}",
+    "@font_size_changed_announcement": {
+        "placeholder": {
+            "value": "int"
+        }
+    },
+    "sorting_by_changed_announcement": "排序已更改为 {value}",
+    "@sorting_by_changed_announcement": {
+        "placeholder": {
+            "value": "String"
+        }
+    },
+    "warning_widget_mark_as_read_hint": "标为已读",
+    "warning_widget_mark_as_unread_hint": "标为未读",
+    "warning_widget_marked_as_read_announcement": "已标记为已读",
+    "warning_widget_marked_as_unread_announcement": "已标记为未读",
+    "add_my_place_with_map_select_area_size_hint": "使用滑块选择订阅半径",
+    "add_my_place_with_map_select_area_size_radius": "半径为 {value} 千米",
+    "@add_my_place_with_map_select_area_size_radius": {
+        "description": "km value",
+        "placeholders": {
+            "value": {
+                "type": "int"
+            }
+        }
+    },
+    "theme_color_hint_green": "绿",
+    "theme_color_hint_orange": "橙",
+    "theme_color_hint_purple": "紫",
+    "theme_color_hint_blue": "蓝",
+    "theme_color_hint_indigo": "靛蓝",
+    "theme_color_hint_grey": "灰",
+    "theme_color_hint_yellow": "黄",
+    "theme_color_hint_unknown": "未知颜色"
 }
