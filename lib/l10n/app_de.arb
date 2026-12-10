@@ -129,7 +129,7 @@
     "font_size_small": "Klein",
     "font_size_very_big": "Extragroß",
     "disclaimer_headline": "Haftungsausschluss",
-    "disclaimer_text": "Diese App wurde in der Hoffnung erstellt, dass sie hilfreich ist, wird jedoch OHNE JEGLICHE GEWÄHRLEISTUNG bereitgestellt. Der Entwickler kann nicht garantieren, dass die App fehlerfrei funktioniert oder dass sie jederzeit alle Warnungen anzeigt. Der Entwickler übernimmt auch keine Gewähr für die Aktualität, Richtigkeit und Vollständigkeit der angezeigten Meldungen. Verlasse dich daher zu KEINEM ZEITPUNKT auf diese App. Außerdem können die Warnungen mit einer gewissen VERZÖGERUNG eingehen. Mit der Nutzung von FOSS Warn erklärst du dich damit einverstanden.",
+    "disclaimer_text": "Diese App wurde in der Hoffnung erstellt, hilfreich zu sein, wird jedoch OHNE JEGLICHE GEWÄHRLEISTUNG bereitgestellt. Der Entwickler kann nicht garantieren, dass die App fehlerfrei funktioniert oder dass sie jederzeit alle Warnungen anzeigt, und übernimmt daher keine Haftung (außer im Falle von grober Fahrlässigkeit oder Vorsatz). Der Entwickler übernimmt auch keine Gewähr für die Aktualität, Richtigkeit und Vollständigkeit der angezeigten Meldungen. Verlasse dich daher zu KEINEM ZEITPUNKT auf diese App. Außerdem können die Warnungen mit einer gewissen VERZÖGERUNG eingehen. Mit der Nutzung von FOSS Warn erklärst du dich damit einverstanden.",
     "sorting_by_source": "Nach Quelle",
     "sorting_by_date": "Nach Herausgabedatum (neueste zuerst)",
     "sorting_headline": "Wie sollen die Nachrichten sortiert werden?",
