@@ -680,7 +680,7 @@
     "warning_widget_marked_as_read_announcement": "Als gelesen markiert",
     "warning_widget_marked_as_unread_announcement": "Als ungelesen markiert",
     "add_my_place_with_map_select_area_size_hint": "Nutze den Schieberegler um die Größe deines Abos zu wählen",
-    "add_my_place_with_map_select_area_size_radius": "radius ist {value} Kilometer",
+    "add_my_place_with_map_select_area_size_radius": "Der Radius beträgt {value} Kilometer",
     "@add_my_place_with_map_select_area_size_radius": {
         "description": "km value",
         "placeholders": {
@@ -694,7 +694,7 @@
     "theme_color_hint_purple": "Lila",
     "theme_color_hint_blue": "Blau",
     "theme_color_hint_indigo": "Indigo",
-    "theme_color_hint_grey": "grau",
+    "theme_color_hint_grey": "Grau",
     "theme_color_hint_yellow": "Gelb",
     "theme_color_hint_unknown": "Unbekannte Farbe",
     "settings_alert_archive_retention_title": "Archive Aufbewahrungsfrist",
