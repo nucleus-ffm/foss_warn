@@ -757,5 +757,6 @@
     "theme_color_hint_indigo": "靛蓝",
     "theme_color_hint_grey": "灰",
     "theme_color_hint_yellow": "黄",
-    "theme_color_hint_unknown": "未知颜色"
+    "theme_color_hint_unknown": "未知颜色",
+    "settings_migrate_to_new_server_failed": "未能将现有订阅迁移到新服务器"
 }
