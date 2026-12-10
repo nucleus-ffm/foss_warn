@@ -291,7 +291,7 @@
         }
     },
     "disclaimer_headline": "Disclaimer",
-    "disclaimer_text": "This app was created in the hope that it will be helpful, but it comes WITHOUT ANY WARRANTY. The developer cannot guarantee that the app will function without errors or that it will display all warnings at all times. Also, the developer does not assume any warranty for the topicality, correctness, and completeness of the displayed messages. Therefore, do NOT rely on this app at ANY TIME. Also, the warnings may received with a certain DELAY. You agree to this by using FOSS Warn.",
+    "disclaimer_text": "This app was created in the hope that it will be useful, but it comes WITHOUT ANY WARRANTY. The developer cannot guarantee at any time that the app will function without errors and display all warnings at all times; therefore, the developer shall not be held liable (except in cases of gross negligence or intent). Also, the developer does not assume any warranty for the topicality, correctness, and completeness of the displayed messages. Do NOT rely on this app at ANY TIME. Also, the warnings may be received with a certain DELAY. Always pay attention to other sources of warnings and follow the instructions of local authorities. You agree to this by using FOSS Warn.",
     "sorting_headline": "How should the messages be sorted?",
     "sorting_by_date": "By date of issue (latest first)",
     "sorting_by_warning_level": "by warning level (highest first)",
@@ -454,13 +454,13 @@
     "add_my_place_with_map_select_area_size_hint": "Use the slider to select the radius of your subscription",
     "add_my_place_with_map_select_area_size_radius": "radius is {value} kilometers",
     "@add_my_place_with_map_select_area_size_radius": {
-            "description": "km value",
-            "placeholders": {
-                "value": {
-                    "type": "int"
-                }
+        "description": "km value",
+        "placeholders": {
+            "value": {
+                "type": "int"
             }
-        },
+        }
+    },
     "add_my_place_with_map_loading_screen_searching": "searching…",
     "add_my_place_with_map_loading_screen_search_no_result_found": "No results found. Please try again",
     "choose_theme_dialog_headline": "Select color theme",
