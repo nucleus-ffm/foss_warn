@@ -649,5 +649,64 @@
         }
     },
     "about_release_notes": "Versionshinweise",
-    "about_release_notes_subtitle": "Was hat sich in dieser Version geändert?"
+    "about_release_notes_subtitle": "Was hat sich in dieser Version geändert?",
+    "settings_migrate_to_new_server_failed": "Fehler beim Migrieren der bestehenden Abos zum neuen Server",
+    "add_new_place_place_clear_search_hint": "Suche leeren",
+    "about_summary_funding": "Dieses Projekt wurde von NLnet gefördert.",
+    "about_official_sources_hint": "Öffnet die Website mit der Liste der Warnungsquellen",
+    "about_author_hint": "Öffnet Github.com mit dem Profil des Autors",
+    "about_contact_hint": "Öffne deinen E-Mail-Client, um dem Autor eine E-Mail zu schreiben",
+    "about_imprint_hint": "Öffne die Webseite mit dem Impressum",
+    "about_contributors_hint": "Öffne Github.com mit der Übersicht über die Mitmirkenden",
+    "about_contribute_hint": "Öffne die Dokumentation, um mehr darüber zu erfahren, wie Du zu FOSS Warn beitragen kannst",
+    "about_sourcecode_hint": "Öffne Github.com um den Quellcode zu sehen",
+    "about_faq_hint": "Öffne die Website mit dem FAQ",
+    "about_docs_hint": "Öffne die Webseite mit der Dokumentation von FOSS Warn",
+    "about_release_notes_hint": "Öffne die Dokumentation um die Versionshinweise zu lesen",
+    "font_size_changed_announcement": "Schriftgröße geändert zu {value}",
+    "@font_size_changed_announcement": {
+        "placeholder": {
+            "value": "int"
+        }
+    },
+    "sorting_by_changed_announcement": "Sortierung geändert zu {value}",
+    "@sorting_by_changed_announcement": {
+        "placeholder": {
+            "value": "String"
+        }
+    },
+    "warning_widget_mark_as_read_hint": "Als gelesen markieren",
+    "warning_widget_mark_as_unread_hint": "Als ungelesen markieren",
+    "warning_widget_marked_as_read_announcement": "Als gelesen markiert",
+    "warning_widget_marked_as_unread_announcement": "Als ungelesen markiert",
+    "add_my_place_with_map_select_area_size_hint": "Nutze den Schieberegler um die Größe deines Abos zu wählen",
+    "add_my_place_with_map_select_area_size_radius": "radius ist {value} Kilometer",
+    "@add_my_place_with_map_select_area_size_radius": {
+        "description": "km value",
+        "placeholders": {
+            "value": {
+                "type": "int"
+            }
+        }
+    },
+    "theme_color_hint_green": "Grün",
+    "theme_color_hint_orange": "Orange",
+    "theme_color_hint_purple": "Lila",
+    "theme_color_hint_blue": "Blau",
+    "theme_color_hint_indigo": "Indigo",
+    "theme_color_hint_grey": "grau",
+    "theme_color_hint_yellow": "Gelb",
+    "theme_color_hint_unknown": "Unbekannte Farbe",
+    "settings_alert_archive_retention_title": "Archive Aufbewahrungsfrist",
+    "alert_archive_retention_title": "Wie lange sollen die Warnungen im Archiv bleiben?",
+    "alert_archive_retention_months": "{months, plural, =1{1 Monat} other{{months} Monate}}",
+    "@alert_archive_retention_months": {
+        "placeholders": {
+            "months": {
+                "type": "int"
+            }
+        }
+    },
+    "alert_archive_retention_unlimited": "Alle behalten",
+    "alert_archive_view_error": "Fehler beim Laden des Alert-Archivs."
 }
