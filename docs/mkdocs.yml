@@ -59,6 +59,8 @@ nav:
       - 1.0.0: release_notes/38.md
       - 1.0.1: release_notes/41.md
       - 1.1.0: release_notes/44.md
+      - 1.1.1: release_notes/45.md
+      - 1.2.0: release_notes/46.md
   - FAQ: faq.md
   - Contribute: contribute.md
 
