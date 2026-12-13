@@ -5,12 +5,12 @@ Gehe in die App-Einstellungen und drücke `open android notification settings` -
 
 <details>
 <summary>Wie empfange ich Benachrichtigungen?</summary>
-FOSS Warn verwendet UnifiedPush zusammen mit dem FOSS Public Alert Server, um Push-Benachrichtigungen zu empfangen. Weitere Informationen zu UnifiedPush findest du [hier](/features/push_services/)
+FOSS Warn verwendet UnifiedPush zusammen mit dem FOSS Public Alert Server, um Push-Benachrichtigungen zu empfangen. Weitere Informationen zu UnifiedPush findest du [hier](/de/features/push_services/)
 </details>
 
 <details>
-<summary>In welchen Sprachen ist FOSSWarn verfügbar? Es gibt einige seltsame Übersetzungen in der App</summary>
-FOSSWarn wird mit Hilfe der Community über <a href="https://hosted.weblate.org/projects/foss-warn/foss-warn-app/">Weblate</a> übersetzt. Die Warnmeldungen selbst sind in den Sprachen verfasst, in denen sie veröffentlicht wurden. Wenn du eine Verbesserung vornehmen möchtest, kannst du dies jederzeit auf Weblate tun.
+<summary>In welchen Sprachen ist FOSS Warn verfügbar? Es gibt einige seltsame Übersetzungen in der App</summary>
+FOSS Warn wird mit Hilfe der Community über <a href="https://hosted.weblate.org/projects/foss-warn/foss-warn-app/">Weblate</a> übersetzt. Die Warnmeldungen selbst sind in den Sprachen verfasst, in denen sie veröffentlicht wurden. Wenn du eine Verbesserung vornehmen möchtest, kannst du dies jederzeit auf Weblate tun.
 </details>
 
 <details>

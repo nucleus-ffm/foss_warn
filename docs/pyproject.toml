@@ -1,8 +1,7 @@
 [project]
 name = "docs"
 version = "0.1.0"
-description = "The official documentation for FOSSWarn"
-readme = "README.md"
+description = "The official documentation for FOSS Warn"
 requires-python = ">=3.12"
 dependencies = [
     "mkdocs>=1.6.1",

@@ -1,5 +1,5 @@
-site_name: "FOSSWarn Docs"
-site_description: "Official docuumentation for FOSSWarn "
+site_name: "FOSS Warn Docs"
+site_description: "Official documentation for FOSS Warn "
 site_url: "https://docs.fosswarn.org"
 repo_url: "https://github.com/nucleus-ffm/foss_warn"
 edit_uri: "edit/main/docs/"  # "Edit on GitHub"-Link
@@ -82,15 +82,15 @@ plugins:
             Getting Started: Einführung
             Installation: Installation
             Android: Android
-            iOS: iOS
             Features: Funktionen
             Alert Server: Warnungsserver
             Alert Services: Benachrichtigungsdienste
-            Alert Archive: Warnungs Archive
-            Location Tracking: Positions Verfolgung
+            Alert Archive: Warnungsarchive
+            Location Tracking: Positionsverfolgung
             Notification Setting: Benachrichtigungseinstellungen
-            Notification Self Check: Benachrichtigungs Selbsttest
-            Push Services: Push Dienste
+            Notification Self Check: Benachrichtigungsselbsttest
+            Push Services: Push-Dienste
+            Contribute: Mithelfen
             FAQ: FAQ
       material_alternate: true  # Sprachumschalter im Theme
   - git-revision-date-localized:

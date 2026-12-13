@@ -1,6 +1,6 @@
-FOSSWarn ermöglicht es dir auszuwählen, für welche Ereignisse du eine Benachrichtigung erhalten möchtest. Navigiere dazu zu `settings -> notification settings`. 
+FOSS Warn ermöglicht es dir auszuwählen, für welche Ereignisse du eine Benachrichtigung erhalten möchtest. Navigiere dazu zu `settings -> notification settings`. 
 
-FOSSWarn erlaubt es dir, eine Dringlichkeitsstufe (Severity) als globale Einstellung für alle Warnungen und Ereignisse festzulegen, und seit Version 1.1.0 auch pro Warnkategorie. 
+FOSS Warn erlaubt es dir, eine Dringlichkeitsstufe (Severity) als globale Einstellung für alle Warnungen und Ereignisse festzulegen, und seit Version 1.1.0 auch pro Warnkategorie. 
 
 ## Globale Einstellung
 ![](/assets/notification_settings/global_settings.png){ align=right width="400" }

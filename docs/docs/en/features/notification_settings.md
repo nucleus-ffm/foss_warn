@@ -1,6 +1,6 @@
-FOSSWarn allows you to select which event you would like to receive a notification for. For that, navigate to `settings -> notification settings`. 
+FOSS Warn allows you to select which event you would like to receive a notification for. For that, navigate to `settings -> notification settings`. 
 
-FOSSWarn allows you to select a severity level as a global setting for every alert and event, and since version 1.1.0, also per alert category.
+FOSS Warn allows you to select a severity level as a global setting for every alert and event, and since version 1.1.0, also per alert category.
 
 ## Global setting
 ![](/assets/notification_settings/global_settings.png){ align=right width="400" }

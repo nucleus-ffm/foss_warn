@@ -1,4 +1,4 @@
-In previous version of FOSS Warn, the app has used a polling service to check if there are alerts for the user. This has some downsides and drains you battery and produces a delay until you receive a notifications. Since version 1.0 FOSS Warn uses the FOSS Public Alert Server to receive alerts and notifications. In order to receive these near real time notifications the server uses UnifiedPush and the client to.
+In previous version of FOSS Warn, the app has used a polling service to check if there are alerts for the user. This has some downsides and drains your battery and produces a delay until you receive a notifications. Since version 1.0 FOSS Warn uses the FOSS Public Alert Server to receive alerts and notifications. In order to receive these near real time notifications the server uses UnifiedPush and the client to.
 
 ## What is UnifiedPush?
 [UnifiedPush](https://unifiedpush.org/) is a set of tool for push-notifications. Instead of polling, the client receive a push-notification and wakes up to perform an action. FOSS Warn uses unifiedPush to inform the client that an alert for the subscription occurred and the client can inform the user about that.
@@ -17,11 +17,11 @@ All you have to do is choose a distributor. The distributor handles all the push
 
 
 ## Why not use Google's push infrastructure?
-The whole project is about implementing a free and opensource infrastructure without the need for proprietary components. But you can select a Distributor which uses goggle if you really want.  
+The whole project is about implementing a free and open source infrastructure without the need for proprietary components. But you can select a Distributor which uses Google if you really want.  
 
 ## Install a distributor
 ### Android
-If you already have a distributor installed choose this distributor in the selection menu. If you do not have a distributor installed, take a look at the overview which distributors are available for your platform. [To the overview](https://unifiedpush.org/users/distributors). If you don't know which one to choose, try `sunup` or `nfty`. 
+If you already have a distributor installed choose this distributor in the selection menu. If you do not have a distributor installed, take a look at the overview which distributors are available for your platform. [To the overview](https://unifiedpush.org/users/distributors). If you don't know which one to choose, try `sunup` or `ntfy`. 
 
 #### Which ntfy server should I use?
 !!! Warning
