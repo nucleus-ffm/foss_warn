@@ -1,7 +1,7 @@
-In früheren Versionen von FOSSWarn nutzte die App einen Polling-Dienst, um zu prüfen, ob Warnmeldungen für den Nutzer vorliegen. Dies hatte einige Nachteile, verbrauchte mehr Akku und führte zu einer Verzögerung, bis die Benachrichtigung empfangen wurde. Seit Version 1.0 nutzt FOSSWarn den FOSS Public Alert Server, um Warnungen und Benachrichtigungen zu empfangen. Um diese Benachrichtigungen nahezu in Echtzeit zu erhalten, nutzt sowohl der Server als auch der Client UnifiedPush.
+In früheren Versionen von FOSS Warn nutzte die App einen Polling-Dienst, um zu prüfen, ob Warnmeldungen für den Nutzer vorliegen. Dies hatte einige Nachteile, verbrauchte mehr Akku und führte zu einer Verzögerung, bis die Benachrichtigung empfangen wurde. Seit Version 1.0 nutzt FOSS Warn den FOSS Public Alert Server, um Warnungen und Benachrichtigungen zu empfangen. Um diese Benachrichtigungen nahezu in Echtzeit zu erhalten, nutzt sowohl der Server als auch der Client UnifiedPush.
 
 ## Was ist UnifiedPush?
-[UnifiedPush](https://unifiedpush.org/) ist ein Satz von Werkzeugen für Push-Benachrichtigungen. Anstatt ständig abzufragen (Polling), empfängt der Client eine Push-Benachrichtigung und wacht auf, um eine Aktion auszuführen. FOSSWarn nutzt UnifiedPush, um den Client darüber zu informieren, dass eine Warnung für ein Abonnement aufgetreten ist, woraufhin der Client den Nutzer benachrichtigen kann.
+[UnifiedPush](https://unifiedpush.org/) ist ein Satz von Werkzeugen für Push-Benachrichtigungen. Anstatt ständig abzufragen (Polling), empfängt der Client eine Push-Benachrichtigung und wacht auf, um eine Aktion auszuführen. FOSS Warn nutzt UnifiedPush, um den Client darüber zu informieren, dass eine Warnung für ein Abonnement aufgetreten ist, woraufhin der Client den Nutzer benachrichtigen kann.
 
 ## Was ist der Unterschied zwischen Push und Polling?
 Bei Push-Benachrichtigungen hält das System (in diesem Fall die Distributor-App) eine energieeffiziente, konstante Verbindung zum Push-Server. Dies ermöglicht es einem Anwendungsserver, eine Benachrichtigung sofort und ohne große Verzögerung zu senden.
@@ -11,7 +11,7 @@ Beim Polling muss die App ständig aufgeweckt werden. Jedes Mal, wenn die App au
 ## Was ist ein Distributor?
 Bei der Verwendung von UnifiedPush sind mehrere Komponenten an der Übermittlung einer Push-Benachrichtigung von unserem Server an das Telefon beteiligt. Kurz gesagt funktioniert es so:
 
-FOSS Public Alert Server -> *sendet Benachrichtigung* -> Push-Server (z. B. ein ntfy-Server) -> *sendet Nachricht an Telefon* -> Distributor-App -> *weckt auf* -> FOSSWarn
+FOSS Public Alert Server -> *sendet Benachrichtigung* -> Push-Server (z. B. ein ntfy-Server) -> *sendet Nachricht an Telefon* -> Distributor-App -> *weckt auf* -> FOSS Warn
 
 Alles, was du tun musst, ist einen Distributor auszuwählen. Der Distributor verwaltet alle Push-Benachrichtigungsverbindungen für jede App, die UnifiedPush verwendet.
 
@@ -26,7 +26,7 @@ Wenn du bereits einen Distributor installiert hast, wähle diesen im Auswahlmen�
 !!! Warning
     **Nutze nicht den Standard-Server (ntfy.sh).** Dieser Server hat ein Limit von 250 Benachrichtigungen pro Tag für jeden Publisher. Wir können daher keine Abonnements mit diesem Push-Server akzeptieren. Bitte ändere den Standard-Server in den Einstellungen der ntfy-App und wähle einen anderen aus.
 
-    Wenn du den Server nicht änderst, wird die Standard-Instanz des FOSS Public Alert Servers keine Abonnements mit diesem Server akzeptieren. Wenn du also die Fehlermeldung `Your UnifiedPush Server ntfy.sh is blocked` erhältst, überprüfe bitte die ntfy-App und ändere den Standard-Server. Du kannst die Push-Konfiguration in FOSSWarn zurücksetzen, indem du zu 'settings' -> 'Push Services' gehst und deinen Push-Dienst erneut auswählst.
+    Wenn du den Server nicht änderst, wird die Standard-Instanz des FOSS Public Alert Servers keine Abonnements mit diesem Server akzeptieren. Wenn du also die Fehlermeldung `Your UnifiedPush Server ntfy.sh is blocked` erhältst, überprüfe bitte die ntfy-App und ändere den Standard-Server. Du kannst die Push-Konfiguration in FOSS Warn zurücksetzen, indem du zu 'settings' -> 'Push Services' gehst und deinen Push-Dienst erneut auswählst.
 
 Hier ist eine unvollständige Liste von ntfy-Push-Servern, die du wählen könntest: 
 
@@ -62,6 +62,6 @@ Für Linux ist nur `kunifiedpush` verfügbar. Das Paket ist für die meisten Pla
 ## Wähle deinen Push-Dienst aus
 ![](/assets/push_services/push_service_selection.png){ align=right width="400" }
 
-Wenn du noch keinen Push-Dienst ausgewählt hast, wird FOSSWarn dich fragen, welchen UnifiedPush-Distributor du verwenden möchtest. Wenn du keinen Distributor auf deinem System installiert hast, installiere bitte zuerst einen.
+Wenn du noch keinen Push-Dienst ausgewählt hast, wird FOSS Warn dich fragen, welchen UnifiedPush-Distributor du verwenden möchtest. Wenn du keinen Distributor auf deinem System installiert hast, installiere bitte zuerst einen.
 
 Wenn du deinen Push-Dienst / UnifiedPush-Distributor später ändern oder aktualisieren möchtest, kannst du dies unter `settings` -> `Push service` tun. Wenn du einen auswählst, wird die Konfiguration aktualisiert und deine Abonnements werden aktualisiert. Bitte warte, bis der Vorgang abgeschlossen ist.

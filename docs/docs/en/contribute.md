@@ -1,4 +1,4 @@
-Welcome to the FOSSWarn- / FOSS Public Alert Server- team. This document is a starting point for everyone who wants to join the community. It contains information for people who want to help with testing software, people who want to help with the translation, or people who want to help with coding. If you have any questions, feel free to write us an email or on Matrix. 
+Welcome to the FOSS Warn / FOSS Public Alert Server team. This document is a starting point for everyone who wants to join the community. It contains information for people who want to help with testing software, people who want to help with the translation, or people who want to help with coding. If you have any questions, feel free to write us an email or on Matrix. 
 
 
 ## How can I help? 
@@ -13,7 +13,7 @@ There are many levels at which you can support this project. If you want to supp
 - **Documentation**: This is what you are currently reading. The documentation is build with material for mkdocs, so to help there you just need to write Markdown. Documentation is quite important and this documentation needs further help to improve. We could need a better Q&A and better documentation of the features and to make it easier for other developers to get started.
 
 ## Communication
-We communicate mainly via the [FOSSWarn matrix space](https://matrix.to/#/#foss_warn:tchncs.de). There are channels for all the different things we need. Here is a quick overview of the channels: 
+We communicate mainly via the [FOSS Warn matrix space](https://matrix.to/#/#foss_warn:tchncs.de). There are channels for all the different things we need. Here is a quick overview of the channels: 
 
 `#Welcome and rules`: Here you can find some basic rules of respectful communication. Please read them first.
 
@@ -21,21 +21,21 @@ We communicate mainly via the [FOSSWarn matrix space](https://matrix.to/#/#foss_
 
 `#FOSS Public Alert Server - public discussion`: This channel is used for general discussion around the server.
 
-`#FOSSWarn - testing and discussion`: This channel is used to discuss the FOSSwarn app. We will write here if there is a new update that needs to be tested. Here you can also start a general discussion about FOSSWarn. The main language is English.
+`#FOSS Warn - testing and discussion`: This channel is used to discuss the FOSS Warn app. We will write here if there is a new update that needs to be tested. Here you can also start a general discussion about FOSS Warn. The main language is English.
 
-`#FOSSWarn - Dev`: This channel is used for developer communication for FOSSWarn. The main language is English.
+`#FOSS Warn - Dev`: This channel is used for developer communication for FOSS Warn. The main language is English.
 
-`#FOSSWarn - feedback & events`: This channel is used to share feedback about the app. Please do not start a discussion here. We will also write here if there was a talk about FOSSWarn or the FOSS Public Alert Server.
+`#FOSS Warn - feedback & events`: This channel is used to share feedback about the app. Please do not start a discussion here. We will also write here if there was a talk about FOSS Warn or the FOSS Public Alert Server.
 
-`#Offtopic`: Used for every discussion that is not related to FOSSWarn or the FOSS Public Alert Server directly. 
+`#Offtopic`: Used for every discussion that is not related to FOSS Warn or the FOSS Public Alert Server directly. 
 
 We also have two Mastodon accounts where we post updates about the project. 
 [@foss_warn](https://social.tchncs.de/@foss_warn) and [@foss_public_alert_server](https://floss.social/deck/@foss_public_alert_server)
 
 ## Translations
-FOSSWarn is translated via [Weblate](https://hosted.weblate.org/projects/foss-warn/). If you want to help with the translation, just create an account and start translating. Also this documentation needs some translations. While maintaining a lot of languages might be too much work, we would like to have the documentation at least in English and German available. We always need support here.
+FOSS Warn is translated via [Weblate](https://hosted.weblate.org/projects/foss-warn/). If you want to help with the translation, just create an account and start translating. Also this documentation needs some translations. While maintaining a lot of languages might be too much work, we would like to have the documentation at least in English and German available. We always need support here.
 
-## FOSSWarn
+## FOSS Warn
 Built with Flutter & Dart, we always need support with coding. If you want to help, check out the [open issues](https://github.com/nucleus-ffm/foss_warn/issues) and get in touch with us. 
 
 ## FOSS Public Alert Server

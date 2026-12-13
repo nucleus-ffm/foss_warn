@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+    {{ super() }}
+    {% if page and page.file.src_uri == "legal/imprint.md" %}
+    <meta name="robots" content="noindex, nofollow" />
+    {% endif %}
+{% endblock %}

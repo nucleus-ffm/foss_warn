@@ -1,8 +1,12 @@
-FOSSWarn can store old alerts in a local archive. To enable this feature, go to `settings` -> `enable alert archive`. 
+!!! note "Version note"
+    This feature has been available since version 1.2.0 and is still experimental.
 
-As soon as this is enabled, every new alert will be stored on your device. To view the archive, click `settings` -> `open archive`.
 
-To keep the archive from growing without limit, FOSSWarn deletes alerts that are older than the chosen retention period automatically. You can change this in `settings` -> `archive retention`:
+FOSS Warn can store old alerts in a local archive. To enable this feature, go to `settings` -> `Enable alert archive`. 
+
+As soon as this is enabled, every new alert will be stored on your device. To view the archive, click `settings` -> `Open alert archive`.
+
+To keep the archive from growing without limit, FOSS Warn deletes alerts that are older than the chosen retention period automatically. You can change this in `settings` -> `Archive retention`:
 
 | Setting | Meaning |
 |---|---|

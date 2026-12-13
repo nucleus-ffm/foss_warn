@@ -11,8 +11,8 @@ FOSS Warn uses UnifiedPush together with the FOSS Public Alert Server to receive
 </details>
 
 <details>
-<summary>In which languages is FOSSWarn available? There are some strange translations in the app</summary>
-FOSSWarn is translated with the help of the community via <a href="https://hosted.weblate.org/projects/foss-warn/foss-warn-app/">Weblate</a>. The alerts themselves are in the languages in which they are published. If you would like to make an improvement, you can do so at any time on Weblate.
+<summary>In which languages is FOSS Warn available? There are some strange translations in the app</summary>
+FOSS Warn is translated with the help of the community via <a href="https://hosted.weblate.org/projects/foss-warn/foss-warn-app/">Weblate</a>. The alerts themselves are in the languages in which they are published. If you would like to make an improvement, you can do so at any time on Weblate.
 </details>
 
 <details>
