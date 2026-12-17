@@ -712,5 +712,9 @@
     },
     "settings_alert_archive_retention_title": "Arhiivi säilitamise aeg",
     "alert_archive_retention_title": "Kui kaua peaksid ohu- ja häireteated säilima arhiivis?",
-    "alert_archive_view_error": "Viga ohu- ja häireteadete arhiivi laadimisel."
+    "alert_archive_view_error": "Viga ohu- ja häireteadete arhiivi laadimisel.",
+    "settings_migrate_to_new_server_failed": "Olemasolevate tellimuste kolimine uude serverisse ei õnnestunud",
+    "add_new_place_place_clear_search_hint": "Tühjenda otsing",
+    "about_summary_funding": "Seda projekti on rahastanud NLnet.",
+    "about_official_sources_hint": "Ava veebisait, kus on kirjas teadete allikad"
 }
