@@ -409,7 +409,7 @@
     "welcome_view_foss_server_selection_text": "FOSS Warn kasutab nüüd ohu- ja häireteadete allikana FOSS Häireteavituste Serverit (FOSS Public Alert Server - FPAS). See server võimaldab tõuketeenuste põhist häireteadete kuvamist väga paljudes maailma maades. Vaikimisi serverit käitab KDE projekt ning see paikneb Saksamaal. Soovi korral saad valida mõne muu FPAS-serveri ja selle seadistustes kasutusele võtta.",
     "dev_settings_max_size_bounding_box_title": "Tellimuse lisamisel kasutatava piirderaami maksimumsuurus (ole ettevaatlik)",
     "dev_settings_max_size_bounding_box_subtitle": "Võimaldab tellimuse lisamisel valida võimalikult suurt piirderaami. Suuremad maa-alad mõjutavad jõudlust. Palun ole ettevaatlik.",
-    "disclaimer_text": "See rakendus on loodud lootuses, et ta on abiks, kuid tal puudub MISTAHES GARANTII. Arendaja ei saa tagada, et rakendus töötab veatult või et ta kuvab alati kõiki häireteateid ja hoiatusi. Samuti ei võta arendaja endale mingit vastutust kuvatavate sõnumite teemakohasuse, õigsuse ja täielikkuse eest. Seetõttu ÄRA tugine sellele rakendusele ÜHELGI AJAHETKEL. Samuti palun arvesta, et häireteated võivad saabuda teatud VIIVITUSEGA. FOSS Warn'i kasutamisel nõustud eeltooduga.",
+    "disclaimer_text": "See rakendus on loodud lootuses, et temast on kasu, kuid tal puudub MISTAHES GARANTII. Arendaja ei saa iialgi tagada, et rakendus töötab veatult ja et ta kuvab alati kõiki häireteateid ja hoiatusi; seetõttu ei saa ka arendajat vastutusele võtta (välja arvatud raske hooletuse või tahtliku tegevuse korral). Samuti ei võta arendaja endale mingit vastutust kuvatavate sõnumite teemakohasuse, õigsuse ja täielikkuse eest. ÄRA tugine sellele rakendusele ÜHELGI AJAHETKEL. Samuti palun arvesta, et häireteated võivad saabuda teatud VIIVITUSEGA. Pööra alati tähelepanu muudele hoiatustele ja järgi kohalike ametiasutuste juhiseid. FOSS Warn'i kasutamisel nõustud eeltooduga.",
     "add_my_place_with_map_add_place_button": "Lisa asukoht",
     "warning_urgency_unknown": "pole teada",
     "warning_scope_public": "Avalik",
@@ -716,5 +716,48 @@
     "settings_migrate_to_new_server_failed": "Olemasolevate tellimuste kolimine uude serverisse ei õnnestunud",
     "add_new_place_place_clear_search_hint": "Tühjenda otsing",
     "about_summary_funding": "Seda projekti on rahastanud NLnet.",
-    "about_official_sources_hint": "Ava veebisait, kus on kirjas teadete allikad"
+    "about_official_sources_hint": "Ava veebisait, kus on kirjas teadete allikad",
+    "about_author_hint": "Ava autori profiil Github.com saidis",
+    "about_contact_hint": "Autorile kirjutamiseks ava e-posti klient",
+    "about_imprint_hint": "Ava ilmumisandmed veebisaidist",
+    "about_faq_hint": "Ava veebisait KKK-vaatest",
+    "font_size_changed_announcement": "Kirjatüübi suurus on muudetud, uus väärtus on {value}",
+    "@font_size_changed_announcement": {
+        "placeholder": {
+            "value": "int"
+        }
+    },
+    "sorting_by_changed_announcement": "Järjestuse uus väärtus on {value}",
+    "@sorting_by_changed_announcement": {
+        "placeholder": {
+            "value": "String"
+        }
+    },
+    "warning_widget_mark_as_read_hint": "Märgi loetuks",
+    "warning_widget_mark_as_unread_hint": "Märgi mitteloetuks",
+    "warning_widget_marked_as_read_announcement": "Märgitud loetuks",
+    "warning_widget_marked_as_unread_announcement": "Märgitud mitteloetuks",
+    "add_my_place_with_map_select_area_size_hint": "Võid kasutada liugurnuppu valimaks on tellimuse piirkonna raadiust",
+    "add_my_place_with_map_select_area_size_radius": "raadius on {value} kilomeetrit",
+    "@add_my_place_with_map_select_area_size_radius": {
+        "description": "km value",
+        "placeholders": {
+            "value": {
+                "type": "int"
+            }
+        }
+    },
+    "theme_color_hint_green": "Roheline",
+    "theme_color_hint_orange": "Oranž",
+    "theme_color_hint_purple": "Purpurpunane",
+    "theme_color_hint_blue": "Sinine",
+    "theme_color_hint_indigo": "Indigosinine",
+    "theme_color_hint_grey": "hall",
+    "theme_color_hint_yellow": "Kollane",
+    "theme_color_hint_unknown": "Tundmatu värv",
+    "about_contributors_hint": "Ava kaasautorite teave Github.com-is",
+    "about_contribute_hint": "FOSS Warni kaastöö võimalusi võid lugeda meie dokumentatsioonist",
+    "about_sourcecode_hint": "Rakenduse lähtekood on avaldatud Github.com-is",
+    "about_docs_hint": "Ava FOSS Warn'i dokumentatsiooni veebisait",
+    "about_release_notes_hint": "Ava meie dokumentatsiooni sait lugemaks versiooniteavet"
 }
