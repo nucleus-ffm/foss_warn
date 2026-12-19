@@ -1,0 +1,14 @@
+version 1.2.1
+- Updated dependencies
+- Updated translations
+- The splash screen now uses a dark background color in dark mode
+- Other bug fixes
+
+version 1.2.0:
+- New alert archive
+- Updated dependencies and framework
+- Improved accessibility
+- Support for VAPID key rotation
+- Updated translations
+- New website for the project
+
