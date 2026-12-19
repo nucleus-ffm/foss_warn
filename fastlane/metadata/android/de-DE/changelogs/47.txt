@@ -1,0 +1,13 @@
+Version 1.2.1
+- Aktualisierte Abhängigkeiten
+- Aktualisierte Übersetzungen
+- Der Startbildschirm hat jetzt einen dunklen Hintergrund im dark mode
+- Sonstige Fehlerbehebungen
+
+Version 1.2.0:
+- Neues Alarmarchiv
+- Aktualisierte Abhängigkeiten und Framework
+- Verbesserte Barrierefreiheit
+- Unterstützung für die VAPID-Schlüsselrotation
+- Aktualisierte Übersetzungen
+- Neue Website für das Projekt
