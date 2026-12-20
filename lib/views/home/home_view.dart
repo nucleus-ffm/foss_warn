@@ -165,7 +165,7 @@ class _HomeViewState extends ConsumerState<HomeView> {
     }
 
     void onMarkNotificationAsRead() {
-      markAllWarningsAsRead(ref);
+      ref.read(processedAlertsProvider.notifier).markAllAsRead();
 
       final snackBar = SnackBar(
         content: Text(

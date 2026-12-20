@@ -113,7 +113,7 @@ class MyPlaceDetailScreen extends ConsumerWidget {
         actions: [
           IconButton(
             onPressed: () {
-              markAllWarningsAsRead(ref);
+              ref.read(processedAlertsProvider.notifier).markAllAsRead();
 
               final snackBar = SnackBar(
                 content: Text(
