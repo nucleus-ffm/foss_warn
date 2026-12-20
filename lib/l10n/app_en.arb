@@ -684,8 +684,18 @@
     "notification_self_check_test_subscription_subtitle_unknown": "FOSS Warn is trying to subscribe and receive a push notification.",
     "notification_self_check_notification_check_title": "Notification check",
     "notification_self_check_notification_check_subtitle_passed": "Successfully received notification",
-    "notification_self_check_notification_check_subtitle_not_passed": "The notification was not received. Please check your setup again.",
+    "notification_self_check_notification_check_subtitle_not_passed": "The notification was not received. Please check your setup, including whether notifications, notification channels, or channel groups (for example \"Other\") are disabled.",
     "notification_self_check_notification_check_subtitle_unknown": "Waiting for a new notification.",
+    "notification_self_check_disabled_notification_channels_title": "Disabled notification channels",
+    "notification_self_check_disabled_notification_channels_subtitle": "These channels are disabled: {channels}. Tap here to open the notification settings.",
+    "@notification_self_check_disabled_notification_channels_subtitle": {
+        "description": "List of disabled notification channels, comma separated",
+        "placeholder": {
+            "channels": {
+                "type": "String"
+            }
+        }
+    },
     "notification_self_check_exact_alarm_permission_check_title": "Schedule exact alarm permission",
     "notification_self_check_exact_alarm_permission_check_subtitle_passed": "Permission granted",
     "notification_self_check_exact_alarm_permission_check_subtitle_not_passed": "Permission not granted",

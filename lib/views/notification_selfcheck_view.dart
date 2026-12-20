@@ -43,6 +43,8 @@ class _NotificationSelfCheckState
   SelfCheckState notificationState = SelfCheckState.unknown;
   SelfCheckState exactAlarmPermissionState = SelfCheckState.unknown;
 
+  List<String> disabledNotificationChannels = [];
+
   List<Map<String, String>>? distributorList;
   String? selectedDistributor;
   String? endpoint;
@@ -53,6 +55,18 @@ class _NotificationSelfCheckState
   Future<SelfCheckState> checkNotificationPermission() async {
     bool permission = await Permission.notification.status.isGranted;
     return permission ? SelfCheckState.passed : SelfCheckState.notPassed;
+  }
+
+  /// Check for notification channels the user disabled.
+  ///
+  /// Group-level blocks are not reported here: Android stores those on the
+  /// notification channel group, which the notification plugin cannot read.
+  Future<void> checkDisabledNotificationChannels() async {
+    final channels =
+        await NotificationService.getDisabledNotificationChannels();
+    disabledNotificationChannels = channels
+        .map((channel) => channel.name)
+        .toList();
   }
 
   /// request the Notification permission
@@ -266,6 +280,9 @@ class _NotificationSelfCheckState
     notificationPermissionState = await checkNotificationPermission();
     if (!mounted) return;
     setState(() {});
+    await checkDisabledNotificationChannels();
+    if (!mounted) return;
+    setState(() {});
     distributorState = await checkUnifiedPushDistributor();
     if (!mounted) return;
     setState(() {});
@@ -474,7 +491,25 @@ class _NotificationSelfCheckState
               subtitleUnknown: localizations
                   .notification_self_check_notification_check_subtitle_unknown,
               subtitleActionSuggested: "",
+              onTap: notificationState == SelfCheckState.notPassed
+                  ? openAppSettings
+                  : null,
             ),
+            // only display this check when the user disabled a channel
+            if (disabledNotificationChannels.isNotEmpty)
+              buildCheckListTile(
+                title: localizations
+                    .notification_self_check_disabled_notification_channels_title,
+                state: SelfCheckState.notPassed,
+                subtitlePassed: "",
+                subtitleNotPassed: localizations
+                    .notification_self_check_disabled_notification_channels_subtitle(
+                      disabledNotificationChannels.join(", "),
+                    ),
+                subtitleUnknown: "",
+                subtitleActionSuggested: "",
+                onTap: openAppSettings,
+              ),
             // only display this check if polling is selected
             userPreferences.alertService == AlertService.poll ||
                     userPreferences.alertService == AlertService.pushAndPoll
