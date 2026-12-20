@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:foss_warn/class/class_map_camera_fit.dart';
 import 'package:foss_warn/extensions/context.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:foss_warn/services/list_handler.dart';
 import 'package:foss_warn/services/warnings.dart';
 import 'package:foss_warn/widgets/map_widget.dart';
-import 'package:latlong2/latlong.dart';
 
 class MapView extends ConsumerStatefulWidget {
   const MapView({super.key});
@@ -102,19 +103,21 @@ class _MapViewState extends ConsumerState<MapView> {
   @override
   Widget build(BuildContext context) {
     var alerts = ref.watch(processedAlertsProvider);
+    // Subscriptions still update the legacy provider, not the async one.
+    var places = ref.watch(myPlacesProvider);
+
+    // Recenter when subscriptions change after the map was created. The
+    // initial fit is handled by [MapWidget.initialCameraFit].
+    ref.listen(myPlacesProvider, (_, places) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        mapController.fitCamera(MapCameraFit.forPlaces(places));
+      });
+    });
 
     return Scaffold(
       body: MapWidget(
-        initialCameraFit: const CameraFit.coordinates(
-          padding: EdgeInsets.all(30),
-          coordinates: [
-            LatLng(52.815, 7.009),
-            LatLng(53.264, 14.326),
-            LatLng(48.236, 12.964),
-            LatLng(48.704, 7.932),
-            LatLng(51.096, 6.746),
-          ],
-        ),
+        initialCameraFit: MapCameraFit.forPlaces(places),
         mapController: mapController,
         widgets: [buildFilterButtons()],
         displayCurrentLocation: true,
