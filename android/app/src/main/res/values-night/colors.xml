@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Matches ColorScheme.surface of the green dark theme. -->
+  <color name="splash_background">#FF10140F</color>
+</resources>
