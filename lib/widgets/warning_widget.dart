@@ -72,26 +72,59 @@ class WarningWidget extends ConsumerWidget {
 
     areaList = generateAreaList();
 
+    var theme = Theme.of(context);
+
+    Widget buildTag({
+      required Color color,
+      required Widget child,
+      required VoidCallback onTap,
+    }) {
+      return Material(
+        color: color,
+        borderRadius: BorderRadius.circular(4),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(4),
+          child: Padding(padding: const EdgeInsets.all(5), child: child),
+        ),
+      );
+    }
+
+    var areaText = areaList.length > 1
+        ? "${areaList.first} ${localizations.warning_widget_and} ${areaList.length - 1} ${localizations.warning_widget_other}"
+        : areaList.isNotEmpty
+        ? areaList.first
+        : localizations.warning_widget_unknown;
+
     return Card(
       child: InkWell(
+        borderRadius: BorderRadius.circular(12),
         onTap: () => onAlertPressed(_warnMessage.fpasId, _warnMessage.placeId),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               buildReadStateButton(),
-              const SizedBox(width: 5),
+              const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Container(
-                          color: Colors.indigo,
-                          padding: const EdgeInsets.all(5),
-                          child: InkWell(
+                        if (_warnMessage.info[0].category.isNotEmpty)
+                          buildTag(
+                            color: Colors.indigo,
+                            child: Text(
+                              _warnMessage.info[0].category[0].getLocalizedName(
+                                context,
+                              ),
+                              style: Theme.of(context).textTheme.displaySmall,
+                            ),
                             onTap: () {
                               showDialog(
                                 context: context,
@@ -100,80 +133,67 @@ class WarningWidget extends ConsumerWidget {
                                 },
                               );
                             },
-                            child: Text(
-                              _warnMessage.info[0].category.isNotEmpty
-                                  ? _warnMessage.info[0].category[0]
-                                        .getLocalizedName(context)
-                                  : "", //@todo display more then one category if available
-                              style: Theme.of(context).textTheme.displaySmall,
-                            ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Container(
+                        buildTag(
                           color: _warnMessage.messageType.color,
-                          padding: const EdgeInsets.all(5),
-                          child: InkWell(
-                            onTap: () {
-                              showDialog(
-                                context: context,
-                                builder: (BuildContext context) {
-                                  return const MessageTypeExplanation();
-                                },
-                              );
-                            },
-                            child: Text(
-                              _warnMessage.messageType.getLocalizedName(
-                                context,
-                              ),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: Colors.white,
-                              ),
+                          child: Text(
+                            _warnMessage.messageType.getLocalizedName(context),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.white,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: SizedBox(
-                            width: 100,
-                            child: Text(
-                              areaList.length > 1
-                                  ? "${areaList.first} ${localizations.warning_widget_and} ${areaList.length - 1} ${localizations.warning_widget_other}"
-                                  : areaList.isNotEmpty
-                                  ? areaList.first
-                                  : localizations.warning_widget_unknown,
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                          ),
+                          onTap: () {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return const MessageTypeExplanation();
+                              },
+                            );
+                          },
                         ),
                       ],
                     ),
-                    const SizedBox(height: 5),
+                    const SizedBox(height: 8),
                     Text(
                       _warnMessage.info[0].headline,
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 5),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          Text(
-                            formatSentDate(_warnMessage.sent, context),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.place_outlined,
+                          size: 14,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            areaText,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 12),
                           ),
-                          const SizedBox(width: 20),
-                        ],
-                      ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      formatSentDate(_warnMessage.sent, context),
+                      style: const TextStyle(fontSize: 12),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 4),
               Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
                     onPressed: () => onAlertPressed(
@@ -182,27 +202,24 @@ class WarningWidget extends ConsumerWidget {
                     ),
                     icon: const Icon(Icons.read_more),
                   ),
-                  (_updateThread != null && _updateThread.length > 1)
-                      ? IconButton(
-                          tooltip: localizations
-                              .warning_widget_update_thread_tooltip,
-                          onPressed: () {
-                            ref
-                                .read(
-                                  alertUpdateThreadViewModelProvider.notifier,
-                                )
-                                .state = AlertUpdateThreadViewModel(
-                              latestAlert: _updateThread[0],
-                              previousNowUpdatedAlerts: _updateThread.sublist(
-                                1,
-                                _updateThread.length,
-                              ),
-                            );
-                            onAlertUpdateThreadPressed();
-                          },
-                          icon: const Icon(Icons.account_tree),
-                        )
-                      : const SizedBox(),
+                  if (_updateThread != null && _updateThread.length > 1)
+                    IconButton(
+                      tooltip:
+                          localizations.warning_widget_update_thread_tooltip,
+                      onPressed: () {
+                        ref
+                            .read(alertUpdateThreadViewModelProvider.notifier)
+                            .state = AlertUpdateThreadViewModel(
+                          latestAlert: _updateThread[0],
+                          previousNowUpdatedAlerts: _updateThread.sublist(
+                            1,
+                            _updateThread.length,
+                          ),
+                        );
+                        onAlertUpdateThreadPressed();
+                      },
+                      icon: const Icon(Icons.account_tree),
+                    ),
                 ],
               ),
             ],

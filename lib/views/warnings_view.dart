@@ -5,6 +5,7 @@ import 'package:foss_warn/class/class_app_state.dart';
 import 'package:foss_warn/extensions/list.dart';
 import 'package:foss_warn/services/list_handler.dart';
 import 'package:foss_warn/services/warnings.dart';
+import 'package:foss_warn/utils/responsive_layout.dart';
 import 'package:foss_warn/widgets/connection_error_widget.dart';
 import 'package:foss_warn/widgets/warning_widget.dart';
 
@@ -36,31 +37,36 @@ class WarningsView extends ConsumerWidget {
     // We don't actually use the value otherwise.
     var alertsSnapshot = ref.watch(alertsFutureProvider);
 
-    Widget body = SingleChildScrollView(
-      child: Column(
-        children: [
-          for (var place in places) ...[
-            for (var warning in alerts.where(
-              (warning) => warning.placeId == place.id,
-            )) ...[
-              WarningWidget(
-                warnMessage: warning,
-                isMyPlaceWarning: true,
-                onAlertPressed: onAlertPressed,
-                onAlertUpdateThreadPressed: onAlertUpdateThreadPressed,
-              ),
-            ],
-          ],
-        ],
-      ),
-    );
-
-    if (alerts.isEmpty) {
-      body = const _NoWarnings();
-    }
-
+    Widget body;
     if (places.isEmpty) {
       body = const _NoPlacesConfigured();
+    } else if (alerts.isEmpty) {
+      body = const _NoWarnings();
+    } else {
+      body = SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+        child: ResponsiveContent(
+          maxWidth: 1600,
+          child: ResponsiveMultiColumn(
+            minColumnWidth: 340,
+            maxColumns: 3,
+            children: [
+              for (var place in places) ...[
+                for (var warning in alerts.where(
+                  (warning) => warning.placeId == place.id,
+                )) ...[
+                  WarningWidget(
+                    warnMessage: warning,
+                    isMyPlaceWarning: true,
+                    onAlertPressed: onAlertPressed,
+                    onAlertUpdateThreadPressed: onAlertUpdateThreadPressed,
+                  ),
+                ],
+              ],
+            ],
+          ),
+        ),
+      );
     }
 
     return Column(
@@ -88,23 +94,33 @@ class _NoWarnings extends StatelessWidget {
     var theme = Theme.of(context);
 
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Text(
-              localizations.all_warnings_everything_ok,
-              style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
-            ),
-            Icon(
-              Icons.check_circle_rounded,
-              size: 200,
-              color: theme.colorScheme.secondary,
-            ),
-            Text(localizations.all_warnings_everything_ok_text),
-          ],
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ResponsiveContent(
+          maxWidth: 720,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                localizations.all_warnings_everything_ok,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Icon(
+                Icons.check_circle_rounded,
+                size: 160,
+                color: theme.colorScheme.secondary,
+              ),
+              Text(
+                localizations.all_warnings_everything_ok_text,
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -119,18 +135,28 @@ class _NoPlacesConfigured extends StatelessWidget {
     var localizations = AppLocalizations.of(context)!;
 
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              localizations.all_warnings_no_places_chosen,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
-            Text(localizations.my_place_no_place_added_text),
-          ],
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ResponsiveContent(
+          maxWidth: 720,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                localizations.all_warnings_no_places_chosen,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                localizations.my_place_no_place_added_text,
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );

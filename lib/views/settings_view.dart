@@ -9,6 +9,7 @@ import 'package:foss_warn/enums/alert_service.dart';
 import 'package:foss_warn/services/alert_api/fpas.dart';
 import 'package:foss_warn/extensions/context.dart';
 import 'package:foss_warn/l10n/app_localizations.dart';
+import 'package:foss_warn/utils/responsive_layout.dart';
 
 import '../class/class_unified_push_handler.dart';
 import '../services/url_launcher.dart';
@@ -118,7 +119,9 @@ class _SettingsState extends ConsumerState<Settings> {
     var theme = Theme.of(context);
 
     const double indentOfCategoriesTitles = 15;
-    double trailingTextWidth = MediaQuery.of(context).size.width / 3;
+    double trailingTextWidth = (MediaQuery.sizeOf(context).width / 3)
+        .clamp(80.0, 280.0)
+        .toDouble();
 
     final Map<int, String> startViewLabels = {
       0: localizations.settings_start_view_all_warnings,
@@ -136,390 +139,408 @@ class _SettingsState extends ConsumerState<Settings> {
           top: 10,
           bottom: MediaQuery.paddingOf(context).bottom,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(
-                left: indentOfCategoriesTitles,
-                top: indentOfCategoriesTitles,
-              ),
-              child: Text(
-                localizations.settings_notification,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.primary,
+        child: ResponsiveContent(
+          maxWidth: 900,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: indentOfCategoriesTitles,
+                  top: indentOfCategoriesTitles,
                 ),
-              ),
-            ),
-            ListTile(
-              title: Text(localizations.settings_android_notification_settings),
-              onTap: () => _openNotificationSettings(),
-            ),
-            ListTile(
-              title: Text(localizations.settings_app_notification_settings),
-              onTap: widget.onNotificationSettingsPressed,
-            ),
-            ListTile(
-              title: Text(localizations.settings_select_alert_service_title),
-              subtitle: Text(
-                localizations.settings_select_alert_service_subtitle,
-              ),
-              trailing: SizedBox(
-                width: trailingTextWidth,
                 child: Text(
-                  userPreferences.alertService.getLocalizedName(context),
+                  localizations.settings_notification,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.primary,
+                  ),
                 ),
               ),
-              onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (BuildContext context) {
-                    return const SelectAlertServiceDialog();
-                  },
-                );
-              },
-            ),
-            userPreferences.alertService == AlertService.push ||
-                    userPreferences.alertService == AlertService.pushAndPoll
-                ? Column(
-                    children: [
-                      ListTile(
-                        title: Text(
-                          localizations.settings_select_push_service_title,
-                        ),
-                        subtitle: Text(
-                          localizations.settings_select_push_service_subtitle,
-                        ),
-                        trailing: SizedBox(
-                          width: trailingTextWidth,
-                          child: Text(selectedDistributor),
-                        ),
-                        onTap: () async {
-                          String? picked = await showDialog(
-                            context: context,
-                            builder: (BuildContext context) =>
-                                const ChangeUnifiedPushDistributorDialog(),
-                          );
-                          if (picked != null) {
-                            selectedDistributor = picked;
-                            setState(() {});
-                          }
-                        },
-                      ),
-                      ListTile(
-                        title: Text(localizations.settings_self_check_title),
-                        subtitle: Text(
-                          localizations.settings_self_check_subtitle,
-                        ),
-                        onTap: widget.onNotificationSelfCheckPressed,
-                      ),
-                    ],
-                  )
-                : const SizedBox(),
-            const Divider(height: 50, indent: 15.0, endIndent: 15.0),
-            ListTile(
-              dense: true,
-              visualDensity: VisualDensity.compact,
-              title: Text(
-                localizations.settings_location_settings,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-              trailing: IconButton(
-                onPressed: () => launchUrlInBrowser(
-                  'https://docs.fosswarn.org/features/location_tracking/',
-                ),
-                icon: const Icon(Icons.help),
-              ),
-            ),
-            ListTile(
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _settingsTag("Experimental"),
-                  Text(localizations.settings_location_tracking_title),
-                ],
-              ),
-              subtitle: Text(localizations.settings_location_tracking_subtitle),
-              trailing: Switch(
-                value: userPreferences.locationTracking,
-                onChanged: (value) async {
-                  if (value) {
-                    bool result = await LocationTracker.checkLocationPermission(
-                      context,
-                    );
-                    // only update the settings, if the enabling the location tracking
-                    // was successful
-                    if (result) {
-                      userPreferencesService.setLocationTracking(value);
-                      if (!context.mounted) return;
-                      var locationTracker = ref.read(locationTrackerProvider);
-                      locationTracker.init(context);
-                      await locationTracker.subscribeForCurrentLocation();
-                      await AlarmManager.registerBackgroundLocationTask();
-                    }
-                  } else {
-                    ref
-                        .read(appStateProvider.notifier)
-                        .setReSubscriptionInProgress(true);
-                    userPreferencesService.setLocationTracking(value);
-                    var locationTracker = ref.read(locationTrackerProvider);
-                    await locationTracker.removeCurrentLocationSubscription();
-                    ref
-                        .read(appStateProvider.notifier)
-                        .setReSubscriptionInProgress(false);
-                    AlarmManager.cancelBackgroundLocationTask();
-                  }
-                },
-              ),
-            ),
-            const Divider(height: 50, indent: 15.0, endIndent: 15.0),
-            ListTile(
-              dense: true,
-              visualDensity: VisualDensity.compact,
-              title: Text(
-                "FOSS Public Alert Server",
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-              trailing: IconButton(
-                onPressed: () => launchUrlInBrowser(
-                  'https://docs.fosswarn.org/features/alert_server/',
-                ),
-                icon: const Icon(Icons.help),
-              ),
-            ),
-            ListTile(
-              title: TextField(
-                controller: fpasServerURLController,
-                decoration: InputDecoration(
-                  labelText: localizations
-                      .settings_foss_public_alert_server_enter_url_label_text,
-                  errorText: _fpasServerURLError
-                      ? localizations
-                            .settings_foss_public_alert_server_enter_url_error
-                      : null,
-                ),
-                onChanged: (value) {
-                  setState(() {
-                    _fpasServerURLError = false;
-                  });
-                },
-                onSubmitted: (newUrl) async {
-                  try {
-                    var serverSettings = await alertApi.fetchServerSettings(
-                      overrideUrl: newUrl,
-                    );
-                    userPreferencesService.setFossPublicAlertServerUrl(
-                      serverSettings.url,
-                    );
-                    userPreferencesService.setFossPublicAlertServerOperator(
-                      serverSettings.operator,
-                    );
-                    userPreferencesService
-                        .setFossPublicAlertServerPrivacyNotice(
-                          serverSettings.privacyNotice,
-                        );
-                    userPreferencesService
-                        .setFossPublicAlertServerTermsOfService(
-                          serverSettings.termsOfService,
-                        );
-
-                    _fpasServerURLError = false;
-                    setState(() {});
-                  } catch (e) {
-                    debugPrint(e.toString());
-
-                    _fpasServerURLError = true;
-                    setState(() {});
-                  }
-                },
-              ),
-            ),
-            userPreferences.fossPublicAlertServerOperator != ""
-                ? ListTile(
-                    leading: const Icon(Icons.account_balance),
-                    title: Text(
-                      localizations.settings_foss_public_alert_server_operator(
-                        userPreferences.fossPublicAlertServerOperator,
-                      ),
-                    ),
-                  )
-                : const SizedBox(),
-            userPreferences.fossPublicAlertServerTermsOfService != ""
-                ? ListTile(
-                    leading: const Icon(Icons.open_in_new),
-                    title: Text(
-                      localizations
-                          .settings_foss_public_alert_server_terms_of_service,
-                    ),
-                    onTap: () {
-                      launchUrlInBrowser(
-                        userPreferences.fossPublicAlertServerTermsOfService,
-                      );
-                    },
-                  )
-                : const SizedBox(),
-            userPreferences.fossPublicAlertServerPrivacyNotice != ""
-                ? ListTile(
-                    leading: const Icon(Icons.open_in_new),
-                    title: Text(
-                      localizations.settings_foss_public_alert_server_privacy,
-                    ),
-                    onTap: () {
-                      launchUrlInBrowser(
-                        userPreferences.fossPublicAlertServerPrivacyNotice,
-                      );
-                    },
-                  )
-                : const SizedBox(),
-            const Divider(height: 50, indent: 15.0, endIndent: 15.0),
-            Padding(
-              padding: const EdgeInsets.only(left: indentOfCategoriesTitles),
-              child: Text(
-                localizations.settings_display,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ),
-            ListTile(
-              title: Text(localizations.settings_start_view),
-              trailing: DropdownButton<int>(
-                value: userPreferences.startScreen,
-                icon: const Icon(Icons.arrow_downward),
-                iconSize: 24,
-                elevation: 16,
-                style: TextStyle(color: theme.colorScheme.primary),
-                underline: Container(
-                  height: 2,
-                  color: theme.colorScheme.primary,
-                ),
-                onChanged: (int? newValue) {
-                  userPreferencesService.setStartScreen(newValue!);
-                },
-                items: [0, 1].map<DropdownMenuItem<int>>((value) {
-                  return DropdownMenuItem<int>(
-                    value: value,
-                    child: Text(startViewLabels[value]!),
-                  );
-                }).toList(),
-              ),
-            ),
-            ListTile(
-              title: Text(localizations.settings_show_extended_metadata),
-              trailing: Switch(
-                value: userPreferences.showExtendedMetadata,
-                onChanged: (value) {
-                  userPreferencesService.setShowExtendedMetadata(value);
-                },
-              ),
-            ),
-            ListTile(
-              title: Text(localizations.settings_color_schema),
-              onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (BuildContext context) {
-                    return const ChooseThemeDialog();
-                  },
-                );
-              },
-            ),
-            ListTile(
-              title: Text(localizations.settings_font_size),
-              onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (BuildContext context) {
-                    return const FontSizeDialog();
-                  },
-                );
-              },
-            ),
-            ListTile(
-              title: Text(localizations.settings_sorting),
-              onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (BuildContext context) {
-                    return const SortByDialog();
-                  },
-                );
-              },
-            ),
-            const Divider(height: 50, indent: 15.0, endIndent: 15.0),
-            Padding(
-              padding: const EdgeInsets.only(left: indentOfCategoriesTitles),
-              child: Text(
-                localizations.settings_extended_settings,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ),
-            ListTile(
-              title: Text((localizations.settings_show_welcome_dialog)),
-              onTap: widget.onIntroductionPressed,
-            ),
-            ListTile(
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _settingsTag("Experimental"),
-                  Text(localizations.settings_alert_archive_title),
-                ],
-              ),
-              subtitle: Text(localizations.settings_alert_archive_subtitle),
-              trailing: Switch(
-                value: userPreferences.alertArchive,
-                onChanged: (value) {
-                  userPreferencesService.setAlertArchive(value);
-                },
-              ),
-            ),
-            if (userPreferences.alertArchive) ...[
               ListTile(
                 title: Text(
-                  localizations.settings_alert_archive_retention_title,
+                  localizations.settings_android_notification_settings,
                 ),
+                onTap: () => _openNotificationSettings(),
+              ),
+              ListTile(
+                title: Text(localizations.settings_app_notification_settings),
+                onTap: widget.onNotificationSettingsPressed,
+              ),
+              ListTile(
+                title: Text(localizations.settings_select_alert_service_title),
                 subtitle: Text(
-                  _archiveRetentionLabel(
-                    localizations,
-                    userPreferences.alertArchiveRetentionMonths,
+                  localizations.settings_select_alert_service_subtitle,
+                ),
+                trailing: SizedBox(
+                  width: trailingTextWidth,
+                  child: Text(
+                    userPreferences.alertService.getLocalizedName(context),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
                   ),
                 ),
                 onTap: () {
                   showDialog(
                     context: context,
                     builder: (BuildContext context) {
-                      return const AlertArchiveRetentionDialog();
+                      return const SelectAlertServiceDialog();
+                    },
+                  );
+                },
+              ),
+              userPreferences.alertService == AlertService.push ||
+                      userPreferences.alertService == AlertService.pushAndPoll
+                  ? Column(
+                      children: [
+                        ListTile(
+                          title: Text(
+                            localizations.settings_select_push_service_title,
+                          ),
+                          subtitle: Text(
+                            localizations.settings_select_push_service_subtitle,
+                          ),
+                          trailing: SizedBox(
+                            width: trailingTextWidth,
+                            child: Text(
+                              selectedDistributor,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.end,
+                            ),
+                          ),
+                          onTap: () async {
+                            String? picked = await showDialog(
+                              context: context,
+                              builder: (BuildContext context) =>
+                                  const ChangeUnifiedPushDistributorDialog(),
+                            );
+                            if (picked != null) {
+                              selectedDistributor = picked;
+                              setState(() {});
+                            }
+                          },
+                        ),
+                        ListTile(
+                          title: Text(localizations.settings_self_check_title),
+                          subtitle: Text(
+                            localizations.settings_self_check_subtitle,
+                          ),
+                          onTap: widget.onNotificationSelfCheckPressed,
+                        ),
+                      ],
+                    )
+                  : const SizedBox(),
+              const Divider(height: 50, indent: 15.0, endIndent: 15.0),
+              ListTile(
+                dense: true,
+                visualDensity: VisualDensity.compact,
+                title: Text(
+                  localizations.settings_location_settings,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                trailing: IconButton(
+                  onPressed: () => launchUrlInBrowser(
+                    'https://docs.fosswarn.org/features/location_tracking/',
+                  ),
+                  icon: const Icon(Icons.help),
+                ),
+              ),
+              ListTile(
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _settingsTag("Experimental"),
+                    Text(localizations.settings_location_tracking_title),
+                  ],
+                ),
+                subtitle: Text(
+                  localizations.settings_location_tracking_subtitle,
+                ),
+                trailing: Switch(
+                  value: userPreferences.locationTracking,
+                  onChanged: (value) async {
+                    if (value) {
+                      bool result =
+                          await LocationTracker.checkLocationPermission(
+                            context,
+                          );
+                      // only update the settings, if the enabling the location tracking
+                      // was successful
+                      if (result) {
+                        userPreferencesService.setLocationTracking(value);
+                        if (!context.mounted) return;
+                        var locationTracker = ref.read(locationTrackerProvider);
+                        locationTracker.init(context);
+                        await locationTracker.subscribeForCurrentLocation();
+                        await AlarmManager.registerBackgroundLocationTask();
+                      }
+                    } else {
+                      ref
+                          .read(appStateProvider.notifier)
+                          .setReSubscriptionInProgress(true);
+                      userPreferencesService.setLocationTracking(value);
+                      var locationTracker = ref.read(locationTrackerProvider);
+                      await locationTracker.removeCurrentLocationSubscription();
+                      ref
+                          .read(appStateProvider.notifier)
+                          .setReSubscriptionInProgress(false);
+                      AlarmManager.cancelBackgroundLocationTask();
+                    }
+                  },
+                ),
+              ),
+              const Divider(height: 50, indent: 15.0, endIndent: 15.0),
+              ListTile(
+                dense: true,
+                visualDensity: VisualDensity.compact,
+                title: Text(
+                  "FOSS Public Alert Server",
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                trailing: IconButton(
+                  onPressed: () => launchUrlInBrowser(
+                    'https://docs.fosswarn.org/features/alert_server/',
+                  ),
+                  icon: const Icon(Icons.help),
+                ),
+              ),
+              ListTile(
+                title: TextField(
+                  controller: fpasServerURLController,
+                  decoration: InputDecoration(
+                    labelText: localizations
+                        .settings_foss_public_alert_server_enter_url_label_text,
+                    errorText: _fpasServerURLError
+                        ? localizations
+                              .settings_foss_public_alert_server_enter_url_error
+                        : null,
+                  ),
+                  onChanged: (value) {
+                    setState(() {
+                      _fpasServerURLError = false;
+                    });
+                  },
+                  onSubmitted: (newUrl) async {
+                    try {
+                      var serverSettings = await alertApi.fetchServerSettings(
+                        overrideUrl: newUrl,
+                      );
+                      userPreferencesService.setFossPublicAlertServerUrl(
+                        serverSettings.url,
+                      );
+                      userPreferencesService.setFossPublicAlertServerOperator(
+                        serverSettings.operator,
+                      );
+                      userPreferencesService
+                          .setFossPublicAlertServerPrivacyNotice(
+                            serverSettings.privacyNotice,
+                          );
+                      userPreferencesService
+                          .setFossPublicAlertServerTermsOfService(
+                            serverSettings.termsOfService,
+                          );
+
+                      _fpasServerURLError = false;
+                      setState(() {});
+                    } catch (e) {
+                      debugPrint(e.toString());
+
+                      _fpasServerURLError = true;
+                      setState(() {});
+                    }
+                  },
+                ),
+              ),
+              userPreferences.fossPublicAlertServerOperator != ""
+                  ? ListTile(
+                      leading: const Icon(Icons.account_balance),
+                      title: Text(
+                        localizations
+                            .settings_foss_public_alert_server_operator(
+                              userPreferences.fossPublicAlertServerOperator,
+                            ),
+                      ),
+                    )
+                  : const SizedBox(),
+              userPreferences.fossPublicAlertServerTermsOfService != ""
+                  ? ListTile(
+                      leading: const Icon(Icons.open_in_new),
+                      title: Text(
+                        localizations
+                            .settings_foss_public_alert_server_terms_of_service,
+                      ),
+                      onTap: () {
+                        launchUrlInBrowser(
+                          userPreferences.fossPublicAlertServerTermsOfService,
+                        );
+                      },
+                    )
+                  : const SizedBox(),
+              userPreferences.fossPublicAlertServerPrivacyNotice != ""
+                  ? ListTile(
+                      leading: const Icon(Icons.open_in_new),
+                      title: Text(
+                        localizations.settings_foss_public_alert_server_privacy,
+                      ),
+                      onTap: () {
+                        launchUrlInBrowser(
+                          userPreferences.fossPublicAlertServerPrivacyNotice,
+                        );
+                      },
+                    )
+                  : const SizedBox(),
+              const Divider(height: 50, indent: 15.0, endIndent: 15.0),
+              Padding(
+                padding: const EdgeInsets.only(left: indentOfCategoriesTitles),
+                child: Text(
+                  localizations.settings_display,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ),
+              ListTile(
+                title: Text(localizations.settings_start_view),
+                trailing: DropdownButton<int>(
+                  value: userPreferences.startScreen,
+                  icon: const Icon(Icons.arrow_downward),
+                  iconSize: 24,
+                  elevation: 16,
+                  style: TextStyle(color: theme.colorScheme.primary),
+                  underline: Container(
+                    height: 2,
+                    color: theme.colorScheme.primary,
+                  ),
+                  onChanged: (int? newValue) {
+                    userPreferencesService.setStartScreen(newValue!);
+                  },
+                  items: [0, 1].map<DropdownMenuItem<int>>((value) {
+                    return DropdownMenuItem<int>(
+                      value: value,
+                      child: Text(startViewLabels[value]!),
+                    );
+                  }).toList(),
+                ),
+              ),
+              ListTile(
+                title: Text(localizations.settings_show_extended_metadata),
+                trailing: Switch(
+                  value: userPreferences.showExtendedMetadata,
+                  onChanged: (value) {
+                    userPreferencesService.setShowExtendedMetadata(value);
+                  },
+                ),
+              ),
+              ListTile(
+                title: Text(localizations.settings_color_schema),
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return const ChooseThemeDialog();
                     },
                   );
                 },
               ),
               ListTile(
-                title: Text(localizations.settings_alert_archive_open),
-                onTap: widget.onAlertArchivePressed,
+                title: Text(localizations.settings_font_size),
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return const FontSizeDialog();
+                    },
+                  );
+                },
+              ),
+              ListTile(
+                title: Text(localizations.settings_sorting),
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return const SortByDialog();
+                    },
+                  );
+                },
+              ),
+              const Divider(height: 50, indent: 15.0, endIndent: 15.0),
+              Padding(
+                padding: const EdgeInsets.only(left: indentOfCategoriesTitles),
+                child: Text(
+                  localizations.settings_extended_settings,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ),
+              ListTile(
+                title: Text((localizations.settings_show_welcome_dialog)),
+                onTap: widget.onIntroductionPressed,
+              ),
+              ListTile(
+                title: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _settingsTag("Experimental"),
+                    Text(localizations.settings_alert_archive_title),
+                  ],
+                ),
+                subtitle: Text(localizations.settings_alert_archive_subtitle),
+                trailing: Switch(
+                  value: userPreferences.alertArchive,
+                  onChanged: (value) {
+                    userPreferencesService.setAlertArchive(value);
+                  },
+                ),
+              ),
+              if (userPreferences.alertArchive) ...[
+                ListTile(
+                  title: Text(
+                    localizations.settings_alert_archive_retention_title,
+                  ),
+                  subtitle: Text(
+                    _archiveRetentionLabel(
+                      localizations,
+                      userPreferences.alertArchiveRetentionMonths,
+                    ),
+                  ),
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return const AlertArchiveRetentionDialog();
+                      },
+                    );
+                  },
+                ),
+                ListTile(
+                  title: Text(localizations.settings_alert_archive_open),
+                  onTap: widget.onAlertArchivePressed,
+                ),
+              ],
+              ListTile(
+                title: Text(localizations.settings_dev_settings),
+                onTap: widget.onDevSettingsPressed,
               ),
             ],
-            ListTile(
-              title: Text(localizations.settings_dev_settings),
-              onTap: widget.onDevSettingsPressed,
-            ),
-          ],
+          ),
         ),
       ),
     );

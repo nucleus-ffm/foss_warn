@@ -54,24 +54,31 @@ class _MapViewState extends ConsumerState<MapView> {
 
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 8),
-            child: Text(
-              localizations.map_view_filter_chips_title,
-              style: theme.textTheme.bodyMedium,
-            ),
-          ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: filterChips.entries
-                  .map(
-                    (chip) => Padding(
-                      padding: const EdgeInsets.all(1),
-                      child: FilterChip(
+      child: Material(
+        elevation: 2,
+        color: theme.colorScheme.surface.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(left: 8),
+                child: Text(
+                  localizations.map_view_filter_chips_title,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                children: filterChips.entries
+                    .map(
+                      (chip) => FilterChip(
                         tooltip: findTooltipTranslation(chip.key, chip.value),
                         label: Text(findLabelForChip(chip.key)),
                         backgroundColor: Colors.transparent,
@@ -83,12 +90,12 @@ class _MapViewState extends ConsumerState<MapView> {
                           });
                         },
                       ),
-                    ),
-                  )
-                  .toList(),
-            ),
+                    )
+                    .toList(),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -103,35 +110,33 @@ class _MapViewState extends ConsumerState<MapView> {
   Widget build(BuildContext context) {
     var alerts = ref.watch(processedAlertsProvider);
 
-    return Scaffold(
-      body: MapWidget(
-        initialCameraFit: const CameraFit.coordinates(
-          padding: EdgeInsets.all(30),
-          coordinates: [
-            LatLng(52.815, 7.009),
-            LatLng(53.264, 14.326),
-            LatLng(48.236, 12.964),
-            LatLng(48.704, 7.932),
-            LatLng(51.096, 6.746),
-          ],
-        ),
-        mapController: mapController,
-        widgets: [buildFilterButtons()],
-        displayCurrentLocation: true,
-        geoJsonLayers: [
-          ...filterChips["map_view_filter_chip_my_alerts"]!
-              ? MapWidget.createPolygonLayer(alerts, ref)
-              : [],
+    return MapWidget(
+      initialCameraFit: const CameraFit.coordinates(
+        padding: EdgeInsets.all(30),
+        coordinates: [
+          LatLng(52.815, 7.009),
+          LatLng(53.264, 14.326),
+          LatLng(48.236, 12.964),
+          LatLng(48.704, 7.932),
+          LatLng(51.096, 6.746),
         ],
-        polygonLayers: [
-          ...filterChips["map_view_filter_chip_subscriptions"]!
-              ? MapWidget.createSubscriptionsBoundingBox(ref)
-              : [],
-        ],
-        // this feature is still displayed
-        displayAllWarnings:
-            false, // filterChips["map_view_filter_chip_all_alerts"]!,
       ),
+      mapController: mapController,
+      widgets: [buildFilterButtons()],
+      displayCurrentLocation: true,
+      geoJsonLayers: [
+        ...filterChips["map_view_filter_chip_my_alerts"]!
+            ? MapWidget.createPolygonLayer(alerts, ref)
+            : [],
+      ],
+      polygonLayers: [
+        ...filterChips["map_view_filter_chip_subscriptions"]!
+            ? MapWidget.createSubscriptionsBoundingBox(ref)
+            : [],
+      ],
+      // this feature is still displayed
+      displayAllWarnings:
+          false, // filterChips["map_view_filter_chip_all_alerts"]!,
     );
   }
 }

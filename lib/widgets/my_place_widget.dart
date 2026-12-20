@@ -20,7 +20,6 @@ class MyPlaceWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     var theme = Theme.of(context);
-    var mediaQuery = MediaQuery.of(context);
     var localizations = context.localizations;
 
     // the alerts this place shows when it is opened: superseded alerts are
@@ -34,11 +33,50 @@ class MyPlaceWidget extends ConsumerWidget {
         )
         .toList();
 
+    Widget buildStatusButton() {
+      // check the number of warnings and display check or warning
+      if (warnings.isEmpty) {
+        return TextButton(
+          style: TextButton.styleFrom(
+            backgroundColor: theme.colorScheme.secondary,
+            foregroundColor: theme.colorScheme.onSecondary,
+            shape: const CircleBorder(),
+            padding: const EdgeInsets.all(15),
+          ),
+          onPressed: () {},
+          child: Icon(Icons.check, color: theme.colorScheme.onSecondary),
+        );
+      }
+
+      if (warnings.every((warning) => warning.read)) {
+        return TextButton(
+          style: TextButton.styleFrom(
+            backgroundColor: Colors.grey,
+            shape: const CircleBorder(),
+            padding: const EdgeInsets.all(15),
+          ),
+          onPressed: () => onPressed(place.id),
+          child: const Icon(Icons.mark_chat_read, color: Colors.white),
+        );
+      }
+
+      return TextButton(
+        style: TextButton.styleFrom(
+          backgroundColor: Colors.red,
+          shape: const CircleBorder(),
+          padding: const EdgeInsets.all(15),
+        ),
+        onPressed: () => onPressed(place.id),
+        child: const Icon(Icons.warning, color: Colors.white),
+      );
+    }
+
     return Card(
       color: place.isExpired
           ? theme.colorScheme.outlineVariant
           : theme.cardColor,
       child: InkWell(
+        borderRadius: BorderRadius.circular(12),
         onLongPress: () {
           debugPrint("DeletePlaceDialog opened");
           showDialog(
@@ -48,104 +86,48 @@ class MyPlaceWidget extends ConsumerWidget {
             },
           );
         },
-        onTap: () {
-          if (warnings.isNotEmpty) {
-            onPressed(place.id);
-          }
-        },
+        onTap: warnings.isNotEmpty ? () => onPressed(place.id) : null,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-                          return MetaInfoForPlaceDialog(myPlace: place);
-                        },
-                      );
+              IconButton(
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return MetaInfoForPlaceDialog(myPlace: place);
                     },
-                    icon: const Icon(Icons.location_city),
-                  ),
-                  const SizedBox(width: 20),
-                  SizedBox(
-                    height: 60,
-                    width: mediaQuery.size.width * 0.6,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            place.isForCurrentLocation != null &&
-                                    place.isForCurrentLocation!
-                                ? localizations.location_tracking_place_name
-                                : place.name,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            softWrap: false,
-                            overflow: TextOverflow.fade,
-                          ),
-                        ),
-                        Flexible(
-                          child: Text(
-                            localizations.my_place_warnings_count(
-                              warnings.length,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  );
+                },
+                icon: const Icon(Icons.location_city),
               ),
-              //check the number of warnings and display check or warning
-              Flexible(
-                child: warnings.isEmpty
-                    ? TextButton(
-                        style: TextButton.styleFrom(
-                          backgroundColor: theme.colorScheme.secondary,
-                          foregroundColor: theme.colorScheme.onSecondary,
-                          shape: const CircleBorder(),
-                          padding: const EdgeInsets.all(15),
-                        ),
-                        onPressed: () {},
-                        child: Icon(
-                          Icons.check,
-                          color: theme.colorScheme.onSecondary,
-                        ),
-                      )
-                    : !warnings.any((warning) => !warning.read)
-                    ? TextButton(
-                        style: TextButton.styleFrom(
-                          backgroundColor: Colors.grey,
-                          shape: const CircleBorder(),
-                          padding: const EdgeInsets.all(15),
-                        ),
-                        onPressed: () => onPressed(place.id),
-                        child: const Icon(
-                          Icons.mark_chat_read,
-                          color: Colors.white,
-                        ),
-                      )
-                    : TextButton(
-                        style: TextButton.styleFrom(
-                          backgroundColor: Colors.red,
-                          shape: const CircleBorder(),
-                          padding: const EdgeInsets.all(15),
-                        ),
-                        onPressed: () => onPressed(place.id),
-                        child: const Icon(Icons.warning, color: Colors.white),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      place.isForCurrentLocation != null &&
+                              place.isForCurrentLocation!
+                          ? localizations.location_tracking_place_name
+                          : place.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
                       ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      localizations.my_place_warnings_count(warnings.length),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
+              buildStatusButton(),
             ],
           ),
         ),

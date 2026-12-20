@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/extensions/context.dart';
 import 'package:foss_warn/services/warnings.dart';
+import 'package:foss_warn/utils/responsive_layout.dart';
 
 import '../widgets/my_place_widget.dart';
 import '../services/list_handler.dart';
@@ -49,64 +50,59 @@ class _MyPlacesState extends ConsumerState<MyPlacesView>
     return Stack(
       fit: StackFit.expand,
       children: [
-        //check if myPlaceList is empty, if not show list else show text
-        if (places.isNotEmpty) ...[
-          SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 65),
-              child: Column(
-                children: [
-                  ConnectionError(
-                    onNotificationSelfCheckPressed:
-                        widget.onNotificationSelfCheckPressed,
-                  ),
-                  ...places.map(
-                    (place) => MyPlaceWidget(
-                      place: place,
-                      onPressed: widget.onPlacePressed,
-                    ),
-                  ),
-                ],
-              ),
+        Column(
+          children: [
+            ConnectionError(
+              onNotificationSelfCheckPressed:
+                  widget.onNotificationSelfCheckPressed,
             ),
-          ),
-        ] else ...[
-          Column(
-            mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              ConnectionError(
-                onNotificationSelfCheckPressed:
-                    widget.onNotificationSelfCheckPressed,
-              ),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.max,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      localizations.all_warnings_no_places_chosen,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+            Expanded(
+              child: places.isEmpty
+                  ? Column(
+                      mainAxisSize: MainAxisSize.max,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text(
+                          localizations.all_warnings_no_places_chosen,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          localizations.all_warnings_no_places_chosen_text,
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    )
+                  : SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+                      child: ResponsiveContent(
+                        maxWidth: 1600,
+                        child: ResponsiveMultiColumn(
+                          minColumnWidth: 340,
+                          maxColumns: 3,
+                          children: places
+                              .map(
+                                (place) => MyPlaceWidget(
+                                  place: place,
+                                  onPressed: widget.onPlacePressed,
+                                ),
+                              )
+                              .toList(),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    Text(
-                      localizations.all_warnings_no_places_chosen_text,
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
         Positioned(
-          bottom: 10,
-          right: 10,
+          bottom: 16,
+          right: 16,
           child: FloatingActionButton(
             tooltip: localizations.my_places_view_add_new_place_button_tooltip,
             onPressed: widget.onAddPlacePressed,

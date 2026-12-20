@@ -15,6 +15,7 @@ import 'package:foss_warn/services/alert_text_parser.dart';
 import 'package:foss_warn/services/translate_and_colorize_warning.dart';
 import 'package:foss_warn/services/url_launcher.dart';
 import 'package:foss_warn/services/warnings.dart';
+import 'package:foss_warn/utils/responsive_layout.dart';
 import 'package:foss_warn/widgets/dialogs/warning_severity_explanation.dart';
 import 'package:foss_warn/widgets/formatted_alert_text.dart';
 import 'package:foss_warn/widgets/map_widget.dart';
@@ -225,6 +226,151 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
       );
     }
 
+    Widget buildHeadline() {
+      return Text(
+        warning.info[0].headline,
+        style: theme.textTheme.displayLarge,
+      );
+    }
+
+    Widget buildDateInformation() {
+      final dateStyle = TextStyle(
+        fontSize: userPreferences.warningFontSize,
+        fontWeight: FontWeight.bold,
+      );
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "${localizations.warning_from_title}: ${formatSentDate(warning.sent, context)}",
+            style: dateStyle,
+          ),
+          if (warning.info[0].effective != null) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 10, bottom: 1),
+              child: Text(
+                "${localizations.warning_effective} ${formatSentDate(warning.info[0].effective ?? "n.a.", context)}",
+                style: dateStyle,
+              ),
+            ),
+          ],
+          if (warning.info[0].onset != null) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 1, bottom: 1),
+              child: Text(
+                "${localizations.warning_onset} ${formatSentDate(warning.info[0].onset ?? "n.a.", context)}",
+                style: dateStyle,
+              ),
+            ),
+          ],
+          if (warning.info[0].expires != null) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 1, bottom: 1),
+              child: Text(
+                "${localizations.warning_expires} ${formatSentDate(warning.info[0].expires ?? "n.a.", context)}",
+                style: dateStyle,
+              ),
+            ),
+          ],
+        ],
+      );
+    }
+
+    Widget buildDescription() {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Description(alert: warning),
+          if (warning.info[0].instruction != null) ...[
+            _Instruction(instruction: warning.info[0].instruction!),
+          ],
+        ],
+      );
+    }
+
+    Widget buildTagsRegionAndMap() {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Tags(alert: warning),
+          const SizedBox(height: 20),
+          _Region(alert: warning),
+          const SizedBox(height: 20),
+          if (warning.info.first.area.first.geoJson != "{}") ...[
+            _Map(
+              mapController: mapController,
+              alert: warning,
+              ref: ref,
+              height: context.isExpandedWindow ? 240 : 200,
+            ),
+            const SizedBox(height: 20),
+          ],
+        ],
+      );
+    }
+
+    Widget buildSources() {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Source(alert: warning),
+          const SizedBox(height: 20),
+          if (warning.info[0].contact != null) ...[
+            _Contact(alert: warning),
+            const SizedBox(height: 20),
+          ],
+          if (warning.info[0].web != null) ...[_Web(alert: warning)],
+        ],
+      );
+    }
+
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        buildHeadline(),
+        const SizedBox(height: 10),
+        buildDateInformation(),
+      ],
+    );
+
+    final content = context.isExpandedWindow
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    header,
+                    const SizedBox(height: 20),
+                    buildDescription(),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 32),
+              Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [buildTagsRegionAndMap(), buildSources()],
+                ),
+              ),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              header,
+              const SizedBox(height: 20),
+              buildTagsRegionAndMap(),
+              buildDescription(),
+              const SizedBox(height: 20),
+              buildSources(),
+            ],
+          );
+
     return Scaffold(
       appBar: AppBar(
         title: Text(warning.info[0].headline),
@@ -238,82 +384,13 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-        child: Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                warning.info[0].headline,
-                style: theme.textTheme.displayLarge,
-              ),
-              const SizedBox(height: 10),
-              Text(
-                "${localizations.warning_from_title}: ${formatSentDate(warning.sent, context)}",
-                style: TextStyle(
-                  fontSize: userPreferences.warningFontSize,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              if (warning.info[0].effective != null) ...[
-                Padding(
-                  padding: const EdgeInsets.only(top: 10, bottom: 1),
-                  child: Text(
-                    "${localizations.warning_effective} ${formatSentDate(warning.info[0].effective ?? "n.a.", context)}",
-                    style: TextStyle(
-                      fontSize: userPreferences.warningFontSize,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-              if (warning.info[0].onset != null) ...[
-                Padding(
-                  padding: const EdgeInsets.only(top: 1, bottom: 1),
-                  child: Text(
-                    "${localizations.warning_onset} ${formatSentDate(warning.info[0].onset ?? "n.a.", context)}",
-                    style: TextStyle(
-                      fontSize: userPreferences.warningFontSize,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-              if (warning.info[0].expires != null) ...[
-                Padding(
-                  padding: const EdgeInsets.only(top: 1, bottom: 1),
-                  child: Text(
-                    "${localizations.warning_expires} ${formatSentDate(warning.info[0].expires ?? "n.a.", context)}",
-                    style: TextStyle(
-                      fontSize: userPreferences.warningFontSize,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 20),
-              _Tags(alert: warning),
-              const SizedBox(height: 20),
-              _Region(alert: warning),
-              const SizedBox(height: 20),
-              if (warning.info.first.area.first.geoJson != "{}") ...[
-                _Map(mapController: mapController, alert: warning, ref: ref),
-                const SizedBox(height: 20),
-              ],
-              _Description(alert: warning),
-              if (warning.info[0].instruction != null) ...[
-                _Instruction(instruction: warning.info[0].instruction!),
-              ],
-              const SizedBox(height: 20),
-              _Source(alert: warning),
-              const SizedBox(height: 20),
-              if (warning.info[0].contact != null) ...[
-                _Contact(alert: warning),
-                const SizedBox(height: 20),
-              ],
-              if (warning.info[0].web != null) ...[_Web(alert: warning)],
-            ],
+        child: ResponsiveContent(
+          maxWidth: 1200,
+          padding: EdgeInsets.symmetric(
+            horizontal: context.isCompactWindow ? 16 : 24,
+            vertical: 16,
           ),
+          child: content,
         ),
       ),
     );
@@ -637,11 +714,13 @@ class _Map extends StatelessWidget {
     required this.mapController,
     required this.alert,
     required this.ref,
+    this.height = 200,
   });
 
   final MapController mapController;
   final WarnMessage alert;
   final WidgetRef ref;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
@@ -667,7 +746,7 @@ class _Map extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 200,
+      height: height,
       child: MapWidget(
         smallAttribution: true,
         mapController: mapController,

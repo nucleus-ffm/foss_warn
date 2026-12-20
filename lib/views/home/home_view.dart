@@ -8,6 +8,7 @@ import 'package:foss_warn/class/class_unified_push_handler.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/services/list_handler.dart';
 import 'package:foss_warn/services/warnings.dart';
+import 'package:foss_warn/utils/responsive_layout.dart';
 import 'package:foss_warn/views/warnings_view.dart';
 import 'package:foss_warn/views/map_view.dart';
 import 'package:foss_warn/views/my_places_view.dart';
@@ -186,40 +187,40 @@ class _HomeViewState extends ConsumerState<HomeView> {
       }
     }
 
-    return Scaffold(
-      // set to false to prevent the widget from jumping after closing the keyboard
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        title: const Text("FOSS Warn"),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.sort),
-            tooltip: localizations.main_app_bar_action_sort_tooltip,
-            onPressed: onOpenSortDialog,
+    final useNavigationRail = context.useNavigationRail;
+    final extendedNavigationRail = context.isLargeWindow;
+
+    Widget buildNavigationRail() {
+      return NavigationRail(
+        extended: extendedNavigationRail,
+        labelType: extendedNavigationRail
+            ? NavigationRailLabelType.none
+            : NavigationRailLabelType.selected,
+        groupAlignment: -0.8,
+        selectedIndex: selectedIndex,
+        onDestinationSelected: onDestinationSelected,
+        destinations: <NavigationRailDestination>[
+          NavigationRailDestination(
+            icon: const Icon(Icons.warning),
+            selectedIcon: const Icon(Icons.warning_amber),
+            label: Text(localizations.main_nav_bar_all_warnings),
           ),
-          IconButton(
-            onPressed: places.isNotEmpty ? onMarkNotificationAsRead : null,
-            icon: const Icon(Icons.mark_chat_read),
-            tooltip:
-                localizations.main_app_bar_tooltip_mark_all_warnings_as_read,
+          NavigationRailDestination(
+            icon: const Icon(Icons.place_outlined),
+            selectedIcon: const Icon(Icons.place),
+            label: Text(localizations.main_nav_bar_my_places),
           ),
-          PopupMenuButton<MainMenuItem>(
-            icon: const Icon(Icons.more_vert),
-            onSelected: onPopupMenuPressed,
-            itemBuilder: (context) => <PopupMenuEntry<MainMenuItem>>[
-              PopupMenuItem(
-                value: MainMenuItem.settings,
-                child: Text(localizations.main_dot_menu_settings),
-              ),
-              PopupMenuItem(
-                value: MainMenuItem.about,
-                child: Text(localizations.main_dot_menu_about),
-              ),
-            ],
+          NavigationRailDestination(
+            icon: const Icon(Icons.map_outlined),
+            selectedIcon: const Icon(Icons.map),
+            label: Text(localizations.main_nav_bar_map),
           ),
         ],
-      ),
-      bottomNavigationBar: NavigationBar(
+      );
+    }
+
+    Widget buildBottomNavigationBar() {
+      return NavigationBar(
         destinations: <NavigationDestination>[
           NavigationDestination(
             icon: const Icon(Icons.warning),
@@ -236,8 +237,57 @@ class _HomeViewState extends ConsumerState<HomeView> {
         ],
         onDestinationSelected: onDestinationSelected,
         selectedIndex: selectedIndex,
+      );
+    }
+
+    return Scaffold(
+      // set to false to prevent the widget from jumping after closing the keyboard
+      resizeToAvoidBottomInset: false,
+      appBar: AppBar(
+        title: const Text("FOSS Warn"),
+        actions: [
+          // sorting and the mark as read action only apply to the warning list
+          if (selectedIndex == 0) ...[
+            IconButton(
+              icon: const Icon(Icons.sort),
+              tooltip: localizations.main_app_bar_action_sort_tooltip,
+              onPressed: onOpenSortDialog,
+            ),
+            IconButton(
+              onPressed: places.isNotEmpty ? onMarkNotificationAsRead : null,
+              icon: const Icon(Icons.mark_chat_read),
+              tooltip:
+                  localizations.main_app_bar_tooltip_mark_all_warnings_as_read,
+            ),
+          ],
+          PopupMenuButton<MainMenuItem>(
+            icon: const Icon(Icons.more_vert),
+            onSelected: onPopupMenuPressed,
+            itemBuilder: (context) => <PopupMenuEntry<MainMenuItem>>[
+              PopupMenuItem(
+                value: MainMenuItem.settings,
+                child: Text(localizations.main_dot_menu_settings),
+              ),
+              PopupMenuItem(
+                value: MainMenuItem.about,
+                child: Text(localizations.main_dot_menu_about),
+              ),
+            ],
+          ),
+        ],
       ),
-      body: body,
+      bottomNavigationBar: useNavigationRail
+          ? null
+          : buildBottomNavigationBar(),
+      body: useNavigationRail
+          ? Row(
+              children: [
+                SafeArea(top: false, child: buildNavigationRail()),
+                const VerticalDivider(width: 1, thickness: 1),
+                Expanded(child: SafeArea(top: false, left: false, child: body)),
+              ],
+            )
+          : body,
     );
   }
 }

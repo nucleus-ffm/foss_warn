@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_alert_archive.dart';
 import 'package:foss_warn/class/class_warn_message.dart';
 import 'package:foss_warn/extensions/context.dart';
+import 'package:foss_warn/utils/responsive_layout.dart';
 import 'package:foss_warn/widgets/warning_widget.dart';
 
 import '../services/url_launcher.dart';
@@ -58,8 +59,9 @@ class AlertArchiveView extends ConsumerWidget {
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
+        child: ResponsiveContent(
+          maxWidth: 1600,
+          padding: const EdgeInsets.all(8),
           child: Column(
             mainAxisSize: MainAxisSize.max,
             children: [
@@ -83,18 +85,24 @@ class AlertArchiveView extends ConsumerWidget {
                           padding: EdgeInsets.all(8.0),
                           child: Divider(),
                         ),
-                        archiveAlerts.isEmpty
-                            ? Text(localization.alert_archive_no_alert)
-                            : const SizedBox(),
-                        ...archiveAlerts.map(
-                          (alert) => WarningWidget(
-                            warnMessage: alert,
-                            isMyPlaceWarning: false,
-                            onAlertPressed: onAlertPressed,
-                            onAlertUpdateThreadPressed:
-                                onAlertUpdateThreadPressed,
+                        if (archiveAlerts.isEmpty) ...[
+                          Text(localization.alert_archive_no_alert),
+                        ] else
+                          ResponsiveMultiColumn(
+                            minColumnWidth: 340,
+                            maxColumns: 3,
+                            children: archiveAlerts
+                                .map(
+                                  (alert) => WarningWidget(
+                                    warnMessage: alert,
+                                    isMyPlaceWarning: false,
+                                    onAlertPressed: onAlertPressed,
+                                    onAlertUpdateThreadPressed:
+                                        onAlertUpdateThreadPressed,
+                                  ),
+                                )
+                                .toList(),
                           ),
-                        ),
                       ],
                     ),
                   );

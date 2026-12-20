@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
+import 'package:foss_warn/utils/responsive_layout.dart';
 
 class IntroductionBaseSlide extends ConsumerWidget {
   const IntroductionBaseSlide({
@@ -32,7 +33,8 @@ class IntroductionBaseSlide extends ConsumerWidget {
         : "$basePath/lightmode";
 
     return SingleChildScrollView(
-      child: Padding(
+      child: ResponsiveContent(
+        maxWidth: 640,
         padding: const EdgeInsets.all(20.0).copyWith(top: 120.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -41,6 +41,7 @@ class LoadingScreen {
     final state = Overlay.of(context);
     final renderBox = context.findRenderObject() as RenderBox;
     final size = renderBox.size;
+    final overlayWidth = (size.width * 0.8).clamp(240.0, 420.0).toDouble();
 
     final overlay = OverlayEntry(
       builder: (context) {
@@ -49,9 +50,9 @@ class LoadingScreen {
           child: Center(
             child: Container(
               constraints: BoxConstraints(
-                maxWidth: size.width * .8,
-                maxHeight: size.width * .8,
-                minWidth: size.width * .5,
+                maxWidth: overlayWidth,
+                maxHeight: 360,
+                minWidth: overlayWidth * 0.8,
               ),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.tertiaryContainer,

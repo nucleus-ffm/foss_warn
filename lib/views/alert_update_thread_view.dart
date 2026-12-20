@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart' show StateProvider;
 import 'package:foss_warn/class/class_warn_message.dart';
 import 'package:foss_warn/extensions/context.dart';
+import 'package:foss_warn/utils/responsive_layout.dart';
 
 import '../widgets/warning_widget.dart';
 
@@ -56,27 +57,31 @@ class _AlertUpdateThreadViewState extends ConsumerState<AlertUpdateThreadView> {
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-        child: Column(
-          children: [
-            Text(localization.alert_update_thread_latest_version),
-            WarningWidget(
-              onAlertPressed: widget.onAlertPressed,
-              onAlertUpdateThreadPressed: widget.onAlertUpdateThreadPressed,
-              warnMessage: latestAlert,
-              isMyPlaceWarning: true,
-            ),
-            const SizedBox(height: 10),
-            Text(localization.alert_update_thread_previous_updates),
-            const SizedBox(height: 10),
-            ...previousNowUpdatedAlerts.map(
-              (element) => WarningWidget(
+        child: ResponsiveContent(
+          maxWidth: 900,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Column(
+            children: [
+              Text(localization.alert_update_thread_latest_version),
+              WarningWidget(
                 onAlertPressed: widget.onAlertPressed,
                 onAlertUpdateThreadPressed: widget.onAlertUpdateThreadPressed,
-                warnMessage: element,
+                warnMessage: latestAlert,
                 isMyPlaceWarning: true,
               ),
-            ),
-          ],
+              const SizedBox(height: 10),
+              Text(localization.alert_update_thread_previous_updates),
+              const SizedBox(height: 10),
+              ...previousNowUpdatedAlerts.map(
+                (element) => WarningWidget(
+                  onAlertPressed: widget.onAlertPressed,
+                  onAlertUpdateThreadPressed: widget.onAlertUpdateThreadPressed,
+                  warnMessage: element,
+                  isMyPlaceWarning: true,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -109,6 +109,8 @@ class _MapWidgetState extends ConsumerState<MapWidget> {
       await showModalBottomSheet(
         context: context,
         isScrollControlled: true,
+        useSafeArea: true,
+        constraints: const BoxConstraints(maxWidth: 720),
         builder: (_) => MapAlertSheet(latLng, ref),
       );
     }

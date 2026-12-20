@@ -14,6 +14,7 @@ import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/constants.dart' as constants;
 import 'package:foss_warn/extensions/context.dart';
 import 'package:foss_warn/services/subscription_handler.dart';
+import 'package:foss_warn/utils/responsive_layout.dart';
 import 'package:foss_warn/widgets/dialogs/confirm_no_push_subscription.dart';
 import 'package:foss_warn/widgets/map_widget.dart';
 import 'package:http/http.dart';
@@ -275,323 +276,385 @@ class _AddMyPlaceWithMapViewState extends ConsumerState<AddMyPlaceWithMapView> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
+  void _clearSearch() {
+    textEditingController.clear();
+    setState(() {
+      selectedPlacePolygon = null;
+      _showRadiusSlider = false;
+    });
+  }
+
+  Future<void> _search(String value) async {
     var localizations = context.localizations;
+
+    if (value.isEmpty) {
+      setState(() {
+        _showSearchResultList = false;
+      });
+      return;
+    }
+
+    LoadingScreen.instance().show(
+      context: context,
+      text: localizations.add_my_place_with_map_loading_screen_searching,
+    );
+
+    try {
+      // request data from nominatim
+      searchResult = await requestNovatimData(textEditingController.text);
+
+      // show error if there is no result
+      if (searchResult.isEmpty) {
+        if (!mounted) return;
+        LoadingScreen.instance().showResult(
+          text: localizations
+              .add_my_place_with_map_loading_screen_search_no_result_found,
+        );
+      } else {
+        // hide the loading screen again
+        LoadingScreen.instance().hide();
+      }
+    } catch (e) {
+      debugPrint("Novatim search failed: ${e.toString()}");
+      ErrorLogger.writeLog(
+        "AddMyPlaceWithMapView.dart",
+        "Error while requesting NovatimData",
+        e.toString(),
+      );
+      if (!mounted) return;
+      LoadingScreen.instance().showResult(
+        text: localizations.add_my_place_with_map_loading_screen_search_error,
+      );
+    }
+
+    if (!mounted) return;
+    setState(() {
+      // show results
+      _showSearchResultList = true;
+      if (currentPlaceLatLng != null) {
+        _showRadiusSlider = true;
+      }
+    });
+  }
+
+  void _selectSearchResult(NovatimResponse place) {
+    textEditingController.text = place.displayName;
+    currentPlaceLatLng = LatLng(place.latitude, place.longitude);
+    _selectedPlaceName = place.name;
+
+    setState(() {
+      FocusScope.of(context).unfocus(); // hide keyboard
+      _showRadiusSlider = true;
+      _showSearchResultList = false;
+      createPolygon();
+    });
+  }
+
+  Future<void> _addPlace() async {
+    if (_selectedPlaceName == "" || selectedPlacePolygon == null) {
+      debugPrint("Error_selectedPlaceName or selectedPlacePolygon is null");
+      return;
+    }
+
+    if (!ref.read(userPreferencesProvider).unifiedPushRegistered) {
+      // ask if the user really wants to subscribe without push notifications
+      bool result =
+          await showDialog<bool>(
+            context: context,
+            builder: (BuildContext context) {
+              return const ConfirmNoPushDialog();
+            },
+          ) ??
+          false;
+      if (!mounted || !result) return;
+
+      await subscribeForArea(
+        boundingBox: boundingBox,
+        selectedPlaceName: _selectedPlaceName,
+        context: context,
+        ref: ref,
+        noPushNotification: true,
+      );
+      if (!mounted) return;
+      widget.onPlaceAdded();
+      return;
+    }
+
+    // subscribe normally with push notifications
+    try {
+      await subscribeForArea(
+        boundingBox: boundingBox,
+        selectedPlaceName: _selectedPlaceName,
+        context: context,
+        ref: ref,
+      );
+      if (!mounted) return;
+      widget.onPlaceAdded();
+    } on RegisterAreaError {
+      // subscription failed
+    } on UnifiedPushRegistrationTimeoutError {
+      // subscription failed
+    } on SocketException {
+      // subscription failed
+    } on UnifiedPushRegistrationError {
+      // something went wrong with UnifiedPush
+    }
+  }
+
+  Widget _buildSearchField() {
     var theme = Theme.of(context);
-    var mediaQuery = MediaQuery.of(context);
+    var localizations = context.localizations;
 
-    return Scaffold(
-      // set to false to prevent jumping of the radiusSlider Widget
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: Text(localizations.add_new_place)),
-      body: Stack(
+    return TextField(
+      focusNode: textInputFocus,
+      controller: textEditingController,
+      cursorColor: theme.colorScheme.secondary,
+      autofocus: true,
+      style: theme.textTheme.titleMedium,
+      decoration: InputDecoration(
+        fillColor: theme.colorScheme.secondaryContainer,
+        suffixIcon: IconButton(
+          icon: const Icon(Icons.clear),
+          onPressed: _clearSearch,
+        ),
+        filled: true,
+        labelText: localizations.add_new_place_place_name,
+      ),
+      onTap: () {
+        setState(() {
+          selectedPlacePolygon = null;
+          _showRadiusSlider = false;
+        });
+      },
+      onSubmitted: _search,
+      onChanged: (text) {
+        setState(() {
+          _showSearchResultList = false;
+        });
+      },
+    );
+  }
+
+  Widget _buildSearchResults({bool expand = false}) {
+    var theme = Theme.of(context);
+
+    if (!_showSearchResultList || searchResult.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final resultList = ListView.separated(
+      shrinkWrap: !expand,
+      padding: EdgeInsets.zero,
+      itemCount: searchResult.length,
+      separatorBuilder: (context, index) => const Divider(height: 1),
+      itemBuilder: (context, index) {
+        final place = searchResult[index];
+        return Material(
+          color: theme.colorScheme.secondaryContainer,
+          child: ListTile(
+            leading: const Icon(Icons.place),
+            title: Text(
+              place.displayName,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium,
+            ),
+            onTap: () => _selectSearchResult(place),
+          ),
+        );
+      },
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: theme.colorScheme.secondaryContainer,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: expand
+          ? resultList
+          : ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 300),
+              child: resultList,
+            ),
+    );
+  }
+
+  Widget _buildRadiusPanel() {
+    var theme = Theme.of(context);
+    var localizations = context.localizations;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: theme.colorScheme.secondaryContainer,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Positioned.fill(
-            top: 0,
-            child: MapWidget(
-              //vector
-              mapController: mapController,
-              initialCameraFit: const CameraFit.coordinates(
-                padding: EdgeInsets.all(30),
-                coordinates: [
-                  LatLng(52.815, 7.009),
-                  LatLng(53.264, 14.326),
-                  LatLng(48.236, 12.964),
-                  LatLng(48.704, 7.932),
-                  LatLng(51.096, 6.746),
-                ],
-              ),
-              polygonLayers: [
-                selectedPlacePolygon != null
-                    ? PolygonLayer(polygons: [selectedPlacePolygon!])
-                    : const PolygonLayer(polygons: []),
-              ],
-              smallAttribution: false,
-            ),
+          Text(
+            localizations.add_my_place_with_map_select_area_size,
+            style: theme.textTheme.labelLarge,
           ),
-          Positioned(
-            top: 0,
-            child: SizedBox(
-              width: mediaQuery.size.width,
-              height: 80,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: TextField(
-                  focusNode: textInputFocus,
-                  controller: textEditingController,
-                  cursorColor: theme.colorScheme.secondary,
-                  autofocus: true,
-                  style: theme.textTheme.titleMedium,
-                  decoration: InputDecoration(
-                    fillColor: theme.colorScheme.secondaryContainer,
-                    suffixIcon: IconButton(
-                      icon: const Icon(Icons.clear),
-                      onPressed: () {
-                        textEditingController.clear();
-                        setState(() {
-                          selectedPlacePolygon = null;
-                          _showRadiusSlider = false;
-                        });
-                      },
-                    ),
-                    filled: true,
-                    labelText: localizations.add_new_place_place_name,
-                  ),
-                  onTap: () {
+          Row(
+            children: [
+              Expanded(
+                child: Slider(
+                  min: radiusSliderMinValue,
+                  max: radiusSliderMaxValue,
+                  value: placeRadius,
+                  onChanged: (value) {
                     setState(() {
-                      selectedPlacePolygon = null;
-                      _showRadiusSlider = false;
-                    });
-                  },
-                  onSubmitted: (value) async {
-                    if (value != "") {
-                      LoadingScreen.instance().show(
-                        context: context,
-                        text: localizations
-                            .add_my_place_with_map_loading_screen_searching,
-                      );
-                      try {
-                        // request data from nominatim
-                        searchResult = await requestNovatimData(
-                          textEditingController.text,
-                        );
-
-                        // show error if there is no result
-                        if (searchResult.isEmpty) {
-                          if (!context.mounted) return;
-
-                          LoadingScreen.instance().showResult(
-                            text: localizations
-                                .add_my_place_with_map_loading_screen_search_no_result_found,
-                          );
-                        } else {
-                          // hide the loading screen again
-                          LoadingScreen.instance().hide();
-                        }
-                      } catch (e) {
-                        debugPrint("Novatim search failed: ${e.toString()}");
-                        ErrorLogger.writeLog(
-                          "AddMyPlaceWithMapView.dart",
-                          "Error while requesting NovatimData",
-                          e.toString(),
-                        );
-                        if (!context.mounted) return;
-                        LoadingScreen.instance().showResult(
-                          text: localizations
-                              .add_my_place_with_map_loading_screen_search_error,
-                        );
-                      }
-                    }
-
-                    setState(() {
-                      // show results
-                      _showSearchResultList = true;
-                      if (currentPlaceLatLng != null) {
-                        _showRadiusSlider = true;
-                      }
-                    });
-                  },
-                  onChanged: (text) {
-                    setState(() {
-                      _showSearchResultList = false;
+                      placeRadius = value;
+                      // calculate the a polygon around the current place
+                      createPolygon();
                     });
                   },
                 ),
               ),
-            ),
+              Text("${placeRadius.toInt()} km"),
+            ],
           ),
-          Positioned(
-            top: 63,
-            child: Visibility(
-              visible: _showSearchResultList,
-              child: SizedBox(
-                width: mediaQuery.size.width,
-                height: searchResult.length * 70 < 300
-                    ? searchResult.length * 70
-                    : 300,
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(12),
-                      bottomRight: Radius.circular(12),
-                    ),
-                    color: theme.colorScheme.secondaryContainer,
-                  ),
-                  margin: const EdgeInsets.only(left: 8, right: 8),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: searchResult
-                          .map(
-                            (place) => Padding(
-                              padding: const EdgeInsets.only(top: 8.0),
-                              child: Material(
-                                child: ListTile(
-                                  tileColor:
-                                      theme.colorScheme.secondaryContainer,
-                                  leading: const Icon(Icons.place),
-                                  title: Text(
-                                    place.displayName,
-                                    style: theme.textTheme.titleMedium,
-                                  ),
-                                  onTap: () {
-                                    setState(() {
-                                      textEditingController.text =
-                                          place.displayName;
-                                    });
-
-                                    currentPlaceLatLng = LatLng(
-                                      place.latitude,
-                                      place.longitude,
-                                    );
-
-                                    _selectedPlaceName = place.name;
-                                    setState(() {
-                                      FocusScope.of(
-                                        context,
-                                      ).unfocus(); // hide keyboard
-                                      _showRadiusSlider = true;
-                                      _showSearchResultList = false;
-                                      createPolygon();
-                                    });
-                                  },
-                                ),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                  ),
-                ),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: _addPlace,
+              style: TextButton.styleFrom(
+                foregroundColor: theme.colorScheme.onSecondaryContainer,
               ),
-            ),
-          ),
-          Positioned(
-            bottom: 0,
-            child: Visibility(
-              visible: _showRadiusSlider,
-              child: SizedBox(
-                width: mediaQuery.size.width,
-                child: SafeArea(
-                  top: false, // handled by the app bar
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.only(
-                          bottomLeft: Radius.circular(12),
-                          bottomRight: Radius.circular(12),
-                        ),
-                        color: theme.colorScheme.secondaryContainer,
-                      ),
-                      child: Column(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Text(
-                              localizations
-                                  .add_my_place_with_map_select_area_size,
-                              style: theme.textTheme.labelLarge,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 8, right: 8),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Slider(
-                                    min: radiusSliderMinValue,
-                                    max: radiusSliderMaxValue,
-                                    value: placeRadius,
-                                    onChanged: (value) {
-                                      setState(() {
-                                        placeRadius = value;
-                                        // calculate the a polygon around the current place
-                                        createPolygon();
-                                      });
-                                    },
-                                  ),
-                                ),
-                                Text("${placeRadius.toInt()} km"),
-                              ],
-                            ),
-                          ),
-                          ElevatedButton(
-                            onPressed: () async {
-                              if (_selectedPlaceName != "" &&
-                                  selectedPlacePolygon != null) {
-                                if (!ref
-                                    .read(userPreferencesProvider)
-                                    .unifiedPushRegistered) {
-                                  // ask if the user really wants to subscribe without push notifications
-
-                                  bool result =
-                                      await showDialog<bool>(
-                                        context: context,
-                                        builder: (BuildContext context) {
-                                          return const ConfirmNoPushDialog();
-                                        },
-                                      ) ??
-                                      false;
-                                  if (!context.mounted) return;
-                                  if (result) {
-                                    await subscribeForArea(
-                                      boundingBox: boundingBox,
-                                      selectedPlaceName: _selectedPlaceName,
-                                      context: context,
-                                      ref: ref,
-                                      noPushNotification: true,
-                                    );
-                                    widget.onPlaceAdded();
-                                  }
-                                } else {
-                                  // subscribe normally with push notifications
-                                  try {
-                                    await subscribeForArea(
-                                      boundingBox: boundingBox,
-                                      selectedPlaceName: _selectedPlaceName,
-                                      context: context,
-                                      ref: ref,
-                                    );
-                                    widget.onPlaceAdded();
-                                  } on RegisterAreaError {
-                                    // subscription failed
-                                  } on UnifiedPushRegistrationTimeoutError {
-                                    // subscription failed
-                                  } on SocketException {
-                                    // subscription failed
-                                  } on UnifiedPushRegistrationError {
-                                    // something went wrong with UnifiedPush
-                                  }
-                                }
-                              } else {
-                                debugPrint(
-                                  "Error_selectedPlaceName or selectedPlacePolygon is null",
-                                );
-                              }
-                            },
-                            style: TextButton.styleFrom(
-                              foregroundColor: Theme.of(
-                                context,
-                              ).colorScheme.onSecondaryContainer,
-                            ),
-                            child: Text(
-                              localizations
-                                  .add_my_place_with_map_add_place_button,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              child: Text(localizations.add_my_place_with_map_add_place_button),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildMap() {
+    return MapWidget(
+      mapController: mapController,
+      initialCameraFit: const CameraFit.coordinates(
+        padding: EdgeInsets.all(30),
+        coordinates: [
+          LatLng(52.815, 7.009),
+          LatLng(53.264, 14.326),
+          LatLng(48.236, 12.964),
+          LatLng(48.704, 7.932),
+          LatLng(51.096, 6.746),
+        ],
+      ),
+      polygonLayers: [
+        selectedPlacePolygon != null
+            ? PolygonLayer(polygons: [selectedPlacePolygon!])
+            : const PolygonLayer(polygons: []),
+      ],
+      smallAttribution: false,
+    );
+  }
+
+  Widget _buildSidePanel() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final panelWidth = (constraints.maxWidth * 0.35)
+            .clamp(320.0, 420.0)
+            .toDouble();
+
+        return Row(
+          children: [
+            SizedBox(
+              width: panelWidth,
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildSearchField(),
+                      const SizedBox(height: 8),
+                      if (_showSearchResultList)
+                        Expanded(child: _buildSearchResults(expand: true))
+                      else
+                        const Spacer(),
+                      if (_showRadiusSlider) ...[
+                        const SizedBox(height: 8),
+                        _buildRadiusPanel(),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(child: _buildMap()),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildOverlay() {
+    return Stack(
+      children: [
+        Positioned.fill(child: _buildMap()),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildSearchField(),
+                    if (_showSearchResultList) ...[
+                      const SizedBox(height: 8),
+                      _buildSearchResults(),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: 0,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: _showRadiusSlider
+                      ? _buildRadiusPanel()
+                      : const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var localizations = context.localizations;
+    final useSidePanel = context.isExpandedWindow;
+
+    return Scaffold(
+      // Keep the compact layout stable when the keyboard opens. On wide
+      // screens the side panel can shrink instead.
+      resizeToAvoidBottomInset: !useSidePanel,
+      appBar: AppBar(title: Text(localizations.add_new_place)),
+      body: useSidePanel ? _buildSidePanel() : _buildOverlay(),
     );
   }
 }

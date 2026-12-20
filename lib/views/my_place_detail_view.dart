@@ -4,6 +4,7 @@ import 'package:foss_warn/class/class_warn_message.dart';
 import 'package:foss_warn/extensions/context.dart';
 import 'package:foss_warn/services/list_handler.dart';
 import 'package:foss_warn/services/warnings.dart';
+import 'package:foss_warn/utils/responsive_layout.dart';
 
 import '../widgets/warning_widget.dart';
 
@@ -130,8 +131,20 @@ class MyPlaceDetailScreen extends ConsumerWidget {
         ],
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-        child: Column(children: buildWarningWidgets(generateListOfAlerts())),
+        padding: EdgeInsets.fromLTRB(
+          12,
+          12,
+          12,
+          MediaQuery.paddingOf(context).bottom + 12,
+        ),
+        child: ResponsiveContent(
+          maxWidth: 1600,
+          child: ResponsiveMultiColumn(
+            minColumnWidth: 340,
+            maxColumns: 3,
+            children: buildWarningWidgets(generateListOfAlerts()),
+          ),
+        ),
       ),
     );
   }
