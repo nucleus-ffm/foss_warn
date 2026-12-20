@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <color name="ic_launcher_background">#FFCFE5FF</color>
+  <!-- Launcher window background shown before Flutter draws its first frame.
+       The night variant uses the dark green surface (#10140F) of the app. -->
+  <color name="splash_background">#FFCFE5FF</color>
 </resources>
