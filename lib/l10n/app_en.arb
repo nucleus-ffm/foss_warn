@@ -633,6 +633,7 @@
     "notification_self_check_title": "Notification Self Check",
     "notification_self_check_description": "This conducts tests to detect problems that could prevent notifications from being received by FOSS Warn. For help and more information, please visit the wiki.",
     "notification_self_check_wiki_link_instruction": "To the wiki",
+    "notification_self_check_nothing_to_refresh": "All checks passed. Nothing to refresh.",
     "notification_self_check_notification_permission_title": "Notification permission",
     "notification_self_check_notification_permission_subtitle_passed": "FOSS Warn is allowed to send you notifications.",
     "notification_self_check_notification_permission_subtitle_not_passed": "FOSS Warn needs your permission to send you notifications. Press here to request permission.",
