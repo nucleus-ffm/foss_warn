@@ -336,18 +336,6 @@ List<WarnMessage> sortAlerts(
   return sortedWarnings;
 }
 
-/// set the read status from all warnings to true
-/// @ref to update view
-void markAllWarningsAsRead(WidgetRef ref) {
-  var alerts = ref.read(processedAlertsProvider);
-
-  for (var alert in alerts) {
-    ref
-        .read(processedAlertsProvider.notifier)
-        .updateAlert(alert.copyWith(read: true));
-  }
-}
-
 /// show notifications for alerts
 Future<void> showNotification(
   List<WarnMessage> alerts,
@@ -459,6 +447,16 @@ class WarningService extends StateNotifier<List<WarnMessage>> {
       alerts.add(alert);
     }
     state = alerts;
+    _saveAlertsToDisk();
+  }
+
+  /// Marks all alerts as read with a single state update and one disk write.
+  void markAllAsRead() {
+    if (state.every((alert) => alert.read)) return;
+
+    state = [
+      for (var alert in state) alert.read ? alert : alert.copyWith(read: true),
+    ];
     _saveAlertsToDisk();
   }
 

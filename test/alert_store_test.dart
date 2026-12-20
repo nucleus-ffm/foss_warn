@@ -13,28 +13,32 @@ import 'package:foss_warn/services/warnings.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
-WarnMessage buildAlert(String id, {bool read = false}) => WarnMessage(
-  fpasId: id,
-  identifier: id,
-  placeId: "place-1",
-  publisher: "",
-  sender: "sender@example.org",
-  sent: "2026-08-19T10:00:00+02:00",
-  status: Status.actual,
-  messageType: MessageType.alert,
-  scope: Scope.public,
-  read: read,
-  info: const [],
-);
+WarnMessage buildAlert(String id, {bool read = false, bool notified = false}) =>
+    WarnMessage(
+      fpasId: id,
+      identifier: id,
+      placeId: "place-1",
+      publisher: "",
+      sender: "sender@example.org",
+      sent: "2026-08-19T10:00:00+02:00",
+      status: Status.actual,
+      messageType: MessageType.alert,
+      scope: Scope.public,
+      read: read,
+      notified: notified,
+      info: const [],
+    );
 
 /// The alerts as they are stored on disk.
-List<String> persistedAlertIds() {
+List<Map<String, dynamic>> persistedAlerts() {
   final raw = SharedPreferencesState.instance.getString("cachedAlerts");
   if (raw == null) return [];
-  return (jsonDecode(raw) as List<dynamic>)
-      .map((alert) => (alert as Map<String, dynamic>)["fpasId"] as String)
-      .toList();
+  return (jsonDecode(raw) as List<dynamic>).cast<Map<String, dynamic>>();
 }
+
+/// The IDs of the alerts as they are stored on disk.
+List<String> persistedAlertIds() =>
+    persistedAlerts().map((alert) => alert["fpasId"] as String).toList();
 
 ProviderContainer buildContainer() {
   final container = ProviderContainer(
@@ -178,6 +182,69 @@ void main() {
 
       final restarted = buildContainer();
       expect(restarted.read(processedAlertsProvider).single.read, isFalse);
+    });
+  });
+
+  group('markAllAsRead', () {
+    test('marks every unread alert read and keeps the other flags', () async {
+      final container = buildContainer();
+      final service = container.read(processedAlertsProvider.notifier);
+      service.updateAlert(buildAlert("unread"));
+      service.updateAlert(buildAlert("notified", notified: true));
+      service.updateAlert(buildAlert("already", read: true));
+
+      service.markAllAsRead();
+      await Future<void>.delayed(Duration.zero);
+
+      final alerts = container.read(processedAlertsProvider);
+      expect(alerts.map((alert) => alert.fpasId), [
+        "unread",
+        "notified",
+        "already",
+      ]);
+      expect(alerts.every((alert) => alert.read), isTrue);
+      expect(alerts[1].notified, isTrue);
+
+      expect(persistedAlerts().every((alert) => alert["read"] == true), isTrue);
+    });
+
+    test('updates the store and the disk cache only once', () async {
+      final container = buildContainer();
+      final service = container.read(processedAlertsProvider.notifier);
+      for (var i = 0; i < 20; i++) {
+        service.updateAlert(buildAlert("$i"));
+      }
+
+      var storeUpdates = 0;
+      service.addListener((_) => storeUpdates++, fireImmediately: false);
+      var preferenceWrites = 0;
+      container.listen(userPreferencesProvider, (_, _) => preferenceWrites++);
+
+      service.markAllAsRead();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(storeUpdates, 1);
+      expect(preferenceWrites, 1);
+      expect(persistedAlerts(), hasLength(20));
+    });
+
+    test('does nothing when every alert is already read', () async {
+      final container = buildContainer();
+      final service = container.read(processedAlertsProvider.notifier);
+      service.updateAlert(buildAlert("a", read: true));
+      service.updateAlert(buildAlert("b", read: true));
+      await Future<void>.delayed(Duration.zero);
+
+      var storeUpdates = 0;
+      service.addListener((_) => storeUpdates++, fireImmediately: false);
+      var preferenceWrites = 0;
+      container.listen(userPreferencesProvider, (_, _) => preferenceWrites++);
+
+      service.markAllAsRead();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(storeUpdates, 0);
+      expect(preferenceWrites, 0);
     });
   });
 
