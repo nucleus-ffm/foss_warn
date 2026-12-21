@@ -229,6 +229,43 @@ class NotificationService {
     }
   }
 
+  /// Filters [channels] down to the ones the user disabled.
+  ///
+  /// Group-level blocks are not included: Android reports those on the
+  /// notification channel group, which the plugin cannot read.
+  static List<AndroidNotificationChannel> filterDisabledNotificationChannels(
+    List<AndroidNotificationChannel> channels,
+  ) {
+    return channels
+        .where((channel) => channel.importance == Importance.none)
+        .toList();
+  }
+
+  /// [Android only] Returns the notification channels the user disabled.
+  static Future<List<AndroidNotificationChannel>>
+  getDisabledNotificationChannels() async {
+    if (!Platform.isAndroid) return const [];
+
+    try {
+      final channels = await _flutterLocalNotificationsPlugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >()
+          ?.getNotificationChannels();
+      return filterDisabledNotificationChannels(
+        channels ?? const <AndroidNotificationChannel>[],
+      );
+    } catch (e) {
+      // a failed diagnostic must not break the self check
+      ErrorLogger.writeLog(
+        "class_NotificationService.dart",
+        "Failed to read disabled notification channels",
+        e.toString(),
+      );
+      return const [];
+    }
+  }
+
   /// [Android only]
   /// create all notification channels with name and description
   static Future<void> createNotificationChannels(BuildContext context) async {
