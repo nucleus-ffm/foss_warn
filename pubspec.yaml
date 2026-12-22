@@ -39,7 +39,6 @@ dependencies:
   #icons_launcher: ^2.1.6
 
   path_provider: any
-  vector_tile_renderer: any
   flutter_riverpod: ^3.5.0
   go_router: ^18.1.5
   permission_handler: ^13.0.2

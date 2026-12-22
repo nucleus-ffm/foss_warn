@@ -30,7 +30,6 @@ This is a snapshot at the 8.12.2026
 | `flutter_map_vector_tiles`               | 2.12.0       |
 | `latlong2`                               | 0.9.1        |
 | `path_provider`                          | any          |
-| `vector_tile_renderer`                   | any          |
 | `flutter_riverpod`                       | 3.5.0        |
 | `go_router`                              | 18.1.5       |
 | `permission_handler`                     | 13.0.2       |
