@@ -175,6 +175,85 @@ void main() {
       },
     );
 
+    test('without rotation a sink never renames files', () async {
+      final sink = RotatingFileSink(
+        directory: tempDir,
+        maxFileBytes: 200,
+        allowRotation: false,
+      );
+
+      for (var i = 0; i < 20; i++) {
+        await sink.write(_record('follower padding padding padding $i'));
+      }
+      await sink.close();
+
+      final files = tempDir.listSync().whereType<File>().toList();
+      expect(files, hasLength(1));
+      expect(await File(sink.pathFor(0)).length(), greaterThan(200));
+      final entries = await sink.readEntries(maxEntries: 100);
+      expect(entries, isNotEmpty);
+      expect(
+        entries.last.message,
+        contains('follower padding padding padding 19'),
+      );
+    });
+
+    test('without rotation a sink follows the owner rotation', () async {
+      final owner = RotatingFileSink(
+        directory: tempDir,
+        maxFileBytes: 250,
+        maxFiles: 2,
+      );
+      final follower = RotatingFileSink(
+        directory: tempDir,
+        maxFileBytes: 250,
+        maxFiles: 2,
+        allowRotation: false,
+      );
+
+      expect(await File(follower.pathFor(0)).exists(), isFalse);
+
+      await follower.write(_record('before the rotation'));
+      for (var i = 0; i < 30; i++) {
+        await owner.write(_record('owner padding padding padding $i'));
+      }
+      await follower.write(_record('after the rotation'));
+      await owner.close();
+      await follower.close();
+
+      // A stale handle would have written into the rotated generation.
+      final newest = await File(owner.pathFor(0)).readAsString();
+      expect(newest, contains('after the rotation'));
+
+      final entries = await follower.readEntries(maxEntries: 1000);
+      expect(
+        entries.map((entry) => entry.message),
+        contains('after the rotation'),
+      );
+    });
+
+    test('without rotation a sink keeps the file under a hard bound', () async {
+      final sink = RotatingFileSink(
+        directory: tempDir,
+        maxFileBytes: 200,
+        maxFiles: 2,
+        allowRotation: false,
+      );
+
+      for (var i = 0; i < 40; i++) {
+        await sink.write(_record('follower padding padding padding $i'));
+      }
+      await sink.close();
+
+      expect(
+        await File(sink.pathFor(0)).length(),
+        lessThanOrEqualTo(200 * 2 + 200),
+      );
+      final entries = await sink.readEntries();
+      expect(entries.last.message, contains('follower padding'));
+      expect(entries.last.message, contains('39'));
+    });
+
     test('clear removes all rotated files', () async {
       final sink = RotatingFileSink(directory: tempDir, maxFileBytes: 200);
       for (var i = 0; i < 20; i++) {
@@ -329,6 +408,32 @@ void main() {
           .map((entry) => entry.message)
           .toList();
       expect(messages, ['should be kept']);
+    });
+
+    test('runs without owning rotation in a background isolate', () async {
+      final previousLevel = Logger.root.level;
+      addTearDown(() async {
+        await AppLogger.dispose();
+        Logger.root.level = previousLevel;
+      });
+
+      await AppLogger.init(
+        directory: tempDir,
+        console: false,
+        allowRotation: false,
+      );
+
+      expect(AppLogger.fileSink, isNotNull);
+      expect(AppLogger.fileSink!.allowRotation, isFalse);
+
+      Logger('app.integration').info('record from a background isolate');
+      await AppLogger.flush();
+
+      final entries = await AppLogger.readEntries();
+      expect(
+        entries.map((entry) => entry.message),
+        contains('record from a background isolate'),
+      );
     });
 
     test('level labels round-trip through the preference value', () {

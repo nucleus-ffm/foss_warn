@@ -28,7 +28,10 @@ final _log = Logger('app.class_alarm_manager');
 Future<void> backgroundPollingCallback() async {
   // Each isolate has its own logger state, so the pipeline must be wired up
   // here as well; otherwise background work would log into the void.
-  await AppLogger.init(console: false);
+  // Logging must never stop alert delivery, so an init failure is swallowed.
+  try {
+    await AppLogger.init(console: false, allowRotation: false);
+  } catch (_) {}
 
   try {
     await SharedPreferencesState.initialize();
@@ -119,7 +122,10 @@ Future<void> backgroundPollingCallback() async {
 // avoids issues in release mode on Flutter >= 3.3.0
 @pragma('vm:entry-point')
 Future<void> backgroundLocationUpdateCallback() async {
-  await AppLogger.init(console: false);
+  // Logging must never stop the location update, so an init failure is swallowed.
+  try {
+    await AppLogger.init(console: false, allowRotation: false);
+  } catch (_) {}
 
   try {
     await SharedPreferencesState.initialize();

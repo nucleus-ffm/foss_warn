@@ -59,9 +59,14 @@ class AppLogger {
   /// [directory] is injectable so tests do not need the platform plugin.
   /// When the file sink cannot be created the app keeps running with console
   /// logging only; logging must never be a startup blocker.
+  ///
+  /// [allowRotation] must be `false` in background isolates: only the root
+  /// isolate may rename log files, otherwise an isolate's still-open handle
+  /// writes into an already rotated file.
   static Future<void> init({
     Directory? directory,
     bool console = !kReleaseMode,
+    bool allowRotation = true,
     Level level = kReleaseMode ? Level.INFO : Level.FINEST,
   }) async {
     if (_initialized) {
@@ -81,11 +86,14 @@ class AppLogger {
       final fileSink = RotatingFileSink(
         directory: logDirectory,
         fileName: defaultFileName,
+        allowRotation: allowRotation,
         // The root logger already filters; the sink must not hide
         // records after the user lowers the level in dev settings.
         minLevel: Level.FINEST,
       );
-      await fileSink.open();
+      if (allowRotation) {
+        await fileSink.open();
+      }
       _fileSink = fileSink;
       sinks.add(fileSink);
     } catch (error, stackTrace) {

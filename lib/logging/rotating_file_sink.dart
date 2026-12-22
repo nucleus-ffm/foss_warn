@@ -18,15 +18,25 @@ import 'log_sink.dart';
 /// ```
 ///
 /// Rotation happens by byte count tracked in memory, so a write never needs a
-/// `stat()` syscall. The file handle is kept open and flushed in batches by
-/// [LogPipeline]; opening and closing the file per record is what made the old
-/// `ErrorLogger` slow and lossy.
+/// `stat()` syscall. The owning sink keeps the file handle open and flushes it
+/// in batches through [LogPipeline]; opening and closing the file per record is
+/// what made the old `ErrorLogger` slow and lossy. Sinks without rotation are
+/// the exception and open a short-lived handle per record.
+///
+/// Only one sink may rotate. Background isolates open the same file, and two
+/// rotating sinks would rename files under each other's feet. Such sinks use
+/// [allowRotation] `false`: they append to the current file with a short-lived
+/// handle, so they follow a rotation performed by the owning sink instead of
+/// writing into the renamed generation. Instead of rotating, they keep the file
+/// bounded by dropping its oldest records once it exceeds
+/// `maxFileBytes * maxFiles`.
 class RotatingFileSink extends LogSink {
   RotatingFileSink({
     required this.directory,
     this.fileName = 'app.jsonl',
     this.maxFileBytes = 512 * 1024,
     this.maxFiles = 3,
+    this.allowRotation = true,
     super.minLevel,
     this.formatter = const JsonlFormatter(),
   }) : assert(maxFileBytes > 0),
@@ -36,6 +46,13 @@ class RotatingFileSink extends LogSink {
   final String fileName;
   final int maxFileBytes;
   final int maxFiles;
+
+  /// Whether this sink may rename log files.
+  ///
+  /// Only the root isolate owns rotation. A background isolate keeps its own
+  /// logger state and must therefore pass `false` here.
+  final bool allowRotation;
+
   final JsonlFormatter formatter;
 
   IOSink? _sink;
@@ -54,6 +71,9 @@ class RotatingFileSink extends LogSink {
   }
 
   Future<void> open() async {
+    // A sink that must not rotate never keeps a handle: the owning sink may
+    // rename the file at any time.
+    if (!allowRotation) return;
     if (_open) return;
     await directory.create(recursive: true);
     _current = File(pathFor(0));
@@ -66,16 +86,72 @@ class RotatingFileSink extends LogSink {
   @override
   Future<void> write(LogRecord record) async {
     if (!accepts(record.level)) return;
-    await open();
 
     final line = formatter.format(record);
     final bytes = utf8.encode(line);
+
+    if (!allowRotation) {
+      await _appendToCurrentFile(bytes);
+      return;
+    }
+
+    await open();
     if (_bytes > 0 && _bytes + bytes.length > maxFileBytes) {
       await _rotate();
     }
 
     _sink!.add(bytes);
     _bytes += bytes.length;
+  }
+
+  /// Appends a single line and closes the file again.
+  ///
+  /// A sink that must not rotate cannot keep a handle open: the owning sink may
+  /// rename the file at any time and the handle would keep writing into the
+  /// rotated generation. Reopening on every record also picks up the current
+  /// file after a rotation.
+  Future<void> _appendToCurrentFile(List<int> bytes) async {
+    await directory.create(recursive: true);
+    final file = File(pathFor(0));
+    if (!await file.exists()) {
+      await file.create(recursive: true);
+    } else if (await file.length() > maxFileBytes * maxFiles) {
+      await _dropOldestRecords(file);
+    }
+
+    final sink = file.openWrite(mode: FileMode.append);
+    try {
+      sink.add(bytes);
+      await sink.flush();
+    } finally {
+      await sink.close();
+    }
+  }
+
+  /// Keeps only the newest [maxFileBytes] bytes of [file].
+  ///
+  /// A sink that must not rotate cannot move the file aside, so the only way to
+  /// stay bounded is to shrink it in place. Records are cut at a line boundary;
+  /// a record appended concurrently by the owning sink may be lost, which is
+  /// acceptable once the log hits its hard limit.
+  Future<void> _dropOldestRecords(File file) async {
+    final length = await file.length();
+    final start = length - maxFileBytes;
+    final handle = await file.open();
+    String text;
+    try {
+      await handle.setPosition(start);
+      text = utf8.decode(
+        await handle.read(length - start),
+        allowMalformed: true,
+      );
+    } finally {
+      await handle.close();
+    }
+
+    final newline = text.indexOf('\n');
+    if (newline >= 0) text = text.substring(newline + 1);
+    await file.writeAsString(text, mode: FileMode.write);
   }
 
   @override
