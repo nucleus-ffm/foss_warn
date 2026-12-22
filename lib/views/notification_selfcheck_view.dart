@@ -32,6 +32,53 @@ class NotificationSelfCheckView extends ConsumerStatefulWidget {
 /// enum to handle the state of the self check tests
 enum SelfCheckState { passed, notPassed, actionSuggested, unknown }
 
+/// A self-check that can be re-run by pulling to refresh.
+enum SelfCheckTask {
+  notificationPermission,
+  notificationChannels,
+  distributors,
+  selectedDistributor,
+  endpoint,
+  server,
+  subscription,
+  exactAlarmPermission,
+}
+
+/// Returns the checks that failed and should be re-run.
+///
+/// The server check is also included when the endpoint was refreshed, because
+/// it depends on the endpoint value.
+List<SelfCheckTask> failedSelfCheckTasks({
+  required SelfCheckState notificationPermission,
+  required SelfCheckState distributors,
+  required SelfCheckState selectedDistributor,
+  required SelfCheckState endpoint,
+  required SelfCheckState server,
+  required SelfCheckState subscription,
+  required SelfCheckState notification,
+  required SelfCheckState exactAlarmPermission,
+  required bool hasDisabledChannels,
+}) {
+  return [
+    if (notificationPermission == SelfCheckState.notPassed)
+      SelfCheckTask.notificationPermission,
+    if (hasDisabledChannels) SelfCheckTask.notificationChannels,
+    if (distributors == SelfCheckState.notPassed) SelfCheckTask.distributors,
+    if (selectedDistributor == SelfCheckState.notPassed)
+      SelfCheckTask.selectedDistributor,
+    if (endpoint == SelfCheckState.notPassed) SelfCheckTask.endpoint,
+    if (server == SelfCheckState.notPassed ||
+        (endpoint == SelfCheckState.notPassed &&
+            server == SelfCheckState.unknown))
+      SelfCheckTask.server,
+    if (subscription == SelfCheckState.notPassed ||
+        notification == SelfCheckState.notPassed)
+      SelfCheckTask.subscription,
+    if (exactAlarmPermission == SelfCheckState.notPassed)
+      SelfCheckTask.exactAlarmPermission,
+  ];
+}
+
 class _NotificationSelfCheckState
     extends ConsumerState<NotificationSelfCheckView> {
   SelfCheckState notificationPermissionState = SelfCheckState.unknown;
@@ -43,6 +90,8 @@ class _NotificationSelfCheckState
   SelfCheckState notificationState = SelfCheckState.unknown;
   SelfCheckState exactAlarmPermissionState = SelfCheckState.unknown;
 
+  List<String> disabledNotificationChannels = [];
+
   List<Map<String, String>>? distributorList;
   String? selectedDistributor;
   String? endpoint;
@@ -53,6 +102,18 @@ class _NotificationSelfCheckState
   Future<SelfCheckState> checkNotificationPermission() async {
     bool permission = await Permission.notification.status.isGranted;
     return permission ? SelfCheckState.passed : SelfCheckState.notPassed;
+  }
+
+  /// Check for notification channels the user disabled.
+  ///
+  /// Group-level blocks are not reported here: Android stores those on the
+  /// notification channel group, which the notification plugin cannot read.
+  Future<void> checkDisabledNotificationChannels() async {
+    final channels =
+        await NotificationService.getDisabledNotificationChannels();
+    disabledNotificationChannels = channels
+        .map((channel) => channel.name)
+        .toList();
   }
 
   /// request the Notification permission
@@ -266,6 +327,9 @@ class _NotificationSelfCheckState
     notificationPermissionState = await checkNotificationPermission();
     if (!mounted) return;
     setState(() {});
+    await checkDisabledNotificationChannels();
+    if (!mounted) return;
+    setState(() {});
     distributorState = await checkUnifiedPushDistributor();
     if (!mounted) return;
     setState(() {});
@@ -286,6 +350,57 @@ class _NotificationSelfCheckState
     exactAlarmPermissionState = await checkAlarmPermission();
     if (!mounted) return;
     setState(() {});
+  }
+
+  /// Re-runs only the checks that failed.
+  Future<void> refreshFailedChecks() async {
+    final tasks = failedSelfCheckTasks(
+      notificationPermission: notificationPermissionState,
+      distributors: distributorState,
+      selectedDistributor: selectedDistributorState,
+      endpoint: endpointState,
+      server: isServerOkState,
+      subscription: subscriptionState,
+      notification: notificationState,
+      exactAlarmPermission: exactAlarmPermissionState,
+      hasDisabledChannels: disabledNotificationChannels.isNotEmpty,
+    );
+
+    if (tasks.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.localizations.notification_self_check_nothing_to_refresh,
+          ),
+        ),
+      );
+      return;
+    }
+
+    for (var task in tasks) {
+      switch (task) {
+        case SelfCheckTask.notificationPermission:
+          notificationPermissionState = await checkNotificationPermission();
+        case SelfCheckTask.notificationChannels:
+          await checkDisabledNotificationChannels();
+        case SelfCheckTask.distributors:
+          distributorState = await checkUnifiedPushDistributor();
+        case SelfCheckTask.selectedDistributor:
+          selectedDistributorState = await checkCurrentDistributor();
+        case SelfCheckTask.endpoint:
+          endpointState = await checkSelectedEndpoint();
+        case SelfCheckTask.server:
+          isServerOkState = checkIfServerIsOk();
+        case SelfCheckTask.subscription:
+          final result = await testSubscriptionAndNotification();
+          subscriptionState = result.subscriptionState;
+          notificationState = result.notificationState;
+        case SelfCheckTask.exactAlarmPermission:
+          exactAlarmPermissionState = await checkAlarmPermission();
+      }
+      if (!mounted) return;
+      setState(() {});
+    }
   }
 
   @override
@@ -376,122 +491,146 @@ class _NotificationSelfCheckState
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Text(localizations.notification_self_check_description),
-            ),
-            buildCheckListTile(
-              title: localizations
-                  .notification_self_check_notification_permission_title,
-              state: notificationPermissionState,
-              subtitlePassed: localizations
-                  .notification_self_check_notification_permission_subtitle_passed,
-              subtitleNotPassed: localizations
-                  .notification_self_check_notification_permission_subtitle_not_passed,
-              subtitleUnknown: localizations
-                  .notification_self_check_notification_permission_unknown,
-              subtitleActionSuggested: "",
-              onTap: requestNotificationPermission,
-            ),
-            buildCheckListTile(
-              title: localizations
-                  .notification_self_check_installed_distributors_title,
-              state: distributorState,
-              subtitlePassed: localizations
-                  .notification_self_check_installed_distributors_subtitle_passed(
-                    formatUnifiedPushDistributorList(),
-                  ),
-              subtitleNotPassed: localizations
-                  .notification_self_check_installed_distributors_subtitle_not_passed,
-              subtitleUnknown: localizations
-                  .notification_self_check_installed_distributors_subtitle_unknown,
-              subtitleActionSuggested: "",
-            ),
-            buildCheckListTile(
-              title: localizations
-                  .notification_self_check_selected_distributor_title,
-              subtitlePassed: localizations
-                  .notification_self_check_selected_distributor_subtitle_passed(
-                    selectedDistributor ?? "none",
-                  ),
-              subtitleNotPassed: localizations
-                  .notification_self_check_selected_distributor_subtitle_not_passed,
-              subtitleUnknown: localizations
-                  .notification_self_check_selected_distributor_subtitle_unknown,
-              subtitleActionSuggested: "",
-              state: selectedDistributorState,
-            ),
-            buildCheckListTile(
-              title:
-                  localizations.notification_self_check_current_endpoint_title,
-              state: endpointState,
-              subtitlePassed: localizations
-                  .notification_self_check_current_endpoint_subtitle_passed(
-                    endpoint ?? "none",
-                  ),
-              subtitleNotPassed: localizations
-                  .notification_self_check_current_endpoint_subtitle_not_passed,
-              subtitleUnknown: localizations
-                  .notification_self_check_current_endpoint_subtitle_unknown,
-              subtitleActionSuggested: "",
-            ),
-            buildCheckListTile(
-              title: localizations.notification_self_check_server_check_title,
-              state: isServerOkState,
-              subtitlePassed: localizations
-                  .notification_self_check_server_check_subtitle_passed,
-              subtitleNotPassed: localizations
-                  .notification_self_check_server_check_subtitle_not_passed,
-              subtitleUnknown: localizations
-                  .notification_self_check_server_check_subtitle_unknown,
-              subtitleActionSuggested: localizations
-                  .notification_self_check_server_check_subtitle_action_suggested,
-            ),
-            buildCheckListTile(
-              title:
-                  localizations.notification_self_check_test_subscription_title,
-              state: subscriptionState,
-              subtitlePassed: localizations
-                  .notification_self_check_test_subscription_subtitle_passed,
-              subtitleNotPassed: localizations
-                  .notification_self_check_test_subscription_subtitle_not_passed,
-              subtitleUnknown: localizations
-                  .notification_self_check_test_subscription_subtitle_unknown,
-              subtitleActionSuggested: "",
-            ),
-            buildCheckListTile(
-              title: localizations
-                  .notification_self_check_notification_check_title,
-              state: notificationState,
-              subtitlePassed: localizations
-                  .notification_self_check_notification_check_subtitle_passed,
-              subtitleNotPassed: localizations
-                  .notification_self_check_notification_check_subtitle_not_passed,
-              subtitleUnknown: localizations
-                  .notification_self_check_notification_check_subtitle_unknown,
-              subtitleActionSuggested: "",
-            ),
-            // only display this check if polling is selected
-            userPreferences.alertService == AlertService.poll ||
-                    userPreferences.alertService == AlertService.pushAndPoll
-                ? buildCheckListTile(
-                    title: localizations
-                        .notification_self_check_exact_alarm_permission_check_title,
-                    state: exactAlarmPermissionState,
-                    subtitlePassed: localizations
-                        .notification_self_check_exact_alarm_permission_check_subtitle_passed,
-                    subtitleNotPassed: localizations
-                        .notification_self_check_exact_alarm_permission_check_subtitle_not_passed,
-                    subtitleUnknown: localizations
-                        .notification_self_check_exact_alarm_permission_check_subtitle_unknown,
-                    subtitleActionSuggested: "",
-                  )
-                : const SizedBox(),
-          ],
+      body: RefreshIndicator(
+        onRefresh: refreshFailedChecks,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.paddingOf(context).bottom,
+          ),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: Text(localizations.notification_self_check_description),
+              ),
+              buildCheckListTile(
+                title: localizations
+                    .notification_self_check_notification_permission_title,
+                state: notificationPermissionState,
+                subtitlePassed: localizations
+                    .notification_self_check_notification_permission_subtitle_passed,
+                subtitleNotPassed: localizations
+                    .notification_self_check_notification_permission_subtitle_not_passed,
+                subtitleUnknown: localizations
+                    .notification_self_check_notification_permission_unknown,
+                subtitleActionSuggested: "",
+                onTap: requestNotificationPermission,
+              ),
+              buildCheckListTile(
+                title: localizations
+                    .notification_self_check_installed_distributors_title,
+                state: distributorState,
+                subtitlePassed: localizations
+                    .notification_self_check_installed_distributors_subtitle_passed(
+                      formatUnifiedPushDistributorList(),
+                    ),
+                subtitleNotPassed: localizations
+                    .notification_self_check_installed_distributors_subtitle_not_passed,
+                subtitleUnknown: localizations
+                    .notification_self_check_installed_distributors_subtitle_unknown,
+                subtitleActionSuggested: "",
+              ),
+              buildCheckListTile(
+                title: localizations
+                    .notification_self_check_selected_distributor_title,
+                subtitlePassed: localizations
+                    .notification_self_check_selected_distributor_subtitle_passed(
+                      selectedDistributor ?? "none",
+                    ),
+                subtitleNotPassed: localizations
+                    .notification_self_check_selected_distributor_subtitle_not_passed,
+                subtitleUnknown: localizations
+                    .notification_self_check_selected_distributor_subtitle_unknown,
+                subtitleActionSuggested: "",
+                state: selectedDistributorState,
+              ),
+              buildCheckListTile(
+                title: localizations
+                    .notification_self_check_current_endpoint_title,
+                state: endpointState,
+                subtitlePassed: localizations
+                    .notification_self_check_current_endpoint_subtitle_passed(
+                      endpoint ?? "none",
+                    ),
+                subtitleNotPassed: localizations
+                    .notification_self_check_current_endpoint_subtitle_not_passed,
+                subtitleUnknown: localizations
+                    .notification_self_check_current_endpoint_subtitle_unknown,
+                subtitleActionSuggested: "",
+              ),
+              buildCheckListTile(
+                title: localizations.notification_self_check_server_check_title,
+                state: isServerOkState,
+                subtitlePassed: localizations
+                    .notification_self_check_server_check_subtitle_passed,
+                subtitleNotPassed: localizations
+                    .notification_self_check_server_check_subtitle_not_passed,
+                subtitleUnknown: localizations
+                    .notification_self_check_server_check_subtitle_unknown,
+                subtitleActionSuggested: localizations
+                    .notification_self_check_server_check_subtitle_action_suggested,
+              ),
+              buildCheckListTile(
+                title: localizations
+                    .notification_self_check_test_subscription_title,
+                state: subscriptionState,
+                subtitlePassed: localizations
+                    .notification_self_check_test_subscription_subtitle_passed,
+                subtitleNotPassed: localizations
+                    .notification_self_check_test_subscription_subtitle_not_passed,
+                subtitleUnknown: localizations
+                    .notification_self_check_test_subscription_subtitle_unknown,
+                subtitleActionSuggested: "",
+              ),
+              buildCheckListTile(
+                title: localizations
+                    .notification_self_check_notification_check_title,
+                state: notificationState,
+                subtitlePassed: localizations
+                    .notification_self_check_notification_check_subtitle_passed,
+                subtitleNotPassed: localizations
+                    .notification_self_check_notification_check_subtitle_not_passed,
+                subtitleUnknown: localizations
+                    .notification_self_check_notification_check_subtitle_unknown,
+                subtitleActionSuggested: "",
+                onTap: notificationState == SelfCheckState.notPassed
+                    ? openAppSettings
+                    : null,
+              ),
+              // only display this check when the user disabled a channel
+              if (disabledNotificationChannels.isNotEmpty)
+                buildCheckListTile(
+                  title: localizations
+                      .notification_self_check_disabled_notification_channels_title,
+                  state: SelfCheckState.notPassed,
+                  subtitlePassed: "",
+                  subtitleNotPassed: localizations
+                      .notification_self_check_disabled_notification_channels_subtitle(
+                        disabledNotificationChannels.join(", "),
+                      ),
+                  subtitleUnknown: "",
+                  subtitleActionSuggested: "",
+                  onTap: openAppSettings,
+                ),
+              // only display this check if polling is selected
+              userPreferences.alertService == AlertService.poll ||
+                      userPreferences.alertService == AlertService.pushAndPoll
+                  ? buildCheckListTile(
+                      title: localizations
+                          .notification_self_check_exact_alarm_permission_check_title,
+                      state: exactAlarmPermissionState,
+                      subtitlePassed: localizations
+                          .notification_self_check_exact_alarm_permission_check_subtitle_passed,
+                      subtitleNotPassed: localizations
+                          .notification_self_check_exact_alarm_permission_check_subtitle_not_passed,
+                      subtitleUnknown: localizations
+                          .notification_self_check_exact_alarm_permission_check_subtitle_unknown,
+                      subtitleActionSuggested: "",
+                    )
+                  : const SizedBox(),
+            ],
+          ),
         ),
       ),
     );
