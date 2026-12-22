@@ -5,7 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_app_state.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:foss_warn/class/class_error_logger.dart';
+
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.class_area');
 
 class Area {
   String description; // general description of the area
@@ -276,12 +279,8 @@ class Area {
           // for the case that the geometry is at root
           addGeometry(geoJson);
         }
-      } catch (e) {
-        ErrorLogger.writeLog(
-          "class_area.dart",
-          "getListWithAllPolygons",
-          "Failed to decode json: $e",
-        );
+      } catch (e, stackTrace) {
+        _log.warning("Failed to decode json", e, stackTrace);
       }
     }
 
@@ -321,12 +320,8 @@ class Area {
           ),
         );
       }).toList();
-    } catch (e) {
-      ErrorLogger.writeLog(
-        "MapWidget",
-        "Error while parsing geoJson",
-        e.toString(),
-      );
+    } catch (e, stackTrace) {
+      _log.warning("Error while parsing geoJson", e, stackTrace);
       var appStateService = ref.read(appStateProvider.notifier);
       appStateService.setError(true);
       return [];

@@ -21,6 +21,10 @@ import '../services/list_handler.dart';
 import '../services/subscription_handler.dart';
 import '../services/url_launcher.dart';
 
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.notification_selfcheck_view');
+
 class NotificationSelfCheckView extends ConsumerStatefulWidget {
   const NotificationSelfCheckView({super.key});
 
@@ -238,9 +242,9 @@ class _NotificationSelfCheckState
       try {
         await api.unregisterArea(subscriptionId: place.subscriptionId!);
         await places.remove(place);
-        debugPrint("[NotificationSelfCheck] Place successfully removed");
+        _log.fine("[NotificationSelfCheck] Place successfully removed");
       } on UnregisterAreaError {
-        debugPrint("[NotificationSelfCheck] UnregisterAreaError");
+        _log.fine("[NotificationSelfCheck] UnregisterAreaError");
         return (
           subscriptionState: SelfCheckState.notPassed,
           notificationState: SelfCheckState.unknown,

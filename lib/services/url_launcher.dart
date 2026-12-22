@@ -1,7 +1,8 @@
-import "package:material_ui/material_ui.dart";
 import "package:url_launcher/url_launcher.dart";
 
-import "../class/class_error_logger.dart";
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.url_launcher');
 
 Uri? extractWebAddress(String text) {
   if (text.startsWith("<a")) {
@@ -57,7 +58,7 @@ Future<bool> launchUrlInBrowser(String url) async {
   if (await canLaunchUrl(webUri)) {
     await launchUrl(webUri, mode: LaunchMode.externalApplication);
   } else {
-    debugPrint("Could not launch ${webUri.toString()}");
+    _log.warning("Could not launch ${webUri.toString()}");
     return false;
   }
 
@@ -112,17 +113,11 @@ Future<bool> makePhoneCall(String url) async {
   }
 
   Uri uri = Uri.parse("tel:$phoneNumber");
-  debugPrint("Extracted phone number: $phoneNumber");
   if (await canLaunchUrl(uri)) {
     await launchUrl(uri);
     return true;
   } else {
-    debugPrint("No valid phone number found: $uri");
-    ErrorLogger.writeLog(
-      "urlLauncher.dart",
-      "No valid phone number found",
-      uri.toString(),
-    );
+    _log.warning("Could not launch the dialer for the extracted number");
     throw "Could not launch ${uri.toString()}";
   }
 }

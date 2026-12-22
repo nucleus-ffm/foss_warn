@@ -10,6 +10,10 @@ import 'package:foss_warn/l10n/app_localizations.dart';
 import '../../services/url_launcher.dart';
 import 'loading_screen.dart';
 
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.change_unified_push_distributor_dialog');
+
 class ChangeUnifiedPushDistributorDialog extends ConsumerStatefulWidget {
   const ChangeUnifiedPushDistributorDialog({super.key});
 
@@ -45,7 +49,7 @@ class _ChangeUnifiedPushDistributorDialogState
           text: localizations
               .change_unified_push_distributor_dialog_loading_screen_timeout_error,
         );
-        debugPrint(
+        _log.warning(
           "[changeUnifiedPushDistributor] UnifiedPush registration failed",
         );
 

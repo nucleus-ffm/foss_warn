@@ -7,6 +7,10 @@ import 'package:foss_warn/services/warnings.dart';
 import 'dialogs/delete_place_dialog.dart';
 import 'dialogs/meta_info_for_place_dialog.dart';
 
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.my_place_widget');
+
 class MyPlaceWidget extends ConsumerWidget {
   const MyPlaceWidget({
     required this.place,
@@ -40,7 +44,7 @@ class MyPlaceWidget extends ConsumerWidget {
           : theme.cardColor,
       child: InkWell(
         onLongPress: () {
-          debugPrint("DeletePlaceDialog opened");
+          _log.fine("DeletePlaceDialog opened");
           showDialog(
             context: context,
             builder: (BuildContext context) {

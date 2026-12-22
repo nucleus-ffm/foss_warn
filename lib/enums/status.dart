@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:foss_warn/extensions/context.dart';
 
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.enum.status');
+
 enum Status {
   /// Actionable by all targeted recipients
   actual,
@@ -24,7 +28,8 @@ enum Status {
   static Status fromJson(String? json) {
     try {
       return values.byName(json!.toLowerCase());
-    } catch (e) {
+    } catch (e, stackTrace) {
+      _log.fine("[Status] no value found", e, stackTrace);
       return unknown;
     }
   }

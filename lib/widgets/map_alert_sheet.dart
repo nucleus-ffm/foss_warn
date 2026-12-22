@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:foss_warn/class/class_error_logger.dart';
 import 'package:foss_warn/extensions/context.dart';
 import 'package:foss_warn/widgets/warning_widget.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +11,10 @@ import '../constants.dart' as constants;
 import '../services/alert_api/fpas.dart';
 import '../services/api_handler.dart';
 import '../services/warnings.dart';
+
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.map_alert_sheet');
 
 class MapAlertSheet extends StatefulWidget {
   final WidgetRef ref;
@@ -56,7 +59,7 @@ class _MapAlertSheetState extends State<MapAlertSheet> {
               ),
             ],
           ]).catchError((exception) {
-            debugPrint(
+            _log.warning(
               "[map_alert_sheet] Something went wrong while fetching alert details $exception",
             );
             return alerts;
@@ -167,14 +170,7 @@ class _MapAlertSheetState extends State<MapAlertSheet> {
         if (snapshot.connectionState == ConnectionState.done) {
           if (snapshot.hasData) return snapshot.data!;
           if (snapshot.hasError) {
-            debugPrint(
-              "[map_alert_sheet] Failed to build map alert sheet: error ${snapshot.error}",
-            );
-            ErrorLogger.writeLog(
-              "map_alert_sheet",
-              "build",
-              snapshot.error.toString(),
-            );
+            _log.warning("Could not build the map alert sheet", snapshot.error);
             return const Text("Error :(");
           }
         }

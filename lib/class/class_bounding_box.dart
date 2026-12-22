@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-import 'class_error_logger.dart';
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.class_bounding_box');
 
 class BoundingBox {
   LatLng minLatLng;
@@ -35,12 +37,7 @@ class BoundingBox {
         'max_latLng': maxLatLng,
       };
     } catch (e) {
-      debugPrint("Error BoundingBox to json: $e");
-      ErrorLogger.writeLog(
-        "class_BoundingBox.dart",
-        "Can not serialize BoundingBox",
-        e.toString(),
-      );
+      _log.warning("Can not serialize BoundingBox", e);
       return {};
     }
   }

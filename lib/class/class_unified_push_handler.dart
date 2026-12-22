@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:foss_warn/class/class_error_logger.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/services/api_handler.dart';
 import 'package:foss_warn/services/list_handler.dart';
@@ -21,6 +20,10 @@ import '../services/notification_handler.dart';
 import '../services/subscription_handler.dart';
 import '../widgets/dialogs/no_up_distributor_found_dialog.dart';
 import '../widgets/dialogs/select_unified_push_distributor_dialog.dart';
+
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.class_unified_push_handler');
 
 /// Thrown when a UnifiedPush registration failed with a timeout
 class UnifiedPushRegistrationTimeoutError implements Exception {}
@@ -46,7 +49,7 @@ class UnifiedPushHandler {
     required String instance,
     required WidgetRef ref,
   }) {
-    debugPrint("new Endpoint:${endpoint.url} for instance $instance");
+    _log.info("New UnifiedPush endpoint registered for instance $instance");
     if (instance != constants.unifiedPushInstance) return;
 
     // update preferences with the new URL and Keys
@@ -66,22 +69,17 @@ class UnifiedPushHandler {
   void onRegistrationFailed(FailedReason failedReason, String instance) {
     if (instance != constants.unifiedPushInstance) return;
     // @todo error handling
-    ErrorLogger.writeLog(
-      "class_unifiedPushHandler",
-      "UnifiedPush registration failed",
-      failedReason.name,
-    );
-    debugPrint("Registration failed: ${failedReason.name}");
+    _log.warning("UnifiedPush registration failed: ${failedReason.name}");
   }
 
   /// Callback for the UnifiedPush plugin
   /// This method gets called when the client unregisters from the distributor
   /// This updates the state in the preferences
   void onUnregistered(String instance) {
-    debugPrint("onUnregistered called for instance $instance");
+    _log.fine("onUnregistered called for instance $instance");
     if (instance != constants.unifiedPushInstance) return;
 
-    debugPrint("onUnregistered called");
+    _log.fine("onUnregistered called");
     _preferencesService.setUnifiedpushEndpoint("");
     _preferencesService.setUnifiedPushRegistered(false);
     _preferencesService.setWebPushAuthKey("");
@@ -101,7 +99,7 @@ class UnifiedPushHandler {
   }) async {
     if (instance != constants.unifiedPushInstance) return;
     var payload = utf8.decode(message.content);
-    debugPrint("Received a notification. Message: $payload");
+    _log.fine("Received a notification");
     handleIncomingNotification(payload, ref);
   }
 
@@ -190,11 +188,7 @@ class UnifiedPushHandler {
         preferencesService.setWebPushVapidKey(tempVapidKey);
       } on VapidKeyException {
         isEncryptedUnifiedPushSupported = false;
-        ErrorLogger.writeLog(
-          "class_unified_push_handler.dart",
-          "setup unifiedPush",
-          "Failed to fetch VAPID key for webPush",
-        );
+        _log.warning("Could not fetch the VAPID key for web push");
         throw UnifiedPushRegistrationError();
       }
     }
@@ -230,8 +224,8 @@ class UnifiedPushHandler {
       // register the app to the selected distributor
       try {
         await registerDistributor(ref, vapidKey: tempVapidKey);
-      } on MissingPluginException catch (e) {
-        debugPrint("Error while registering UnifiedPush: $e");
+      } on MissingPluginException catch (e, stackTrace) {
+        _log.warning("Error while registering UnifiedPush", e, stackTrace);
         throw UnifiedPushRegistrationError();
       }
       return;
@@ -263,7 +257,7 @@ class UnifiedPushHandler {
         await completer.future.timeout(
           const Duration(seconds: 20),
           onTimeout: () {
-            debugPrint(
+            _log.fine(
               "Timeout waiting for unifiedPushRegistered to be set to true.",
             );
             throw UnifiedPushRegistrationTimeoutError();
@@ -275,11 +269,7 @@ class UnifiedPushHandler {
     } else if (context != null && context.mounted) {
       await setupUnifiedPush(context, ref);
     } else {
-      ErrorLogger.writeLog(
-        "class_unified_push_handler.dart",
-        "rotateVapidKey",
-        "failed to rotate vapid key",
-      );
+      _log.warning("Failed to rotate the VAPID key");
     }
   }
 
@@ -319,7 +309,7 @@ class UnifiedPushHandler {
       await completer.future.timeout(
         const Duration(seconds: 20),
         onTimeout: () {
-          debugPrint(
+          _log.fine(
             "Timeout waiting for unifiedPushRegistered to be set to true.",
           );
           throw UnifiedPushRegistrationTimeoutError();
@@ -337,9 +327,7 @@ class UnifiedPushHandler {
     String selectedDistributor,
     WidgetRef ref,
   ) async {
-    debugPrint(
-      "[unifiedPushHandler] save new distributor $selectedDistributor",
-    );
+    _log.fine("[unifiedPushHandler] save new distributor $selectedDistributor");
     await UnifiedPush.saveDistributor(selectedDistributor);
     var preferences = ref.read(userPreferencesProvider);
     var preferencesService = ref.read(userPreferencesProvider.notifier);
@@ -352,11 +340,7 @@ class UnifiedPushHandler {
         tempVapidKey = await alertAPI.fetchVapidKeyForWebPush();
         preferencesService.setWebPushVapidKey(tempVapidKey);
       } on VapidKeyException {
-        ErrorLogger.writeLog(
-          "class_unified_push_handler.dart",
-          "setup unifiedPush",
-          "Failed to fetch VAPID key for webpush",
-        );
+        _log.warning("Could not fetch the VAPID key for web push");
       }
     }
     await registerDistributor(ref, vapidKey: tempVapidKey);

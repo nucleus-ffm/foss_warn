@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:foss_warn/logging.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/services/legacy_handler.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -122,5 +125,85 @@ void main() {
       "https://alerts.example.org",
       reason: "no migration may run when the version did not change",
     );
+  });
+
+  group('legacy error log migration', () {
+    late Directory tempDir;
+
+    setUp(() async {
+      tempDir = await Directory.systemTemp.createTemp('fosswarn-legacy-log-');
+      await AppLogger.init(directory: tempDir, console: false);
+    });
+
+    tearDown(() async {
+      await AppLogger.dispose();
+      if (await tempDir.exists()) {
+        await tempDir.delete(recursive: true);
+      }
+    });
+
+    File legacyFile() => File('${tempDir.path}/errorLog.txt');
+
+    test('imports records into the structured log and deletes the old file', () async {
+      await legacyFile().writeAsString(
+        '2024-01-01 10:00:00.000 | FileContext: a | Context: b | Message: first'
+        '\n\n'
+        '2024-01-02 11:00:00.000 | FileContext: c | Context: d | Message: second'
+        '\ncontinued on another line\n\n',
+      );
+
+      final imported = await importLegacyErrorLog(directories: [tempDir]);
+
+      expect(imported, 2);
+      expect(await legacyFile().exists(), isFalse);
+      expect(
+        SharedPreferencesState.instance.getBool('legacyErrorLogImported'),
+        isTrue,
+      );
+
+      final entries = await AppLogger.readEntries();
+      expect(entries.length, 2);
+      expect(entries.map((entry) => entry.loggerName).toSet(), {'app.legacy'});
+      expect(entries.first.message, contains('first'));
+      expect(entries.last.message, contains('second'));
+      expect(entries.last.message, contains('continued on another line'));
+    });
+
+    test('does not import the same content twice', () async {
+      await legacyFile().writeAsString('first run');
+      await importLegacyErrorLog(directories: [tempDir]);
+
+      // Simulate a delete that failed previously: the file is back, but the
+      // preference flag says the content was already imported.
+      await legacyFile().writeAsString('second run');
+      final imported = await importLegacyErrorLog(directories: [tempDir]);
+
+      expect(imported, 0);
+      expect(await legacyFile().exists(), isFalse);
+      expect(
+        (await AppLogger.readEntries()).map((entry) => entry.message),
+        isNot(contains('second run')),
+      );
+    });
+
+    test('keeps the legacy file when file logging is unavailable', () async {
+      await AppLogger.dispose();
+      await legacyFile().writeAsString('do not lose me');
+
+      final imported = await importLegacyErrorLog(directories: [tempDir]);
+
+      expect(imported, 0);
+      expect(await legacyFile().exists(), isTrue);
+    });
+
+    test('legacyHandler does not fail when no legacy file exists', () async {
+      final preferences = SharedPreferencesState.instance;
+      await preferences.setInt("previousInstalledVersionCode", 44);
+
+      await legacyHandler();
+
+      expect(await legacyFile().exists(), isFalse);
+      expect(preferences.getInt("previousInstalledVersionCode"), 44);
+    });
   });
 }

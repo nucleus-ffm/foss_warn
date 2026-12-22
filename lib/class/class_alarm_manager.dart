@@ -3,9 +3,7 @@ import 'dart:isolate';
 import 'dart:math';
 
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:foss_warn/class/class_error_logger.dart';
 import 'package:foss_warn/class/class_location_tracker.dart';
 import 'package:foss_warn/class/class_notification_preferences.dart';
 import 'package:foss_warn/class/class_notification_service.dart';
@@ -21,16 +19,27 @@ import '../services/warnings.dart';
 
 import 'package:foss_warn/constants.dart' as constants;
 
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.class_alarm_manager');
+
 // avoids issues in release mode on Flutter >= 3.3.0
 @pragma('vm:entry-point')
 Future<void> backgroundPollingCallback() async {
+  // Each isolate has its own logger state, so the pipeline must be wired up
+  // here as well; otherwise background work would log into the void.
+  // Logging must never stop alert delivery, so an init failure is swallowed.
+  try {
+    await AppLogger.init(console: false, allowRotation: false);
+  } catch (_) {}
+
   try {
     await SharedPreferencesState.initialize();
-  } catch (e) {
-    ErrorLogger.writeLog(
-      "class_alarm_manager.dart",
-      "BackgroundPollingCallback",
-      "Failed to initialize shared preferences state: $e",
+  } catch (e, stackTrace) {
+    _log.warning(
+      "Failed to initialize shared preferences state",
+      e,
+      stackTrace,
     );
   }
 
@@ -47,9 +56,7 @@ Future<void> backgroundPollingCallback() async {
     var alerts = applyUpdateRelations(container.read(processedAlertsProvider));
     for (WarnMessage alert in alerts) {
       if (alert.info.isEmpty) {
-        await ErrorLogger.writeLog(
-          "class_alarm_manager.dart",
-          "BackgroundPollingCallback",
+        _log.info(
           "Alert ${alert.fpasId} has no info block and is not notified",
         );
         continue;
@@ -91,9 +98,7 @@ Future<void> backgroundPollingCallback() async {
     }
   } catch (e, stack) {
     final DateTime endTime = DateTime.now();
-    await ErrorLogger.writeLog(
-      "alarm_manager.dart",
-      "Background update info",
+    _log.warning(
       "Background update has failed at $endTime after ${endTime.difference(startTime)} in isolate $isolateId dues to $e \n $stack",
     );
   } finally {
@@ -106,9 +111,7 @@ Future<void> backgroundPollingCallback() async {
     container.dispose();
     //@TODO(Nucleus): Introduce a new debug flag for that
     if (showDebugNotification) {
-      await ErrorLogger.writeLog(
-        "alarm_manager.dart",
-        "Background update info",
+      _log.info(
         "Background update has finished at $endTime after ${endTime.difference(startTime)} in isolate $isolateId.",
       );
     }
@@ -119,13 +122,18 @@ Future<void> backgroundPollingCallback() async {
 // avoids issues in release mode on Flutter >= 3.3.0
 @pragma('vm:entry-point')
 Future<void> backgroundLocationUpdateCallback() async {
+  // Logging must never stop the location update, so an init failure is swallowed.
+  try {
+    await AppLogger.init(console: false, allowRotation: false);
+  } catch (_) {}
+
   try {
     await SharedPreferencesState.initialize();
-  } catch (e) {
-    ErrorLogger.writeLog(
-      "class_alarm_manager.dart",
-      "BackgroundPollingCallback",
-      "Failed to initialize shared preferences state: $e",
+  } catch (e, stackTrace) {
+    _log.warning(
+      "Failed to initialize shared preferences state",
+      e,
+      stackTrace,
     );
   }
 
@@ -136,9 +144,7 @@ Future<void> backgroundLocationUpdateCallback() async {
   final container = ProviderContainer();
 
   try {
-    ErrorLogger.writeLog(
-      "alarm_manager.dart",
-      "Background location update info",
+    _log.info(
       "Background location update has started at $startTime in isolate $isolateId",
     );
 
@@ -149,17 +155,13 @@ Future<void> backgroundLocationUpdateCallback() async {
     );
   } catch (e, stack) {
     final DateTime endTime = DateTime.now();
-    ErrorLogger.writeLog(
-      "alarm_manager.dart",
-      "Background location update info",
+    _log.info(
       "Background location update has ended $endTime after ${endTime.difference(startTime)} in isolate $isolateId dues to $e \n $stack",
     );
   } finally {
     container.dispose();
     final DateTime endTime = DateTime.now();
-    ErrorLogger.writeLog(
-      "alarm_manager.dart",
-      "Background location update info",
+    _log.info(
       "Background location update has ended at $endTime after ${endTime.difference(startTime)} in isolate $isolateId",
     );
   }
@@ -181,9 +183,9 @@ class AlarmManager {
         allowWhileIdle: true,
         wakeup: true,
       );
-      debugPrint("AlarmManager notification successfully started");
+      _log.fine("AlarmManager notification successfully started");
     } else {
-      debugPrint(
+      _log.warning(
         "Can not register background task due to missing alarm permission",
       );
     }
@@ -208,7 +210,7 @@ class AlarmManager {
         wakeup: true,
       );
     } else {
-      debugPrint("Failed to initialize AndroidAlarmManager");
+      _log.warning("Failed to initialize AndroidAlarmManager");
     }
   }
 
@@ -217,7 +219,7 @@ class AlarmManager {
   static Future<void> cancelBackgroundPollingTask() async {
     if (!Platform.isAndroid) return;
     await AndroidAlarmManager.cancel(constants.alarmManagerTaskIdPolling);
-    debugPrint("AlarmManager polling task canceled");
+    _log.fine("AlarmManager polling task canceled");
   }
 
   /// [Android only]
@@ -227,9 +229,9 @@ class AlarmManager {
     if (await AndroidAlarmManager.cancel(
       constants.alarmManagerTaskIdLocation,
     )) {
-      debugPrint("AlarmManager location task canceled");
+      _log.fine("AlarmManager location task canceled");
     } else {
-      debugPrint("Failed to cancel AlarmManager location task");
+      _log.warning("Failed to cancel AlarmManager location task");
     }
   }
 

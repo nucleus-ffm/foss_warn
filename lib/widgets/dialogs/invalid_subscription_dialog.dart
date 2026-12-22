@@ -9,6 +9,10 @@ import '../../services/alert_api/fpas.dart';
 import '../../services/list_handler.dart';
 import 'loading_screen.dart';
 
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.invalid_subscription_dialog');
+
 enum State { readyToResubscribe, successfullyResubscribed, error }
 
 class InvalidSubscriptionDialog extends ConsumerStatefulWidget {
@@ -64,7 +68,8 @@ class InvalidSubscriptionDialogState
             unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
           );
           newSubscriptionId = result.subscriptionId;
-        } on RegisterAreaError catch (e) {
+        } on RegisterAreaError catch (e, stackTrace) {
+          _log.warning("Could not resubscribe for the place", e, stackTrace);
           setState(() {
             currentState = State.error;
             failedToResubscribe = e;

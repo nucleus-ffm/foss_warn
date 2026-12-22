@@ -4,7 +4,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_geojson2/flutter_map_geojson2.dart';
 import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:foss_warn/class/class_error_logger.dart';
 import 'package:foss_warn/class/class_location_tracker.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/constants.dart' as constants;
@@ -19,6 +18,10 @@ import '../class/class_fpas_place.dart';
 import '../class/class_warn_message.dart';
 import '../services/alert_api/fpas.dart';
 import '../services/list_handler.dart';
+
+import 'package:foss_warn/logging.dart' as applog;
+
+final _log = applog.Logger('app.map_widget');
 
 class MapWidget extends ConsumerStatefulWidget {
   final List<PolygonLayer>? polygonLayers;
@@ -91,11 +94,8 @@ class _MapWidgetState extends ConsumerState<MapWidget> {
   Future<void> _initMapStyle(FPASApi alertAPI) async {
     try {
       _style = await alertAPI.getMapStyle();
-    } catch (e) {
-      debugPrint(
-        "[map_widget.dart] Error while loading map style ${e.toString()}",
-      );
-      ErrorLogger.writeLog("map_widget.dart", "initMapStyle", e.toString());
+    } catch (e, stackTrace) {
+      _log.warning("Could not load the map style", e, stackTrace);
     }
     if (!mounted) return;
     setState(() {});

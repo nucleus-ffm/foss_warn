@@ -8,7 +8,6 @@ import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/class/class_bounding_box.dart';
 import 'package:foss_warn/extensions/context.dart';
 import 'package:foss_warn/services/list_handler.dart';
-import 'package:foss_warn/class/class_error_logger.dart';
 import 'package:foss_warn/class/class_fpas_place.dart';
 import 'package:foss_warn/class/class_notification_service.dart';
 import 'package:foss_warn/widgets/dialogs/loading_screen.dart';
@@ -19,6 +18,10 @@ import 'package:uuid/uuid.dart';
 
 import '../class/class_app_state.dart';
 import '../class/class_unified_push_handler.dart';
+
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.subscription_handler');
 
 /// register with the given boundingBox for push notifications
 /// and add the new place to the myPlacesProvider list
@@ -76,7 +79,7 @@ Future<String> _subscribeForAreaWithPushNotifications({
       text: localizations.loading_screen_wait_for_push_to_complete,
     );
 
-    debugPrint(
+    _log.fine(
       "wait for registration state=${userPreferences.unifiedPushRegistered}",
     );
 
@@ -89,7 +92,7 @@ Future<String> _subscribeForAreaWithPushNotifications({
     await completer.future.timeout(
       const Duration(seconds: 20),
       onTimeout: () {
-        debugPrint(
+        _log.fine(
           "Timeout waiting for unifiedPushRegistered to be set to true.",
         );
         throw UnifiedPushRegistrationTimeoutError();
@@ -115,13 +118,8 @@ Future<String> _subscribeForAreaWithPushNotifications({
     );
     subscriptionId = result.subscriptionId;
     confirmationId = result.confirmationId;
-  } on RegisterAreaError catch (e) {
-    debugPrint("Error: ${e.toString()}");
-    ErrorLogger.writeLog(
-      "subscription_handler.dart",
-      "subscribe for area - RegisterAreaError",
-      e.toString(),
-    );
+  } on RegisterAreaError catch (e, stackTrace) {
+    _log.warning("Could not register the area", e, stackTrace);
     if (!context.mounted) return "";
     LoadingScreen.instance().showResult(
       text: localizations
@@ -130,12 +128,8 @@ Future<String> _subscribeForAreaWithPushNotifications({
           ),
     );
     rethrow;
-  } on SocketException catch (e) {
-    ErrorLogger.writeLog(
-      "subscription_handler.dart",
-      "subscribe for area - SocketException",
-      e.toString(),
-    );
+  } on SocketException catch (e, stackTrace) {
+    _log.warning("subscribe for area - SocketException", e, stackTrace);
     if (!context.mounted) return "";
     LoadingScreen.instance().showResult(
       text: localizations
@@ -199,15 +193,13 @@ Future<String> _subscribeForAreaWithPushNotificationsBackground({
   // subscribe for new area and create new place
   // with the returned subscription id
   var userPreferences = ref.read(userPreferencesProvider);
-  debugPrint(
+  _log.fine(
     "wait for registration state=${userPreferences.unifiedPushRegistered}",
   );
   // wait for the registration to finish.
   if (!userPreferences.unifiedPushRegistered) {
-    ErrorLogger.writeLog(
-      "subscription_handler.dart",
-      "subscribe for area in background - UnifiedPush not registered",
-      "UnifiedPush not registered, can not continue in background",
+    _log.warning(
+      "Cannot subscribe in the background: UnifiedPush is not registered",
     );
     return "";
   }
@@ -224,20 +216,11 @@ Future<String> _subscribeForAreaWithPushNotificationsBackground({
     );
     subscriptionId = result.subscriptionId;
     confirmationId = result.confirmationId;
-  } on RegisterAreaError catch (e) {
-    debugPrint("Error: ${e.toString()}");
-    ErrorLogger.writeLog(
-      "subscription_handler.dart",
-      "subscribe for area - RegisterAreaError",
-      e.toString(),
-    );
+  } on RegisterAreaError catch (e, stackTrace) {
+    _log.warning("Could not register the area", e, stackTrace);
     rethrow;
-  } on SocketException catch (e) {
-    ErrorLogger.writeLog(
-      "subscription_handler.dart",
-      "subscribe for area - SocketException",
-      e.toString(),
-    );
+  } on SocketException catch (e, stackTrace) {
+    _log.warning("subscribe for area - SocketException", e, stackTrace);
     rethrow;
   }
   if (subscriptionId != "") {
@@ -366,7 +349,7 @@ Future<void> resubscribeForAllArea(BuildContext context, WidgetRef ref) async {
   var userPreferences = ref.read(userPreferencesProvider);
   var appStateService = ref.read(appStateProvider.notifier);
   appStateService.setReSubscriptionInProgress(true);
-  debugPrint("[resubscribeForAllArea] Resubscribing...");
+  _log.fine("[resubscribeForAllArea] Resubscribing...");
 
   LoadingScreen.instance().show(
     context: context,
@@ -401,7 +384,8 @@ Future<void> resubscribeForAllArea(BuildContext context, WidgetRef ref) async {
                     place.copyWith(subscriptionId: newSubscriptionId),
                   ),
             );
-      } on RegisterAreaError catch (e) {
+      } on RegisterAreaError catch (e, stackTrace) {
+        _log.warning("Could not register for the area", e, stackTrace);
         if (!context.mounted) return;
         failure = "Failed to register for area. The server responded with $e";
         await ref
@@ -411,7 +395,8 @@ Future<void> resubscribeForAllArea(BuildContext context, WidgetRef ref) async {
                   .read(myPlacesProvider)
                   .updateEntry(place.copyWith(isExpired: true)),
             );
-      } on UnregisterAreaError catch (e) {
+      } on UnregisterAreaError catch (e, stackTrace) {
+        _log.warning("Could not unregister from the area", e, stackTrace);
         if (!context.mounted) return;
         failure = "Failed to unregister for area. The server responded with $e";
         await ref
@@ -451,9 +436,7 @@ Future<void> resubscribeForOneAreaInBackground(
       unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
     );
     newSubscriptionId = result.subscriptionId;
-    await ErrorLogger.writeLog(
-      "subscription_handler.dart",
-      "Info message",
+    _log.info(
       "Resubscribe for ${place.name} - subscription ID changed from ${place.subscriptionId} to $newSubscriptionId",
     );
     ref
@@ -468,13 +451,8 @@ Future<void> resubscribeForOneAreaInBackground(
                 ),
               ),
         );
-  } on RegisterAreaError catch (e) {
-    debugPrint("RegisterAreaError $e");
-    await ErrorLogger.writeLog(
-      "subscription_handler.dart",
-      "resubscribeForOneAreaInBackground",
-      e.toString(),
-    );
+  } on RegisterAreaError catch (e, stackTrace) {
+    _log.warning("Could not resubscribe for the area", e, stackTrace);
   }
 }
 
@@ -496,9 +474,7 @@ Future<void> resubscribeForOneAreaInBackgroundFromBackground(
       unifiedPushEndpoint: userPreferences.unifiedPushEndpoint,
     );
     newSubscriptionId = result.subscriptionId;
-    await ErrorLogger.writeLog(
-      "subscription_handler.dart",
-      "Info message",
+    _log.info(
       "Resubscribe for ${place.name} - subscription ID changed from ${place.subscriptionId} to $newSubscriptionId",
     );
     await ref
@@ -513,13 +489,8 @@ Future<void> resubscribeForOneAreaInBackgroundFromBackground(
                 ),
               ),
         );
-  } on RegisterAreaError catch (e) {
-    debugPrint("RegisterAreaError $e");
-    await ErrorLogger.writeLog(
-      "subscription_handler.dart",
-      "resubscribeForOneAreaInBackground",
-      e.toString(),
-    );
+  } on RegisterAreaError catch (e, stackTrace) {
+    _log.warning("Could not resubscribe for the area", e, stackTrace);
   }
 }
 
@@ -529,13 +500,13 @@ Future<void> resubscribeForOneAreaInBackgroundFromBackground(
 /// the subscription on the server hasn't been removed.
 /// Calling it more often is also fine.
 Future<void> updateAllSubscriptions(BuildContext context, WidgetRef ref) async {
-  debugPrint("UpdateAllSubscriptions");
+  _log.fine("UpdateAllSubscriptions");
   var places = await ref.read(cachedPlacesProvider.future);
   var api = ref.read(alertApiProvider);
   for (Place place in places) {
     if (place.subscriptionId == null) continue;
     try {
-      debugPrint("Send update for subscription");
+      _log.fine("Send update for subscription");
       await api.updateSubscription(
         subscriptionId: place.subscriptionId!,
         preferences: ref.read(userPreferencesProvider),
@@ -543,22 +514,12 @@ Future<void> updateAllSubscriptions(BuildContext context, WidgetRef ref) async {
     } on InvalidSubscriptionError {
       // the subscription expired, we have to register again
       await resubscribeForOneAreaInBackground(ref, place);
-    } on RegisterAreaError catch (e) {
-      debugPrint("Failed to update all subscriptions due to $e");
-      ErrorLogger.writeLog(
-        "subscription_handler.dart",
-        "updateAllSubscriptions",
-        e.toString(),
-      );
-    } on PlaceSubscriptionError catch (e) {
-      debugPrint("Failed to update all subscriptions due to $e");
-      ErrorLogger.writeLog(
-        "subscription_handler.dart",
-        "updateAllSubscriptions",
-        e.toString(),
-      );
+    } on RegisterAreaError catch (e, stackTrace) {
+      _log.warning("Failed to update all subscriptions", e, stackTrace);
+    } on PlaceSubscriptionError catch (e, stackTrace) {
+      _log.warning("Failed to update all subscriptions", e, stackTrace);
     } on VapidKeyExpiredError {
-      debugPrint("Vapid key expired, refetch it");
+      _log.fine("Vapid key expired, refetch it");
       // only try once otherwise we could end in a loop
       try {
         if (context.mounted) {
@@ -569,32 +530,28 @@ Future<void> updateAllSubscriptions(BuildContext context, WidgetRef ref) async {
           await ref.read(unifiedPushHandlerProvider).rotateVapidKey(null, ref);
         }
         break;
-      } on UnifiedPushRegistrationTimeoutError {
-        ErrorLogger.writeLog(
-          "subscription_handler.dart",
-          "updateAllSubscriptions",
-          "UnifiedPushRegistrationTimeoutError",
+      } on UnifiedPushRegistrationTimeoutError catch (e, stackTrace) {
+        _log.warning(
+          "Could not rotate the VAPID key: registration timed out",
+          e,
+          stackTrace,
         );
         break;
-      } on UnifiedPushRegistrationError {
-        ErrorLogger.writeLog(
-          "subscription_handler.dart",
-          "updateAllSubscriptions",
-          "UnifiedPushRegistrationError",
+      } on UnifiedPushRegistrationError catch (e, stackTrace) {
+        _log.warning(
+          "Could not rotate the VAPID key: registration failed",
+          e,
+          stackTrace,
         );
         break;
-      } on VapidKeyException catch (e) {
-        ErrorLogger.writeLog(
-          "subscription_handler.dart",
-          "updateAllSubscriptions",
-          "VapidKeyException: $e",
-        );
+      } on VapidKeyException catch (e, stackTrace) {
+        _log.warning("Could not fetch the VAPID key", e, stackTrace);
         break;
-      } on SocketException catch (e) {
-        ErrorLogger.writeLog(
-          "subscription_handler.dart",
-          "updateAllSubscriptions",
-          "SocketException: $e",
+      } on SocketException catch (e, stackTrace) {
+        _log.warning(
+          "Socket error while rotating the VAPID key",
+          e,
+          stackTrace,
         );
         break;
       }
@@ -606,14 +563,14 @@ Future<void> updateAllSubscriptions(BuildContext context, WidgetRef ref) async {
 /// be able to call this from background.
 /// @TODO: handle vapid key rotation
 Future<void> updateAllSubscriptionsFromBackground(ProviderContainer ref) async {
-  debugPrint("UpdateAllSubscriptionFromBackground");
+  _log.fine("UpdateAllSubscriptionFromBackground");
 
   var places = await ref.read(cachedPlacesProvider.future);
   var api = ref.read(alertApiProvider);
   for (Place place in places) {
     if (place.subscriptionId == null) continue;
     try {
-      debugPrint("Send update for subscription");
+      _log.fine("Send update for subscription");
       await api.updateSubscription(
         subscriptionId: place.subscriptionId!,
         preferences: ref.read(userPreferencesProvider),
@@ -621,13 +578,8 @@ Future<void> updateAllSubscriptionsFromBackground(ProviderContainer ref) async {
     } on InvalidSubscriptionError {
       // the subscription expired, we have to register again
       await resubscribeForOneAreaInBackgroundFromBackground(ref, place);
-    } on RegisterAreaError catch (e) {
-      debugPrint("Failed to update all subscriptions due to $e");
-      ErrorLogger.writeLog(
-        "subscription_handler.dart",
-        "updateAllSubscriptions",
-        e.toString(),
-      );
+    } on RegisterAreaError catch (e, stackTrace) {
+      _log.warning("Failed to update all subscriptions", e, stackTrace);
     }
   }
 }
@@ -656,14 +608,9 @@ Future<void> updatePushNotificationConfigForSubscription(
         );
       }
     } on RegisterAreaError {
-      debugPrint("Failed to update subscription");
+      _log.warning("Failed to update subscription");
     } on VapidKeyExpiredError {
-      debugPrint("Failed to updated subscription. Vapid key is expired.");
-      ErrorLogger.writeLog(
-        "subscription.dart",
-        "updatePushNotificationConfigForSubscription",
-        "Failed with vapid key error",
-      );
+      _log.warning("Failed to update subscription: the VAPID key is expired");
     }
   }
 }
@@ -680,7 +627,7 @@ Future<void> removeSubscription(
   var scaffoldMessenger = ScaffoldMessenger.of(context);
 
   // Unsubscribe from server
-  debugPrint("unregister from server for place ${place.name}");
+  _log.fine("unregister from server for place ${place.name}");
   if (place.subscriptionId == null) {
     await ref.read(myPlacesProvider.notifier).remove(place);
   } else {

@@ -26,6 +26,10 @@ import 'package:share_plus/share_plus.dart';
 import '../routes.dart';
 import '../widgets/dialogs/warning_response_type_explanation.dart';
 
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.warning_detail_view');
+
 List<String> _generateAreaDescriptionList({
   required WarnMessage alert,
   required int length,
@@ -182,7 +186,7 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
         // the archive lookup is still running; do not redirect yet
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
-      debugPrint("Alert gone, returning to home screen");
+      _log.fine("Alert gone, returning to home screen");
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         var routes = ref.read(routesProvider);
         routes.go("/");

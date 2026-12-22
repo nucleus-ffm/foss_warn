@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:foss_warn/extensions/context.dart';
 
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.enum.urgency');
+
 enum Urgency {
   /// Responsive action SHOULD be taken immediately
   immediate,
@@ -21,7 +25,8 @@ enum Urgency {
   static Urgency fromJson(String? json) {
     try {
       return values.byName(json!.toLowerCase());
-    } catch (e) {
+    } catch (e, stackTrace) {
+      _log.fine("[Urgency] no value found", e, stackTrace);
       return unknown;
     }
   }

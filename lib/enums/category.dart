@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:foss_warn/extensions/context.dart';
 
+import 'package:foss_warn/logging.dart';
+
+final _log = Logger('app.category');
+
 enum Category {
   /// Geophysical (inc. landslide)
   geo,
@@ -52,8 +56,8 @@ enum Category {
   static Category fromJson(String json) {
     try {
       return values.byName(json.toLowerCase());
-    } catch (e) {
-      debugPrint("[Category] no value found: $e");
+    } catch (e, stackTrace) {
+      _log.fine("[Category] no value found", e, stackTrace);
       return Category.other;
     }
   }

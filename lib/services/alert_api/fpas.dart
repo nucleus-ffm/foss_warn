@@ -1,12 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/class/class_app_state.dart';
 import 'package:foss_warn/class/class_bounding_box.dart';
-import 'package:foss_warn/class/class_error_logger.dart';
 import 'package:foss_warn/class/class_user_preferences.dart';
 import 'package:foss_warn/class/class_warn_message.dart';
 import 'package:foss_warn/constants.dart' as constants;
@@ -15,6 +13,10 @@ import 'package:http/http.dart' as http;
 import 'package:xml2json/xml2json.dart';
 
 import '../../class/class_fpas_place.dart';
+
+import 'package:foss_warn/logging.dart' as applog;
+
+final _log = applog.Logger('app.fpas');
 
 final alertApiProvider = Provider(
   (ref) => FPASApi(userPreferences: ref.watch(userPreferencesProvider)),
@@ -201,7 +203,7 @@ class FPASApi implements AlertAPI {
     required String subscriptionId,
     required UserPreferences preferences,
   }) async {
-    debugPrint("Update subscription");
+    _log.fine("Update subscription");
 
     var url = Uri.https(
       preferences.fossPublicAlertServerUrl,
@@ -259,11 +261,7 @@ class FPASApi implements AlertAPI {
           throw PlaceSubscriptionError();
       }
     } on SocketException {
-      ErrorLogger.writeLog(
-        "fpas.dart",
-        "updateSubscription",
-        "Failed to update subscription due to a socketException",
-      );
+      _log.warning("Socket error while updating the subscription");
       throw PlaceSubscriptionError();
     }
   }
@@ -276,7 +274,7 @@ class FPASApi implements AlertAPI {
     required String webPushPublicKey,
     required String webPushAuthKey,
   }) async {
-    debugPrint("Update subscription push notification config");
+    _log.fine("Update subscription push notification config");
 
     var url = Uri.https(
       preferences.fossPublicAlertServerUrl,
@@ -336,11 +334,7 @@ class FPASApi implements AlertAPI {
           );
       }
     } on SocketException {
-      ErrorLogger.writeLog(
-        "fpas.dart",
-        "UpdateSubscriptionPushNotificationConfig",
-        "Can not update subscription due to a SocketException",
-      );
+      _log.warning("Socket error while updating the push notification config");
       throw RegisterAreaError(
         //@TODO maybe add a custom error type here
         statusCode: 400, // not correct, but a placeholder for now
