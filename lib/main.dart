@@ -7,6 +7,7 @@ import 'package:foss_warn/services/legacy_handler.dart';
 
 import 'class/class_error_logger.dart';
 import 'class/class_notification_service.dart';
+import 'class/class_scroll_behavior.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -75,6 +76,7 @@ class FOSSWarn extends ConsumerWidget {
       theme: selectedLightTheme,
       darkTheme: selectedDarkTheme,
       themeMode: themeMode,
+      scrollBehavior: const FossWarnScrollBehavior(),
       debugShowCheckedModeBanner: false,
       routerConfig: routes,
       localizationsDelegates: const [
