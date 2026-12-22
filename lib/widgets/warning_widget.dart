@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foss_warn/extensions/context.dart';
+import 'package:foss_warn/extensions/string.dart';
 import 'package:foss_warn/services/translate_and_colorize_warning.dart';
 import 'package:foss_warn/services/warnings.dart';
 import 'package:foss_warn/views/alert_update_thread_view.dart';
@@ -36,12 +37,9 @@ class WarningWidget extends ConsumerWidget {
     List<String> generateAreaList() {
       List<String> result = [];
       for (Area myArea in _warnMessage.info[0].area) {
-        // sometimes there is a long list of areas separated with ","
+        // sometimes there is a long list of areas, separated by "," or ";"
         // we split them to only show the first one in the overview
-        List<String> listOfAreas = myArea.description.split(",");
-        for (int i = 0; i < listOfAreas.length; i++) {
-          result.add(listOfAreas[i]);
-        }
+        result.addAll(myArea.description.splitAreaList());
       }
       return result;
     }

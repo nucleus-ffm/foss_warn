@@ -281,11 +281,11 @@ packages:
     dependency: "direct overridden"
     description:
       path: geolocator_android
-      ref: ff89253847e5fd9c1c0468239cf9394d9f439a3e
-      resolved-ref: ff89253847e5fd9c1c0468239cf9394d9f439a3e
+      ref: adaf93d8e65625928eaefc3ed444c19a56b94c32
+      resolved-ref: adaf93d8e65625928eaefc3ed444c19a56b94c32
       url: "https://github.com/nucleus-ffm/flutter-geolocator.git"
     source: git
-    version: "5.2.1"
+    version: "5.3.1"
   geolocator_apple:
     dependency: transitive
     description:

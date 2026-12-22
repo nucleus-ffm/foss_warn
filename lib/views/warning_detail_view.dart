@@ -11,6 +11,7 @@ import 'package:foss_warn/class/class_warn_message.dart';
 import 'package:foss_warn/enums/severity.dart';
 import 'package:foss_warn/extensions/context.dart';
 import 'package:foss_warn/extensions/list.dart';
+import 'package:foss_warn/extensions/string.dart';
 import 'package:foss_warn/services/alert_text_parser.dart';
 import 'package:foss_warn/services/translate_and_colorize_warning.dart';
 import 'package:foss_warn/services/url_launcher.dart';
@@ -36,7 +37,7 @@ List<String> _generateAreaDescriptionList({
     addAll = true;
   }
   for (Area area in alert.info[0].area) {
-    List<String> splitDescription = area.description.split(",");
+    List<String> splitDescription = area.description.splitAreaList();
     for (int i = 0; i < splitDescription.length; i++) {
       String areaDescritpion = splitDescription[i];
       if ((counter <= length || addAll) &&
